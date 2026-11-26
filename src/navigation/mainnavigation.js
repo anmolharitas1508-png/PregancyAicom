@@ -5,7 +5,7 @@ import RootStack from "./rootstack";
 const MainNavigation = ()=> {
     return (
       <NavigationContainer>
-        <RootStack />
+        <RootStack/>
       </NavigationContainer>
     )
 }

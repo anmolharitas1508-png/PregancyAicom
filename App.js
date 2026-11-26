@@ -1,17 +1,32 @@
 
-import { StatusBar, useColorScheme } from 'react-native';
+import React, {useEffect} from 'react';
+import {StatusBar} from 'react-native';
+import notifee from '@notifee/react-native';
 import {
   SafeAreaProvider,
 } from 'react-native-safe-area-context';
 import MainNavigation from './src/navigation/mainnavigation';
+import {HealthDataProvider} from './src/state/HealthDataContext';
+import {PhoneAuthProvider} from './src/state/PhoneAuthContext';
+import {handleMedicineReminderExpiryEvent} from './src/utils/reminders';
 
 function App() {
-  const isDarkMode = useColorScheme() === 'dark';
+  useEffect(
+    () => notifee.onForegroundEvent(handleMedicineReminderExpiryEvent),
+    [],
+  );
 
   return (
     <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <MainNavigation />
+      <HealthDataProvider>
+        <PhoneAuthProvider>
+          <StatusBar
+            backgroundColor="#F8E3EC"
+            barStyle="dark-content"
+          />
+          <MainNavigation />
+        </PhoneAuthProvider>
+      </HealthDataProvider>
     </SafeAreaProvider>
   );
 }

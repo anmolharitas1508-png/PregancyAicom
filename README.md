@@ -95,3 +95,56 @@ To learn more about React Native, take a look at the following resources:
 - [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
 - [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
 - [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+
+# Firebase phone authentication (Android)
+
+This project uses React Native Firebase `app` and `auth` version `27.1.0` with React Native `0.87.1`. New Architecture is enabled in `android/gradle.properties`, as required by this React Native Firebase release.
+
+## 1. Create and configure the Firebase Android app
+
+1. Create a project in the [Firebase Console](https://console.firebase.google.com/).
+2. Add an Android app with package name `com.pregancyaico` (the `applicationId` in `android/app/build.gradle`).
+3. In Firebase Authentication, enable the **Phone** provider. Make sure India is allowed by the SMS region policy.
+4. From the project root, install the project dependencies:
+
+   ```powershell
+   npm install
+   ```
+
+5. Run this in PowerShell to get the local debug signing fingerprints:
+
+   ```powershell
+   Set-Location android
+   .\gradlew signingReport
+   Set-Location ..
+   ```
+
+   Add the debug SHA-1 and SHA-256 shown for the `debug` variant to the Android app settings in Firebase. Add the release keystore fingerprints before distributing a release build.
+6. Download that Android app's `google-services.json` from Firebase and save it as `android/app/google-services.json`. Do not use a service-account key in the mobile app.
+
+The Google Services Gradle plugin is already added to `android/build.gradle` and `android/app/build.gradle`. The Firebase JSON file is project-specific and is not included here; Android builds that apply the plugin require that file.
+
+## 2. Install dependencies and build
+
+The React Native Firebase packages are already listed in `package.json` and `package-lock.json`. After completing the Firebase Android configuration above, build and install the app with:
+
+```powershell
+npm run android
+```
+
+For iOS builds, add the Firebase iOS app configuration (`GoogleService-Info.plist`) and then run `cd ios; bundle exec pod install` before building.
+
+## 3. Test SMS OTP on an Android device
+
+Connect a real Android phone with Google Play services, enable USB debugging, and run `npm run android`. Enter a valid number with its country code and use the received SMS code. Firebase phone verification uses app verification (Play Integrity where available); correct package ID and signing fingerprints are required. Firebase SMS quotas and pricing apply.
+
+For UI-only testing, Firebase also supports configured test phone numbers in Authentication settings; these do not send a real SMS and must not be treated as proof that real-device SMS delivery works. The app does not contain or accept a hardcoded OTP.
+
+## Pregnancy week-by-week content
+
+Week titles, size comparisons, measurements, development notes, and care tips
+are maintained in `src/data/pregnancyWeeks.js`. Each week uses a statically
+bundled image in `src/assets/pregnancy-weeks/`; replace `week-01.png` through
+`week-40.png` there to update the illustrations. Keep the filenames and week
+order in the data file in sync, and review all medical content with a doctor
+before release.

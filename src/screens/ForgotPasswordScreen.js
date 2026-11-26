@@ -1,9 +1,9 @@
 import React, {useState} from 'react';
 import {
+  Keyboard,
   Image,
   KeyboardAvoidingView,
   Platform,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
@@ -11,8 +11,10 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import {SafeAreaView} from 'react-native-safe-area-context';
+import {isValidEmail} from '../utils/validation';
 
-const ForgotPasswordScreen = ({navigation, route}) => {
+const ForgotPasswordScreen = ({route}) => {
   const [email, setEmail] = useState(route.params?.email ?? '');
   const [message, setMessage] = useState('');
 
@@ -24,7 +26,7 @@ const ForgotPasswordScreen = ({navigation, route}) => {
       return;
     }
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+    if (!isValidEmail(normalizedEmail)) {
       setMessage('Enter a valid email address.');
       return;
     }
@@ -38,9 +40,10 @@ const ForgotPasswordScreen = ({navigation, route}) => {
     <SafeAreaView style={styles.container}>
       <KeyboardAvoidingView
         style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView
           contentContainerStyle={styles.scrollContainer}
+          keyboardDismissMode="on-drag"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
           <View style={styles.header}>
@@ -63,7 +66,9 @@ const ForgotPasswordScreen = ({navigation, route}) => {
               keyboardType="email-address"
               autoCapitalize="none"
               autoComplete="email"
+              returnKeyType="done"
               value={email}
+              onSubmitEditing={Keyboard.dismiss}
               onChangeText={value => {
                 setEmail(value);
                 setMessage('');
@@ -79,12 +84,6 @@ const ForgotPasswordScreen = ({navigation, route}) => {
               <Text style={styles.submitButtonText}>Send Reset Instructions</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity
-              style={styles.backButton}
-              onPress={() => navigation.goBack()}
-              accessibilityRole="button">
-              <Text style={styles.backButtonText}>Back to Login</Text>
-            </TouchableOpacity>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -117,7 +116,7 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
   },
   title: {
-    color: '#D85A7F',
+    color: '#D85A7F', 
     fontSize: 28,
     fontWeight: '700',
     marginBottom: 8,
@@ -171,16 +170,6 @@ const styles = StyleSheet.create({
   submitButtonText: {
     color: '#FFF',
     fontSize: 16,
-    fontWeight: '700',
-  },
-  backButton: {
-    alignItems: 'center',
-    marginTop: 20,
-    paddingVertical: 8,
-  },
-  backButtonText: {
-    color: '#D85A7F',
-    fontSize: 14,
     fontWeight: '700',
   },
 });

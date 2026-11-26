@@ -1,0 +1,1322 @@
+﻿[
+    {
+        "Path":  ".bundle\\config",
+        "Bytes":  59,
+        "Lines":  2
+    },
+    {
+        "Path":  ".eslintrc.js",
+        "Bytes":  64,
+        "Lines":  4
+    },
+    {
+        "Path":  ".gitignore",
+        "Bytes":  1085,
+        "Lines":  65
+    },
+    {
+        "Path":  ".idea\\.gitignore",
+        "Bytes":  50,
+        "Lines":  3
+    },
+    {
+        "Path":  ".idea\\caches\\deviceStreaming.xml",
+        "Bytes":  117844,
+        "Lines":  2397
+    },
+    {
+        "Path":  ".idea\\deviceManager.xml",
+        "Bytes":  363,
+        "Lines":  13
+    },
+    {
+        "Path":  ".idea\\markdown.xml",
+        "Bytes":  314,
+        "Lines":  8
+    },
+    {
+        "Path":  ".idea\\misc.xml",
+        "Bytes":  145,
+        "Lines":  5
+    },
+    {
+        "Path":  ".idea\\modules.xml",
+        "Bytes":  283,
+        "Lines":  8
+    },
+    {
+        "Path":  ".idea\\PregancyAico.iml",
+        "Bytes":  344,
+        "Lines":  9
+    },
+    {
+        "Path":  ".idea\\vcs.xml",
+        "Bytes":  172,
+        "Lines":  6
+    },
+    {
+        "Path":  ".idea\\workspace.xml",
+        "Bytes":  8513,
+        "Lines":  85
+    },
+    {
+        "Path":  ".prettierrc.js",
+        "Bytes":  91,
+        "Lines":  5
+    },
+    {
+        "Path":  ".vscode\\tasks.json",
+        "Bytes":  224,
+        "Lines":  16
+    },
+    {
+        "Path":  ".watchmanconfig",
+        "Bytes":  3,
+        "Lines":  1
+    },
+    {
+        "Path":  "__tests__\\App.test.tsx",
+        "Bytes":  254,
+        "Lines":  11
+    },
+    {
+        "Path":  "android\\app\\build.gradle",
+        "Bytes":  4925,
+        "Lines":  113
+    },
+    {
+        "Path":  "android\\app\\debug.keystore",
+        "Bytes":  2257,
+        "Lines":  25
+    },
+    {
+        "Path":  "android\\app\\proguard-rules.pro",
+        "Bytes":  435,
+        "Lines":  9
+    },
+    {
+        "Path":  "android\\app\\src\\main\\AndroidManifest.xml",
+        "Bytes":  1175,
+        "Lines":  27
+    },
+    {
+        "Path":  "android\\app\\src\\main\\java\\com\\pregancyaico\\MainActivity.kt",
+        "Bytes":  958,
+        "Lines":  20
+    },
+    {
+        "Path":  "android\\app\\src\\main\\java\\com\\pregancyaico\\MainApplication.kt",
+        "Bytes":  788,
+        "Lines":  23
+    },
+    {
+        "Path":  "android\\app\\src\\main\\res\\drawable\\rn_edit_text_material.xml",
+        "Bytes":  1917,
+        "Lines":  30
+    },
+    {
+        "Path":  "android\\app\\src\\main\\res\\ic_launcher-web.png",
+        "Bytes":  326103,
+        "Lines":  2502
+    },
+    {
+        "Path":  "android\\app\\src\\main\\res\\mipmap-anydpi-v26\\ic_launcher.xml",
+        "Bytes":  222,
+        "Lines":  4
+    },
+    {
+        "Path":  "android\\app\\src\\main\\res\\mipmap-anydpi-v26\\ic_launcher_round.xml",
+        "Bytes":  222,
+        "Lines":  4
+    },
+    {
+        "Path":  "android\\app\\src\\main\\res\\mipmap-hdpi\\ic_launcher.png",
+        "Bytes":  10057,
+        "Lines":  59
+    },
+    {
+        "Path":  "android\\app\\src\\main\\res\\mipmap-hdpi\\ic_launcher_foreground.png",
+        "Bytes":  31100,
+        "Lines":  226
+    },
+    {
+        "Path":  "android\\app\\src\\main\\res\\mipmap-hdpi\\ic_launcher_round.png",
+        "Bytes":  11960,
+        "Lines":  90
+    },
+    {
+        "Path":  "android\\app\\src\\main\\res\\mipmap-ldpi\\ic_launcher.png",
+        "Bytes":  3039,
+        "Lines":  38
+    },
+    {
+        "Path":  "android\\app\\src\\main\\res\\mipmap-ldpi\\ic_launcher_round.png",
+        "Bytes":  3476,
+        "Lines":  23
+    },
+    {
+        "Path":  "android\\app\\src\\main\\res\\mipmap-mdpi\\ic_launcher.png",
+        "Bytes":  4910,
+        "Lines":  46
+    },
+    {
+        "Path":  "android\\app\\src\\main\\res\\mipmap-mdpi\\ic_launcher_foreground.png",
+        "Bytes":  15126,
+        "Lines":  108
+    },
+    {
+        "Path":  "android\\app\\src\\main\\res\\mipmap-mdpi\\ic_launcher_round.png",
+        "Bytes":  5767,
+        "Lines":  38
+    },
+    {
+        "Path":  "android\\app\\src\\main\\res\\mipmap-xhdpi\\ic_launcher.png",
+        "Bytes":  16662,
+        "Lines":  107
+    },
+    {
+        "Path":  "android\\app\\src\\main\\res\\mipmap-xhdpi\\ic_launcher_foreground.png",
+        "Bytes":  51346,
+        "Lines":  379
+    },
+    {
+        "Path":  "android\\app\\src\\main\\res\\mipmap-xhdpi\\ic_launcher_round.png",
+        "Bytes":  19983,
+        "Lines":  149
+    },
+    {
+        "Path":  "android\\app\\src\\main\\res\\mipmap-xxhdpi\\ic_launcher.png",
+        "Bytes":  34144,
+        "Lines":  249
+    },
+    {
+        "Path":  "android\\app\\src\\main\\res\\mipmap-xxhdpi\\ic_launcher_foreground.png",
+        "Bytes":  111544,
+        "Lines":  842
+    },
+    {
+        "Path":  "android\\app\\src\\main\\res\\mipmap-xxhdpi\\ic_launcher_round.png",
+        "Bytes":  40819,
+        "Lines":  292
+    },
+    {
+        "Path":  "android\\app\\src\\main\\res\\mipmap-xxxhdpi\\ic_launcher.png",
+        "Bytes":  56275,
+        "Lines":  404
+    },
+    {
+        "Path":  "android\\app\\src\\main\\res\\mipmap-xxxhdpi\\ic_launcher_foreground.png",
+        "Bytes":  183056,
+        "Lines":  1357
+    },
+    {
+        "Path":  "android\\app\\src\\main\\res\\mipmap-xxxhdpi\\ic_launcher_round.png",
+        "Bytes":  68093,
+        "Lines":  479
+    },
+    {
+        "Path":  "android\\app\\src\\main\\res\\playstore-icon.png",
+        "Bytes":  468805,
+        "Lines":  3506
+    },
+    {
+        "Path":  "android\\app\\src\\main\\res\\values\\ic_launcher_background.xml",
+        "Bytes":  79,
+        "Lines":  3
+    },
+    {
+        "Path":  "android\\app\\src\\main\\res\\values\\strings.xml",
+        "Bytes":  75,
+        "Lines":  3
+    },
+    {
+        "Path":  "android\\app\\src\\main\\res\\values\\styles.xml",
+        "Bytes":  358,
+        "Lines":  8
+    },
+    {
+        "Path":  "android\\app\\src\\main\\res\\values-v24\\styles.xml",
+        "Bytes":  281,
+        "Lines":  6
+    },
+    {
+        "Path":  "android\\app\\src\\main\\res\\values-v26\\styles.xml",
+        "Bytes":  348,
+        "Lines":  7
+    },
+    {
+        "Path":  "android\\build.gradle",
+        "Bytes":  604,
+        "Lines":  21
+    },
+    {
+        "Path":  "android\\gradle.properties",
+        "Bytes":  2181,
+        "Lines":  40
+    },
+    {
+        "Path":  "android\\gradle\\wrapper\\gradle-wrapper.jar",
+        "Bytes":  48966,
+        "Lines":  392
+    },
+    {
+        "Path":  "android\\gradle\\wrapper\\gradle-wrapper.properties",
+        "Bytes":  252,
+        "Lines":  7
+    },
+    {
+        "Path":  "android\\gradlew",
+        "Bytes":  8653,
+        "Lines":  220
+    },
+    {
+        "Path":  "android\\gradlew.bat",
+        "Bytes":  3093,
+        "Lines":  76
+    },
+    {
+        "Path":  "android\\settings.gradle",
+        "Bytes":  343,
+        "Lines":  6
+    },
+    {
+        "Path":  "App.js",
+        "Bytes":  915,
+        "Lines":  30
+    },
+    {
+        "Path":  "app.json",
+        "Bytes":  63,
+        "Lines":  4
+    },
+    {
+        "Path":  "babel.config.js",
+        "Bytes":  72,
+        "Lines":  3
+    },
+    {
+        "Path":  "Gemfile",
+        "Bytes":  520,
+        "Lines":  14
+    },
+    {
+        "Path":  "index.js",
+        "Bytes":  370,
+        "Lines":  10
+    },
+    {
+        "Path":  "ios\\.xcode.env",
+        "Bytes":  482,
+        "Lines":  10
+    },
+    {
+        "Path":  "ios\\Podfile",
+        "Bytes":  922,
+        "Lines":  29
+    },
+    {
+        "Path":  "ios\\PregancyAico.xcodeproj\\project.pbxproj",
+        "Bytes":  18434,
+        "Lines":  464
+    },
+    {
+        "Path":  "ios\\PregancyAico.xcodeproj\\xcshareddata\\xcschemes\\PregancyAico.xcscheme",
+        "Bytes":  3330,
+        "Lines":  88
+    },
+    {
+        "Path":  "ios\\PregancyAico\\AppDelegate.swift",
+        "Bytes":  1235,
+        "Lines":  39
+    },
+    {
+        "Path":  "ios\\PregancyAico\\Images.xcassets\\AppIcon.appiconset\\Contents.json",
+        "Bytes":  849,
+        "Lines":  53
+    },
+    {
+        "Path":  "ios\\PregancyAico\\Images.xcassets\\Contents.json",
+        "Bytes":  63,
+        "Lines":  6
+    },
+    {
+        "Path":  "ios\\PregancyAico\\Info.plist",
+        "Bytes":  2066,
+        "Lines":  63
+    },
+    {
+        "Path":  "ios\\PregancyAico\\LaunchScreen.storyboard",
+        "Bytes":  4236,
+        "Lines":  47
+    },
+    {
+        "Path":  "ios\\PregancyAico\\PrivacyInfo.xcprivacy",
+        "Bytes":  986,
+        "Lines":  37
+    },
+    {
+        "Path":  "jest.config.js",
+        "Bytes":  430,
+        "Lines":  10
+    },
+    {
+        "Path":  "jest.setup.js",
+        "Bytes":  969,
+        "Lines":  28
+    },
+    {
+        "Path":  "metro.config.js",
+        "Bytes":  301,
+        "Lines":  9
+    },
+    {
+        "Path":  "package.json",
+        "Bytes":  1787,
+        "Lines":  55
+    },
+    {
+        "Path":  "package-lock.json",
+        "Bytes":  539677,
+        "Lines":  14621
+    },
+    {
+        "Path":  "PregnancyAico_Project_Guide_Hinglish.pdf",
+        "Bytes":  185823,
+        "Lines":  6659
+    },
+    {
+        "Path":  "README.md",
+        "Bytes":  6565,
+        "Lines":  95
+    },
+    {
+        "Path":  "src\\assets\\images\\baby-care.png",
+        "Bytes":  804203,
+        "Lines":  6783
+    },
+    {
+        "Path":  "src\\assets\\images\\baby-pregnancy.png",
+        "Bytes":  110103,
+        "Lines":  844
+    },
+    {
+        "Path":  "src\\assets\\images\\contraction-timer.png",
+        "Bytes":  118750,
+        "Lines":  850
+    },
+    {
+        "Path":  "src\\assets\\images\\daily-care-reminder.png",
+        "Bytes":  341330,
+        "Lines":  2660
+    },
+    {
+        "Path":  "src\\assets\\images\\daily-care-reminder-new.png",
+        "Bytes":  255106,
+        "Lines":  1716
+    },
+    {
+        "Path":  "src\\assets\\images\\doctor-appointment.png",
+        "Bytes":  111728,
+        "Lines":  919
+    },
+    {
+        "Path":  "src\\assets\\images\\health-chat.png",
+        "Bytes":  106599,
+        "Lines":  883
+    },
+    {
+        "Path":  "src\\assets\\images\\help-center.png",
+        "Bytes":  472166,
+        "Lines":  3038
+    },
+    {
+        "Path":  "src\\assets\\images\\hospital-bag-checklist.png",
+        "Bytes":  99309,
+        "Lines":  713
+    },
+    {
+        "Path":  "src\\assets\\images\\ic_launcher_round.png",
+        "Bytes":  5767,
+        "Lines":  38
+    },
+    {
+        "Path":  "src\\assets\\images\\learn-more.jpg",
+        "Bytes":  30000,
+        "Lines":  200
+    },
+    {
+        "Path":  "src\\assets\\images\\learn-more-new.jpg",
+        "Bytes":  30000,
+        "Lines":  200
+    },
+    {
+        "Path":  "src\\assets\\images\\life-stage.png",
+        "Bytes":  813407,
+        "Lines":  5920
+    },
+    {
+        "Path":  "src\\assets\\images\\log-period.png",
+        "Bytes":  101425,
+        "Lines":  810
+    },
+    {
+        "Path":  "src\\assets\\images\\medicine-reminder.png",
+        "Bytes":  100245,
+        "Lines":  830
+    },
+    {
+        "Path":  "src\\assets\\images\\mood.png",
+        "Bytes":  99587,
+        "Lines":  763
+    },
+    {
+        "Path":  "src\\assets\\images\\nutrition-hydration.png",
+        "Bytes":  99213,
+        "Lines":  727
+    },
+    {
+        "Path":  "src\\assets\\images\\ovulation-fertile-window.png",
+        "Bytes":  115601,
+        "Lines":  832
+    },
+    {
+        "Path":  "src\\assets\\images\\period-education.png",
+        "Bytes":  20149,
+        "Lines":  171
+    },
+    {
+        "Path":  "src\\assets\\images\\period-tracker.png",
+        "Bytes":  97388,
+        "Lines":  734
+    },
+    {
+        "Path":  "src\\assets\\images\\postpartum-icon.png",
+        "Bytes":  309476,
+        "Lines":  2313
+    },
+    {
+        "Path":  "src\\assets\\images\\postpartum-onboarding.png",
+        "Bytes":  309476,
+        "Lines":  2313
+    },
+    {
+        "Path":  "src\\assets\\images\\pregnancy-icon.png",
+        "Bytes":  277244,
+        "Lines":  2053
+    },
+    {
+        "Path":  "src\\assets\\images\\pregnancy-mother-onboarding.png",
+        "Bytes":  278747,
+        "Lines":  2287
+    },
+    {
+        "Path":  "src\\assets\\images\\pregnancy-test.png",
+        "Bytes":  99451,
+        "Lines":  779
+    },
+    {
+        "Path":  "src\\assets\\images\\pregnant-onboarding.png",
+        "Bytes":  277244,
+        "Lines":  2053
+    },
+    {
+        "Path":  "src\\assets\\images\\privacy-policy.png",
+        "Bytes":  315263,
+        "Lines":  2692
+    },
+    {
+        "Path":  "src\\assets\\images\\puberty-guide.png",
+        "Bytes":  993013,
+        "Lines":  7606
+    },
+    {
+        "Path":  "src\\assets\\images\\symptom-checkin.png",
+        "Bytes":  99199,
+        "Lines":  732
+    },
+    {
+        "Path":  "src\\assets\\images\\teenager-onboarding.png",
+        "Bytes":  314001,
+        "Lines":  2349
+    },
+    {
+        "Path":  "src\\assets\\images\\teen-onboarding.png",
+        "Bytes":  281897,
+        "Lines":  1993
+    },
+    {
+        "Path":  "src\\assets\\images\\terms-of-service.png",
+        "Bytes":  277916,
+        "Lines":  2672
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-01.png",
+        "Bytes":  384488,
+        "Lines":  2014
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-02.png",
+        "Bytes":  386823,
+        "Lines":  2007
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-03.png",
+        "Bytes":  376225,
+        "Lines":  2381
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-04.png",
+        "Bytes":  453942,
+        "Lines":  2644
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-05.png",
+        "Bytes":  338423,
+        "Lines":  2319
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-06.png",
+        "Bytes":  343255,
+        "Lines":  2336
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-07.png",
+        "Bytes":  350276,
+        "Lines":  2165
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-08.png",
+        "Bytes":  328188,
+        "Lines":  2126
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-09.png",
+        "Bytes":  336834,
+        "Lines":  2259
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-10.png",
+        "Bytes":  334481,
+        "Lines":  2017
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-11.png",
+        "Bytes":  340973,
+        "Lines":  2199
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-12.png",
+        "Bytes":  343406,
+        "Lines":  2248
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-13.png",
+        "Bytes":  330902,
+        "Lines":  2265
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-14.png",
+        "Bytes":  339242,
+        "Lines":  2276
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-15.png",
+        "Bytes":  340444,
+        "Lines":  2342
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-16.png",
+        "Bytes":  322988,
+        "Lines":  2284
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-17.png",
+        "Bytes":  332320,
+        "Lines":  2288
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-18.png",
+        "Bytes":  330600,
+        "Lines":  2231
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-19.png",
+        "Bytes":  320155,
+        "Lines":  2025
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-20.png",
+        "Bytes":  343160,
+        "Lines":  2291
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-21.png",
+        "Bytes":  335367,
+        "Lines":  2193
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-22.png",
+        "Bytes":  325896,
+        "Lines":  2224
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-23.png",
+        "Bytes":  329042,
+        "Lines":  1978
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-24.png",
+        "Bytes":  322200,
+        "Lines":  2206
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-25.png",
+        "Bytes":  323048,
+        "Lines":  2201
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-26.png",
+        "Bytes":  313667,
+        "Lines":  2123
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-27.png",
+        "Bytes":  319659,
+        "Lines":  1960
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-28.png",
+        "Bytes":  312740,
+        "Lines":  1954
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-29.png",
+        "Bytes":  332756,
+        "Lines":  2244
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-30.png",
+        "Bytes":  323374,
+        "Lines":  2193
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-31.png",
+        "Bytes":  313301,
+        "Lines":  2078
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-32.png",
+        "Bytes":  306738,
+        "Lines":  1947
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-33.png",
+        "Bytes":  311595,
+        "Lines":  1758
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-34.png",
+        "Bytes":  302430,
+        "Lines":  1817
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-35.png",
+        "Bytes":  291317,
+        "Lines":  1847
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-36.png",
+        "Bytes":  300125,
+        "Lines":  1933
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-37.png",
+        "Bytes":  290997,
+        "Lines":  2020
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-38.png",
+        "Bytes":  287492,
+        "Lines":  2009
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-39.png",
+        "Bytes":  281973,
+        "Lines":  1865
+    },
+    {
+        "Path":  "src\\assets\\pregnancy-weeks\\week-40.png",
+        "Bytes":  281493,
+        "Lines":  2037
+    },
+    {
+        "Path":  "src\\assets\\videos\\profile-avatar.mp4",
+        "Bytes":  44546,
+        "Lines":  348
+    },
+    {
+        "Path":  "src\\components\\AppIcon.js",
+        "Bytes":  1595,
+        "Lines":  83
+    },
+    {
+        "Path":  "src\\components\\baby\\BabyIllustration.js",
+        "Bytes":  2564,
+        "Lines":  74
+    },
+    {
+        "Path":  "src\\components\\baby\\BabyProgressCard.js",
+        "Bytes":  2898,
+        "Lines":  76
+    },
+    {
+        "Path":  "src\\components\\baby\\BabySizeCard.js",
+        "Bytes":  2712,
+        "Lines":  76
+    },
+    {
+        "Path":  "src\\components\\baby\\babyStyles.js",
+        "Bytes":  7074,
+        "Lines":  343
+    },
+    {
+        "Path":  "src\\components\\baby\\DevelopmentCard.js",
+        "Bytes":  506,
+        "Lines":  14
+    },
+    {
+        "Path":  "src\\components\\baby\\WeekSelector.js",
+        "Bytes":  1323,
+        "Lines":  32
+    },
+    {
+        "Path":  "src\\components\\CalendarDatePicker.js",
+        "Bytes":  13436,
+        "Lines":  416
+    },
+    {
+        "Path":  "src\\components\\dashboard\\BabySizeCard.js",
+        "Bytes":  45,
+        "Lines":  1
+    },
+    {
+        "Path":  "src\\components\\dashboard\\DailyTipCard.js",
+        "Bytes":  890,
+        "Lines":  23
+    },
+    {
+        "Path":  "src\\components\\dashboard\\dashboardStyles.js",
+        "Bytes":  8625,
+        "Lines":  418
+    },
+    {
+        "Path":  "src\\components\\dashboard\\DueDateCard.js",
+        "Bytes":  1413,
+        "Lines":  37
+    },
+    {
+        "Path":  "src\\components\\dashboard\\HomeDateStrip.js",
+        "Bytes":  5129,
+        "Lines":  134
+    },
+    {
+        "Path":  "src\\components\\dashboard\\PregnancyDashboard.js",
+        "Bytes":  3777,
+        "Lines":  107
+    },
+    {
+        "Path":  "src\\components\\dashboard\\PregnancyProgressCard.js",
+        "Bytes":  3422,
+        "Lines":  95
+    },
+    {
+        "Path":  "src\\components\\dashboard\\QuickActionGrid.js",
+        "Bytes":  2106,
+        "Lines":  80
+    },
+    {
+        "Path":  "src\\components\\dashboard\\TrimesterProgress.js",
+        "Bytes":  2534,
+        "Lines":  68
+    },
+    {
+        "Path":  "src\\components\\dashboard\\WelcomeHeader.js",
+        "Bytes":  1313,
+        "Lines":  41
+    },
+    {
+        "Path":  "src\\components\\health\\HealthDateTimeFields.js",
+        "Bytes":  1204,
+        "Lines":  40
+    },
+    {
+        "Path":  "src\\components\\health\\HealthEmptyState.js",
+        "Bytes":  370,
+        "Lines":  10
+    },
+    {
+        "Path":  "src\\components\\health\\HealthEntryCard.js",
+        "Bytes":  1170,
+        "Lines":  38
+    },
+    {
+        "Path":  "src\\components\\health\\HealthInput.js",
+        "Bytes":  778,
+        "Lines":  29
+    },
+    {
+        "Path":  "src\\components\\health\\healthStyles.js",
+        "Bytes":  5836,
+        "Lines":  290
+    },
+    {
+        "Path":  "src\\components\\health\\HealthSummaryCard.js",
+        "Bytes":  386,
+        "Lines":  10
+    },
+    {
+        "Path":  "src\\components\\health\\HealthTrackerCard.js",
+        "Bytes":  1278,
+        "Lines":  42
+    },
+    {
+        "Path":  "src\\components\\health\\HealthTrackerLayout.js",
+        "Bytes":  1039,
+        "Lines":  26
+    },
+    {
+        "Path":  "src\\components\\health\\HealthTrendChart.js",
+        "Bytes":  1326,
+        "Lines":  35
+    },
+    {
+        "Path":  "src\\components\\medical\\MedicalAttachmentList.js",
+        "Bytes":  2668,
+        "Lines":  84
+    },
+    {
+        "Path":  "src\\components\\medical\\MedicalQuickAction.js",
+        "Bytes":  963,
+        "Lines":  28
+    },
+    {
+        "Path":  "src\\components\\medical\\MedicalRecordCard.js",
+        "Bytes":  1782,
+        "Lines":  54
+    },
+    {
+        "Path":  "src\\components\\pregnancyWeeks\\Baby3DIllustration.js",
+        "Bytes":  9355,
+        "Lines":  278
+    },
+    {
+        "Path":  "src\\components\\pregnancyWeeks\\Baby3DIllustration.test.js",
+        "Bytes":  780,
+        "Lines":  21
+    },
+    {
+        "Path":  "src\\components\\pregnancyWeeks\\CalendarStrip.js",
+        "Bytes":  5870,
+        "Lines":  209
+    },
+    {
+        "Path":  "src\\components\\pregnancyWeeks\\pregnancyWeekStyles.js",
+        "Bytes":  4985,
+        "Lines":  257
+    },
+    {
+        "Path":  "src\\components\\pregnancyWeeks\\ProgressBar.js",
+        "Bytes":  828,
+        "Lines":  23
+    },
+    {
+        "Path":  "src\\components\\pregnancyWeeks\\TrimesterTabs.js",
+        "Bytes":  1348,
+        "Lines":  41
+    },
+    {
+        "Path":  "src\\components\\pregnancyWeeks\\WeekDetailCard.js",
+        "Bytes":  2602,
+        "Lines":  70
+    },
+    {
+        "Path":  "src\\components\\pregnancyWeeks\\WeekImage.js",
+        "Bytes":  2016,
+        "Lines":  72
+    },
+    {
+        "Path":  "src\\components\\pregnancyWeeks\\WeekNavigation.js",
+        "Bytes":  1803,
+        "Lines":  51
+    },
+    {
+        "Path":  "src\\components\\pregnancyWeeks\\WeekSelector.js",
+        "Bytes":  1736,
+        "Lines":  57
+    },
+    {
+        "Path":  "src\\data\\babyDevelopmentData.js",
+        "Bytes":  12958,
+        "Lines":  309
+    },
+    {
+        "Path":  "src\\data\\babyDevelopmentData.test.js",
+        "Bytes":  1160,
+        "Lines":  30
+    },
+    {
+        "Path":  "src\\data\\pregnancyTips.js",
+        "Bytes":  2466,
+        "Lines":  74
+    },
+    {
+        "Path":  "src\\data\\pregnancyTips.test.js",
+        "Bytes":  685,
+        "Lines":  14
+    },
+    {
+        "Path":  "src\\data\\pregnancyWeeks.js",
+        "Bytes":  18039,
+        "Lines":  616
+    },
+    {
+        "Path":  "src\\data\\pregnancyWeeks.test.js",
+        "Bytes":  916,
+        "Lines":  22
+    },
+    {
+        "Path":  "src\\hooks\\usePregnancyData.js",
+        "Bytes":  1980,
+        "Lines":  62
+    },
+    {
+        "Path":  "src\\hooks\\usePregnancyData.test.js",
+        "Bytes":  2002,
+        "Lines":  63
+    },
+    {
+        "Path":  "src\\navigation\\authstack.js",
+        "Bytes":  0,
+        "Lines":  0
+    },
+    {
+        "Path":  "src\\navigation\\mainnavigation.js",
+        "Bytes":  301,
+        "Lines":  11
+    },
+    {
+        "Path":  "src\\navigation\\rootstack.js",
+        "Bytes":  5520,
+        "Lines":  107
+    },
+    {
+        "Path":  "src\\screens\\AppExperienceScreen.js",
+        "Bytes":  4944,
+        "Lines":  191
+    },
+    {
+        "Path":  "src\\screens\\BabyDevelopmentScreen.js",
+        "Bytes":  10606,
+        "Lines":  294
+    },
+    {
+        "Path":  "src\\screens\\BodyMeasurementsScreen.js",
+        "Bytes":  10070,
+        "Lines":  335
+    },
+    {
+        "Path":  "src\\screens\\FeatureScreen.js",
+        "Bytes":  11455,
+        "Lines":  307
+    },
+    {
+        "Path":  "src\\screens\\ForgotPasswordScreen.js",
+        "Bytes":  4428,
+        "Lines":  165
+    },
+    {
+        "Path":  "src\\screens\\Health\\HealthDashboardScreen.js",
+        "Bytes":  7514,
+        "Lines":  199
+    },
+    {
+        "Path":  "src\\screens\\Health\\HealthTrackerScreens.js",
+        "Bytes":  53923,
+        "Lines":  1567
+    },
+    {
+        "Path":  "src\\screens\\Health\\PregnancyJournalScreen.js",
+        "Bytes":  4591,
+        "Lines":  131
+    },
+    {
+        "Path":  "src\\screens\\HomeScreen.js",
+        "Bytes":  29757,
+        "Lines":  997
+    },
+    {
+        "Path":  "src\\screens\\LoginNewScreen.js",
+        "Bytes":  2393,
+        "Lines":  49
+    },
+    {
+        "Path":  "src\\screens\\LoginScreens.js",
+        "Bytes":  24610,
+        "Lines":  806
+    },
+    {
+        "Path":  "src\\screens\\Medical\\AppointmentsScreen.js",
+        "Bytes":  12617,
+        "Lines":  344
+    },
+    {
+        "Path":  "src\\screens\\Medical\\MedicalDashboardScreen.js",
+        "Bytes":  8903,
+        "Lines":  246
+    },
+    {
+        "Path":  "src\\screens\\Medical\\MedicalNotesScreen.js",
+        "Bytes":  7774,
+        "Lines":  218
+    },
+    {
+        "Path":  "src\\screens\\Medical\\MedicineReminderScreen.js",
+        "Bytes":  17391,
+        "Lines":  467
+    },
+    {
+        "Path":  "src\\screens\\Medical\\TestReportsScreen.js",
+        "Bytes":  10157,
+        "Lines":  289
+    },
+    {
+        "Path":  "src\\screens\\Medical\\UltrasoundHistoryScreen.js",
+        "Bytes":  10015,
+        "Lines":  271
+    },
+    {
+        "Path":  "src\\screens\\Medical\\VaccinationScreen.js",
+        "Bytes":  11611,
+        "Lines":  316
+    },
+    {
+        "Path":  "src\\screens\\OTPVerificationScreen.js",
+        "Bytes":  10399,
+        "Lines":  340
+    },
+    {
+        "Path":  "src\\screens\\PhoneProfileSetupScreen.js",
+        "Bytes":  5083,
+        "Lines":  190
+    },
+    {
+        "Path":  "src\\screens\\PregnancyQuestionnaireScreen.js",
+        "Bytes":  39324,
+        "Lines":  1263
+    },
+    {
+        "Path":  "src\\screens\\PregnancyWeekScreen.js",
+        "Bytes":  10721,
+        "Lines":  365
+    },
+    {
+        "Path":  "src\\screens\\PregnancyWeekScreen.test.js",
+        "Bytes":  1385,
+        "Lines":  45
+    },
+    {
+        "Path":  "src\\screens\\PrivacyFirstScreen.js",
+        "Bytes":  7154,
+        "Lines":  242
+    },
+    {
+        "Path":  "src\\screens\\ProfileScreen.js",
+        "Bytes":  27531,
+        "Lines":  903
+    },
+    {
+        "Path":  "src\\screens\\SignupScreen.js",
+        "Bytes":  11920,
+        "Lines":  401
+    },
+    {
+        "Path":  "src\\screens\\TrackingScreens.js",
+        "Bytes":  101973,
+        "Lines":  3098
+    },
+    {
+        "Path":  "src\\services\\health\\bloodPressureService.js",
+        "Bytes":  1893,
+        "Lines":  57
+    },
+    {
+        "Path":  "src\\services\\health\\bloodSugarService.js",
+        "Bytes":  1166,
+        "Lines":  39
+    },
+    {
+        "Path":  "src\\services\\health\\healthSummaryService.js",
+        "Bytes":  3180,
+        "Lines":  90
+    },
+    {
+        "Path":  "src\\services\\health\\healthSummaryService.test.js",
+        "Bytes":  2165,
+        "Lines":  59
+    },
+    {
+        "Path":  "src\\services\\health\\moodService.js",
+        "Bytes":  943,
+        "Lines":  20
+    },
+    {
+        "Path":  "src\\services\\health\\recordService.js",
+        "Bytes":  2127,
+        "Lines":  65
+    },
+    {
+        "Path":  "src\\services\\health\\sleepService.js",
+        "Bytes":  1326,
+        "Lines":  37
+    },
+    {
+        "Path":  "src\\services\\health\\symptomsService.js",
+        "Bytes":  1653,
+        "Lines":  61
+    },
+    {
+        "Path":  "src\\services\\health\\waterService.js",
+        "Bytes":  976,
+        "Lines":  20
+    },
+    {
+        "Path":  "src\\services\\health\\weightService.js",
+        "Bytes":  769,
+        "Lines":  20
+    },
+    {
+        "Path":  "src\\services\\medical\\appointmentService.js",
+        "Bytes":  3640,
+        "Lines":  99
+    },
+    {
+        "Path":  "src\\services\\medical\\medicalDocumentService.js",
+        "Bytes":  1315,
+        "Lines":  36
+    },
+    {
+        "Path":  "src\\services\\medical\\medicalNotesService.js",
+        "Bytes":  1287,
+        "Lines":  36
+    },
+    {
+        "Path":  "src\\services\\medical\\medicalServices.test.js",
+        "Bytes":  4914,
+        "Lines":  159
+    },
+    {
+        "Path":  "src\\services\\medical\\medicineService.js",
+        "Bytes":  3309,
+        "Lines":  97
+    },
+    {
+        "Path":  "src\\services\\medical\\testReportService.js",
+        "Bytes":  2043,
+        "Lines":  57
+    },
+    {
+        "Path":  "src\\services\\medical\\ultrasoundService.js",
+        "Bytes":  815,
+        "Lines":  19
+    },
+    {
+        "Path":  "src\\services\\medical\\vaccinationService.js",
+        "Bytes":  989,
+        "Lines":  27
+    },
+    {
+        "Path":  "src\\state\\HealthDataContext.js",
+        "Bytes":  6461,
+        "Lines":  202
+    },
+    {
+        "Path":  "src\\state\\PhoneAuthContext.js",
+        "Bytes":  2829,
+        "Lines":  86
+    },
+    {
+        "Path":  "src\\theme\\colors.js",
+        "Bytes":  229,
+        "Lines":  11
+    },
+    {
+        "Path":  "src\\utils\\healthDates.js",
+        "Bytes":  8628,
+        "Lines":  263
+    },
+    {
+        "Path":  "src\\utils\\healthDates.test.js",
+        "Bytes":  6535,
+        "Lines":  184
+    },
+    {
+        "Path":  "src\\utils\\phoneNumbers.js",
+        "Bytes":  15439,
+        "Lines":  298
+    },
+    {
+        "Path":  "src\\utils\\phoneNumbers.test.js",
+        "Bytes":  2251,
+        "Lines":  56
+    },
+    {
+        "Path":  "src\\utils\\pregnancyCalculator.js",
+        "Bytes":  1208,
+        "Lines":  40
+    },
+    {
+        "Path":  "src\\utils\\pregnancyCalculator.test.js",
+        "Bytes":  1692,
+        "Lines":  58
+    },
+    {
+        "Path":  "src\\utils\\pregnancyQuestionnaire.js",
+        "Bytes":  9107,
+        "Lines":  312
+    },
+    {
+        "Path":  "src\\utils\\pregnancyQuestionnaire.test.js",
+        "Bytes":  1530,
+        "Lines":  38
+    },
+    {
+        "Path":  "src\\utils\\profileHealthData.js",
+        "Bytes":  11147,
+        "Lines":  313
+    },
+    {
+        "Path":  "src\\utils\\profileHealthData.test.js",
+        "Bytes":  8962,
+        "Lines":  251
+    },
+    {
+        "Path":  "src\\utils\\reminders.js",
+        "Bytes":  11526,
+        "Lines":  375
+    },
+    {
+        "Path":  "src\\utils\\validation.js",
+        "Bytes":  84,
+        "Lines":  2
+    },
+    {
+        "Path":  "src\\utils\\validation.test.js",
+        "Bytes":  432,
+        "Lines":  11
+    },
+    {
+        "Path":  "tsconfig.json",
+        "Bytes":  154,
+        "Lines":  5
+    }
+]

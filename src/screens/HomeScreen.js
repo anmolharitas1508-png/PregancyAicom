@@ -1,203 +1,450 @@
-import React from 'react';
+import React, {useRef, useState} from 'react';
 
 import {
+  Alert,
+  Image,
+  Share,
   View,
   Text,
   TouchableOpacity,
   ScrollView,
   StyleSheet,
-  SafeAreaView,
 } from 'react-native';
+import {SafeAreaView} from 'react-native-safe-area-context';
+import {getApps} from '@react-native-firebase/app';
+import Video from 'react-native-video';
+import AppIcon from '../components/AppIcon';
+import PregnancyDashboard from '../components/dashboard/PregnancyDashboard';
+import PregnancyWeekScreen from './PregnancyWeekScreen';
+import HealthDashboardScreen from './Health/HealthDashboardScreen';
+import {useHealthData} from '../state/HealthDataContext';
+import ProfileScreen from './ProfileScreen';
+import {
+  HealthChatScreen,
+} from './TrackingScreens';
+import {getAuth} from '@react-native-firebase/auth';
+import {
+  daysBetween,
+  formatDisplayDate,
+  getBabySizeComparison,
+  getPregnancyProgress,
+  getTrimesterProgress,
+  parseDate,
+} from '../utils/healthDates';
 
+const babyPregnancyIcon = require('../assets/images/baby-pregnancy.png');
+const dailyCareReminderIcon = require('../assets/images/daily-care-reminder-new.png');
+const healthChatIcon = require('../assets/images/health-chat.png');
+const doctorAppointmentIcon = require('../assets/images/doctor-appointment.png');
+const moodIcon = require('../assets/images/mood.png');
+const symptomCheckinIcon = require('../assets/images/symptom-checkin.png');
+const pregnancyTestIcon = require('../assets/images/pregnancy-test.png');
+
+const dailyPregnancyTips = [
+  'Bring questions or changes you notice to your next prenatal visit.',
+  'Every pregnancy is different. Follow the care guidance that is right for you.',
+  'Check with your healthcare professional before starting or stopping medicine or supplements.',
+  'Keep prenatal appointments and test results together in your health records.',
+  'For severe symptoms or an emergency, seek urgent local medical care.',
+];
+
+const dashboardContent = {
+  pregnant: {
+    sectionTitle: 'Your pregnancy journey',
+    insightTitle: 'Your baby this week',
+    insight:
+      'Follow your baby’s development week by week and keep your care team appointments handy.',
+    items: [
+      {iconImage: babyPregnancyIcon, roundedIcon: true, title: 'Baby development', subtitle: 'See what is happening this week', route: 'Pregnancy'},
+      {icon: '📅', title: 'Appointments', subtitle: 'Review upcoming prenatal visits', route: 'Appointment'},
+      {icon: '📝', title: 'Pregnancy symptoms', subtitle: 'Track how you are feeling', route: 'Symptoms'},
+      {iconImage: pregnancyTestIcon, roundedIcon: true, title: 'Pregnancy tests', subtitle: 'Review saved test results', route: 'PregnancyTests'},
+    ],
+    actions: [
+      {icon: '📅', title: 'Appointments', subtitle: 'View prenatal visits', route: 'Appointment'},
+      {iconImage: babyPregnancyIcon, roundedIcon: true, title: 'Baby development', subtitle: 'View this week', route: 'Pregnancy'},
+      {iconImage: dailyCareReminderIcon, roundedIcon: true, title: 'Daily care', subtitle: 'Checklist and water reminders', route: 'Reminders'},
+      {iconImage: healthChatIcon, roundedIcon: true, title: 'Health chat', subtitle: 'Ask an educational FAQ', route: 'HealthChat'},
+    ],
+  },
+};
 
 const HomeScreen = ({navigation}) => {
+  const {healthData} = useHealthData();
+  const accountName =
+    getApps().length > 0 ? getAuth().currentUser?.displayName || '' : '';
+  const [selectedTab, setSelectedTab] = useState('Home');
+  const scrollRef = useRef(null);
+  const selectTab = tab => {
+    setSelectedTab(tab);
+    scrollRef.current?.scrollTo({y: 0, animated: false});
+  };
 
-  // Temporary user type
-  // Later this will come from Signup / backend
-  const userType = 'woman';
+  const content = dashboardContent.pregnant;
+  const pregnancy = getPregnancyProgress(healthData.pregnancyDueDate);
+  const pregnancyDueDate = parseDate(healthData.pregnancyDueDate);
+  const today = new Date();
+  const todayUtc = new Date(
+    Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()),
+  );
+  const daysUntilDue = pregnancy
+    ? daysBetween(todayUtc, pregnancy.dueDate)
+    : null;
+  const babySize = pregnancy ? getBabySizeComparison(pregnancy.week) : null;
+  const trimesterProgress = pregnancy
+    ? getTrimesterProgress(pregnancy.week, pregnancy.day)
+    : null;
+  const dayOfYear = Math.floor(
+    (Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) -
+      Date.UTC(today.getFullYear(), 0, 0)) /
+      (24 * 60 * 60 * 1000),
+  );
+  const dailyTip = dailyPregnancyTips[(dayOfYear - 1) % dailyPregnancyTips.length];
+  const timelineItems = [
+    ...healthData.appointments.map(appointment => ({
+      id: `appointment-${appointment.id}`,
+      iconImage: doctorAppointmentIcon,
+      date: appointment.date,
+      icon: '🩺',
+      title: appointment.doctor || 'Appointment',
+      details: [appointment.time, appointment.location].filter(Boolean).join(' · '),
+    })),
+    ...healthData.pregnancyTests.map(test => ({
+      id: `pregnancy-test-${test.id}`,
+      date: test.date,
+      iconImage: pregnancyTestIcon,
+      title: 'Pregnancy test',
+      details: [test.result, test.note].filter(Boolean).join(' · '),
+    })),
+    ...(pregnancyDueDate
+      ? [{
+          id: 'pregnancy-due-date',
+          date: healthData.pregnancyDueDate,
+          iconImage: babyPregnancyIcon,
+          title: 'Estimated due date',
+          details: 'Pregnancy milestone',
+        }]
+      : []),
+    ...Object.entries(healthData.dailyLogs).flatMap(([date, log]) => {
+      const details = [
+        log.mood && `Mood: ${log.mood}`,
+        log.symptoms?.length && `Symptoms: ${log.symptoms.join(', ')}`,
+        log.kickCount && `${log.kickCount} baby movements logged`,
+        log.contractions?.length &&
+          `${log.contractions.length} contraction timings logged`,
+        log.sleepHours && `${log.sleepHours} hours sleep`,
+        log.exerciseMinutes && `${log.exerciseMinutes} minutes activity`,
+        log.waterCups && `${log.waterCups} glasses water`,
+      ].filter(Boolean);
+      return details.length
+        ? [{
+            id: `daily-${date}`,
+            date,
+            iconImage: log.symptoms?.length
+              ? symptomCheckinIcon
+              : log.mood
+              ? moodIcon
+              : undefined,
+            icon: '📝',
+            title: 'Daily check-in',
+            details: details.join(' · '),
+          }]
+        : [];
+    }),
+  ]
+    .filter(item => parseDate(item.date))
+    .sort((a, b) => b.date.localeCompare(a.date));
+  const openRoute = route => {
+    if (route === 'Pregnancy') {
+      selectTab('Baby');
+    } else if (route === 'HealthChat') {
+      selectTab('AI Chat');
+    } else {
+      navigation.navigate(route);
+    }
+  };
+
+  const exportHealthReport = async () => {
+    try {
+      await Share.share({
+        title: 'PregnancyAico health report',
+        message: JSON.stringify(healthData, null, 2),
+      });
+    } catch (error) {
+      Alert.alert(
+        'Could not export report',
+        error instanceof Error ? error.message : 'Please try again.',
+      );
+    }
+  };
 
 
-  const renderLifeStageCard = () => {
-
-    // --------------------------------
-    // TEENAGER
-    // --------------------------------
-
-    if (userType === 'teenager') {
-      return (
-        <View style={styles.mainCard}>
-
-          <View style={styles.cardTopRow}>
-
-            <View>
-              <Text style={styles.cardSmallTitle}>
-                🌸 Your Cycle
-              </Text>
-
-              <Text style={styles.bigNumber}>
-                Cycle Day 12
-              </Text>
-            </View>
-
-            <Text style={styles.cardEmoji}>
-              🌸
+  const renderPregnancyCard = () => (
+    <View style={styles.mainCard}>
+      <View style={styles.cardTopRow}>
+        <View>
+          <View style={styles.cardTitleRow}>
+            <Image
+              accessibilityLabel="Pregnancy illustration"
+              source={babyPregnancyIcon}
+              style={styles.cardTitleIcon}
+            />
+            <Text style={styles.cardSmallTitle}>Your Pregnancy</Text>
+          </View>
+          <Text style={styles.bigNumber}>
+            {pregnancy ? `Week ${pregnancy.week}` : 'Set Due Date'}
+          </Text>
+        </View>
+        <Image
+          accessibilityLabel="Pregnancy illustration"
+          source={babyPregnancyIcon}
+          style={styles.cardIcon}
+        />
+      </View>
+      <Text style={styles.cardInfo}>
+        {pregnancy
+          ? `Day ${pregnancy.day} • ${pregnancy.trimester} Trimester`
+          : 'Add your due date to see weekly progress'}
+      </Text>
+      {pregnancy ? (
+        <>
+          <Text style={styles.dashboardMetric}>
+            Baby size: about the size of {babySize}
+          </Text>
+          <Text style={styles.comparisonNote}>
+            Fruit and vegetable comparisons are approximate.
+          </Text>
+          <Text style={styles.dashboardMetric}>
+            {daysUntilDue >= 0
+              ? `${daysUntilDue} days until your due date`
+              : `${Math.abs(daysUntilDue)} days past your estimated due date`}
+          </Text>
+          <View style={styles.trimesterProgressHeader}>
+            <Text style={styles.dashboardMetric}>
+              {pregnancy.trimester} trimester progress
             </Text>
+            <Text style={styles.comparisonNote}>
+              {Math.round(trimesterProgress * 100)}%
+            </Text>
+          </View>
+          <View
+            accessibilityLabel={`${Math.round(trimesterProgress * 100)} percent through the ${pregnancy.trimester} trimester`}
+            accessibilityRole="progressbar"
+            style={styles.trimesterProgressTrack}>
+            <View
+              style={[
+                styles.trimesterProgressFill,
+                {width: `${trimesterProgress * 100}%`},
+              ]}
+            />
+          </View>
+        </>
+      ) : null}
+      <View style={styles.dailyTipCard}>
+        <Text style={styles.dailyTipTitle}>Today's pregnancy tip</Text>
+        <Text style={styles.dailyTipText}>{dailyTip}</Text>
+      </View>
+      <TouchableOpacity
+        style={styles.cardButton}
+        onPress={() => openRoute('Pregnancy')}>
+        <Text style={styles.cardButtonText}>View Pregnancy →</Text>
+      </TouchableOpacity>
+    </View>
+  );
 
+  const renderSelectedTab = () => {
+    if (selectedTab === 'Home') {
+      return (
+        <>
+          {renderPregnancyCard()}
+
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>{content.sectionTitle}</Text>
+            <TouchableOpacity onPress={() => selectTab('Health')}>
+              <Text style={styles.viewAll}>View →</Text>
+            </TouchableOpacity>
           </View>
 
-          <Text style={styles.cardInfo}>
-            Expected period in 15 days
-          </Text>
-
-          <TouchableOpacity style={styles.cardButton} onPress={() => navigation.navigate('Cycle')}>
-            <Text style={styles.cardButtonText}>
-              View Cycle →
+          <View style={styles.summaryCard}>
+            {content.items.map((item, index) => (
+              <TouchableOpacity
+                key={item.title}
+                style={[
+                  styles.summaryRow,
+                  index === content.items.length - 1 && styles.lastSummaryRow,
+                ]}
+                onPress={() => openRoute(item.route)}>
+                <View style={styles.summaryIconBox}>
+                  {item.iconVideo ? (
+                    <Video
+                      accessibilityLabel={`${item.title} icon`}
+                      muted
+                      repeat
+                      resizeMode="contain"
+                      source={item.iconVideo}
+                      style={styles.summaryIconImage}
+                    />
+                  ) :
+                  item.route === 'Mood' ||
+                  item.route === 'Symptoms' ||
+                  item.route === 'Appointment' ||
+                  item.iconImage ? (
+                    <Image
+                      accessibilityLabel={`${item.title} icon`}
+                      source={
+                        item.route === 'Mood'
+                          ? moodIcon
+                          : item.route === 'Symptoms'
+                          ? symptomCheckinIcon
+                          : item.route === 'Appointment'
+                          ? doctorAppointmentIcon
+                          : item.iconImage
+                      }
+                      style={[
+                        styles.summaryIconImage,
+                        item.route === 'Mood' && styles.roundedIconImage,
+                        item.route === 'Symptoms' &&
+                          styles.roundedIconImage,
+                        item.route === 'Appointment' &&
+                          styles.roundedIconImage,
+                      ]}
+                    />
+                  ) : (
+                    <Text>{item.icon}</Text>
+                  )}
+                </View>
+                <View style={styles.summaryContent}>
+                  <Text style={styles.summaryTitle}>{item.title}</Text>
+                  <Text style={styles.summarySubtitle}>{item.subtitle}</Text>
+                </View>
+                <Text style={styles.summaryArrow}>→</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>
+              {content.insightTitle}
             </Text>
-          </TouchableOpacity>
+            <View style={styles.aiPill}>
+              <Text style={styles.aiPillText}>TIP</Text>
+            </View>
+          </View>
 
-        </View>
+          <View style={styles.aiCard}>
+            <View style={styles.aiIcon}>
+              <Text style={styles.aiEmoji}>✨</Text>
+            </View>
+            <View style={styles.aiContent}>
+              <Text style={styles.aiTitle}>
+                {content.insightTitle}
+              </Text>
+              <Text style={styles.aiText}>
+                {content.insight}
+              </Text>
+            </View>
+          </View>
+
+          <Text style={styles.sectionTitle}>Quick Actions</Text>
+          <View style={styles.quickGrid}>
+            {content.actions.map(action => (
+              <TouchableOpacity
+                key={action.title}
+                style={styles.quickCard}
+                onPress={() => openRoute(action.route)}>
+                {action.iconVideo ? (
+                  <Video
+                    accessibilityLabel={`${action.title} icon`}
+                    muted
+                    repeat
+                    resizeMode="contain"
+                    source={action.iconVideo}
+                    style={styles.hydrationIconImage}
+                  />
+                ) :
+                action.route === 'Mood' ||
+                action.route === 'Symptoms' ||
+                action.route === 'Appointment' ||
+                action.iconImage ? (
+                  <Image
+                    accessibilityLabel={`${action.title} icon`}
+                    source={
+                      action.route === 'Mood'
+                        ? moodIcon
+                        : action.route === 'Symptoms'
+                        ? symptomCheckinIcon
+                        : action.route === 'Appointment'
+                        ? doctorAppointmentIcon
+                        : action.iconImage
+                    }
+                    style={[
+                      styles.hydrationIconImage,
+                      (action.roundedIcon ||
+                        action.route === 'Mood' ||
+                        action.route === 'Symptoms' ||
+                        action.route === 'Appointment') &&
+                        styles.roundedIconImage,
+                    ]}
+                  />
+                ) : (
+                  <Text style={styles.quickEmoji}>{action.icon}</Text>
+                )}
+                <Text style={styles.quickTitle}>{action.title}</Text>
+                <Text style={styles.quickSubtitle}>{action.subtitle}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </>
       );
     }
 
-
-    // --------------------------------
-    // WOMAN
-    // --------------------------------
-
-    if (userType === 'woman') {
+    if (selectedTab === 'Health') {
       return (
-        <View style={styles.mainCard}>
-
-          <View style={styles.cardTopRow}>
-
-            <View>
-              <Text style={styles.cardSmallTitle}>
-                💗 Your Cycle
-              </Text>
-
-              <Text style={styles.bigNumber}>
-                Cycle Day 12
-              </Text>
-            </View>
-
-            <Text style={styles.cardEmoji}>
-              💗
-            </Text>
-
-          </View>
-
-          <View style={styles.cycleRow}>
-
-            <View>
-              <Text style={styles.infoLabel}>
-                Expected Period
-              </Text>
-
-              <Text style={styles.infoValue}>
-                Oct 14
-              </Text>
-            </View>
-
-            <View>
-              <Text style={styles.infoLabel}>
-                Cycle Length
-              </Text>
-
-              <Text style={styles.infoValue}>
-                28 days
-              </Text>
-            </View>
-
-          </View>
-
-          <TouchableOpacity style={styles.cardButton} onPress={() => navigation.navigate('Cycle')}>
-            <Text style={styles.cardButtonText}>
-              View Cycle →
-            </Text>
-          </TouchableOpacity>
-
-        </View>
-      );
-    }
-
-
-    // --------------------------------
-    // PREGNANT
-    // --------------------------------
-
-    if (userType === 'pregnant') {
-      return (
-        <View style={styles.mainCard}>
-
-          <View style={styles.cardTopRow}>
-
-            <View>
-              <Text style={styles.cardSmallTitle}>
-                🤰 Your Pregnancy
-              </Text>
-
-              <Text style={styles.bigNumber}>
-                Week 18
-              </Text>
-            </View>
-
-            <Text style={styles.cardEmoji}>
-              🤰
-            </Text>
-
-          </View>
-
-          <Text style={styles.cardInfo}>
-            Day 3 • Second Trimester
+        <View>
+          <HealthDashboardScreen navigation={navigation} />
+          <Text style={[styles.tabTitle, styles.healthActivityTitle]}>
+            Recent health activity
           </Text>
-
-          <TouchableOpacity style={styles.cardButton} onPress={() => navigation.navigate('Pregnancy')}>
-            <Text style={styles.cardButtonText}>
-              View Pregnancy →
-            </Text>
-          </TouchableOpacity>
-
-        </View>
-      );
-    }
-
-
-    // --------------------------------
-    // POSTPARTUM
-    // --------------------------------
-
-    if (userType === 'postpartum') {
-      return (
-        <View style={styles.mainCard}>
-
-          <View style={styles.cardTopRow}>
-
-            <View>
-              <Text style={styles.cardSmallTitle}>
-                🍼 Postpartum Journey
-              </Text>
-
-              <Text style={styles.bigNumber}>
-                Recovery Day 24
+          {timelineItems.length ? (
+            timelineItems.map(item => (
+              <View key={item.id} style={styles.workspaceCard}>
+                <View style={styles.workspaceIcon}>
+                  {item.iconImage ? (
+                    <Image
+                      accessibilityLabel={`${item.title} icon`}
+                      source={item.iconImage}
+                      style={styles.workspaceImage}
+                    />
+                  ) : (
+                    <Text style={styles.workspaceEmoji}>{item.icon}</Text>
+                  )}
+                </View>
+                <View style={styles.workspaceText}>
+                  <Text style={styles.workspaceTitle}>{item.title}</Text>
+                  <Text style={styles.workspaceDetails}>
+                    {formatDisplayDate(parseDate(item.date))}
+                    {item.details ? ` · ${item.details}` : ''}
+                  </Text>
+                </View>
+              </View>
+            ))
+          ) : (
+            <View style={styles.emptyCard}>
+              <Text style={styles.workspaceTitle}>No health activity yet</Text>
+              <Text style={styles.workspaceDetails}>
+                Pregnancy milestones, appointments, and daily check-ins will appear here.
               </Text>
             </View>
-
-            <Text style={styles.cardEmoji}>
-              🍼
-            </Text>
-
-          </View>
-
-          <Text style={styles.cardInfo}>
-            Focus on recovery, mood & baby care
-          </Text>
-
-          <TouchableOpacity style={styles.cardButton} onPress={() => navigation.navigate('Recovery')}>
-            <Text style={styles.cardButtonText}>
-              View Recovery →
-            </Text>
+          )}
+          <TouchableOpacity
+            accessibilityRole="button"
+            onPress={exportHealthReport}
+            style={styles.exportButton}>
+            <Text style={styles.exportButtonText}>📤  Export health report</Text>
           </TouchableOpacity>
-
+          <Text style={styles.exportNote}>
+            Your report is shared only after you choose an app in the system
+            share sheet.
+          </Text>
         </View>
       );
     }
@@ -205,383 +452,85 @@ const HomeScreen = ({navigation}) => {
     return null;
   };
 
+  const renderActiveScreen = () => {
+    if (selectedTab === 'Home') {
+      return (
+        <PregnancyDashboard
+          navigation={navigation}
+          onSelectTab={selectTab}
+          displayName={accountName || healthData.displayName || healthData.name}
+        />
+      );
+    }
+    if (selectedTab === 'Baby') {
+      return <PregnancyWeekScreen navigation={navigation} />;
+    }
+    if (selectedTab === 'AI Chat') {
+      return <HealthChatScreen navigation={navigation} />;
+    }
+    if (selectedTab === 'Profile') {
+      return <ProfileScreen embedded navigation={navigation} />;
+    }
+
+    return (
+      <ScrollView
+        ref={scrollRef}
+        style={styles.scrollView}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}>
+        {selectedTab !== 'Health' ? (
+          <View style={styles.header}>
+            <Text style={styles.userName}>
+              {selectedTab === 'Home' ? 'Your Pregnancy Companion' : selectedTab}
+            </Text>
+          </View>
+        ) : null}
+        {renderSelectedTab()}
+        <View style={styles.scrollSpacer} />
+      </ScrollView>
+    );
+  };
+
+  const bottomTabs = [
+    {key: 'Home', icon: 'home'},
+    {key: 'Baby', icon: 'baby'},
+    {key: 'AI Chat', icon: 'insight'},
+    {key: 'Health', icon: 'heartPulse'},
+    {key: 'Profile', icon: 'profile'},
+  ];
 
   return (
-    <SafeAreaView style={styles.container}>
-
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
-      >
-
-        {/* ================= HEADER ================= */}
-
-        <View style={styles.header}>
-
-          <View>
-
-            <Text style={styles.greeting}>
-              Good morning 👋
-            </Text>
-
-            <Text style={styles.userName}>
-              Your Health Companion
-            </Text>
-
-          </View>
-
-          <TouchableOpacity style={styles.searchButton} onPress={() => navigation.navigate('Tools')}>
-            <Text style={styles.searchIcon}>
-              🔍
-            </Text>
-          </TouchableOpacity>
-
-        </View>
-
-
-        {/* ================= LIFE STAGE CARD ================= */}
-
-        {renderLifeStageCard()}
-
-
-        {/* ================= DAILY HEALTH SUMMARY ================= */}
-
-        <View style={styles.sectionHeader}>
-
-          <Text style={styles.sectionTitle}>
-            Daily Health Summary
-          </Text>
-
-          <TouchableOpacity onPress={() => navigation.navigate('Timeline')}>
-            <Text style={styles.viewAll}>
-              View →
-            </Text>
-          </TouchableOpacity>
-
-        </View>
-
-
-        <View style={styles.summaryCard}>
-
-          {/* Medicine */}
-
-          <TouchableOpacity style={styles.summaryRow} onPress={() => navigation.navigate('Medicines')}>
-
-            <View style={styles.summaryIconBox}>
-              <Text>💊</Text>
-            </View>
-
-            <View style={styles.summaryContent}>
-
-              <Text style={styles.summaryTitle}>
-                Medicines
-              </Text>
-
-              <Text style={styles.summarySubtitle}>
-                2 of 3 medicines logged
-              </Text>
-
-            </View>
-
-            <Text style={styles.summaryStatus}>
-              2/3
-            </Text>
-
-          </TouchableOpacity>
-
-
-          {/* Mood */}
-
-          <TouchableOpacity style={styles.summaryRow} onPress={() => navigation.navigate('Mood')}>
-
-            <View style={styles.summaryIconBox}>
-              <Text>😊</Text>
-            </View>
-
-            <View style={styles.summaryContent}>
-
-              <Text style={styles.summaryTitle}>
-                Mood
-              </Text>
-
-              <Text style={styles.summarySubtitle}>
-                Feeling okay today
-              </Text>
-
-            </View>
-
-            <Text style={styles.summaryArrow}>
-              →
-            </Text>
-
-          </TouchableOpacity>
-
-
-          {/* Symptoms */}
-
-          <TouchableOpacity style={styles.summaryRow} onPress={() => navigation.navigate('Symptoms')}>
-
-            <View style={styles.summaryIconBox}>
-              <Text>🌸</Text>
-            </View>
-
-            <View style={styles.summaryContent}>
-
-              <Text style={styles.summaryTitle}>
-                Symptoms
-              </Text>
-
-              <Text style={styles.summarySubtitle}>
-                1 symptom logged
-              </Text>
-
-            </View>
-
-            <Text style={styles.summaryArrow}>
-              →
-            </Text>
-
-          </TouchableOpacity>
-
-
-          {/* Appointment */}
-
-          <TouchableOpacity style={styles.summaryRow} onPress={() => navigation.navigate('Appointment')}>
-
-            <View style={styles.summaryIconBox}>
-              <Text>📅</Text>
-            </View>
-
-            <View style={styles.summaryContent}>
-
-              <Text style={styles.summaryTitle}>
-                Appointment
-              </Text>
-
-              <Text style={styles.summarySubtitle}>
-                Thursday • 10:30 AM
-              </Text>
-
-            </View>
-
-            <Text style={styles.summaryArrow}>
-              →
-            </Text>
-
-          </TouchableOpacity>
-
-        </View>
-
-
-        {/* ================= AI INSIGHT ================= */}
-
-        <View style={styles.sectionHeader}>
-
-          <Text style={styles.sectionTitle}>
-            AI Insight
-          </Text>
-
-          <View style={styles.aiPill}>
-            <Text style={styles.aiPillText}>
-              AI
-            </Text>
-          </View>
-
-        </View>
-
-
-        <TouchableOpacity style={styles.aiCard} onPress={() => navigation.navigate('Insight')}>
-
-          <View style={styles.aiIcon}>
-            <Text style={styles.aiEmoji}>
-              ✨
-            </Text>
-          </View>
-
-          <View style={styles.aiContent}>
-
-            <Text style={styles.aiTitle}>
-              Today's Insight
-            </Text>
-
-            <Text style={styles.aiText}>
-              Keep tracking your cycle, symptoms and mood
-              to better understand your health patterns.
-            </Text>
-
-            <Text style={styles.aiLink}>
-              Learn more →
-            </Text>
-
-          </View>
-
-        </TouchableOpacity>
-
-
-        {/* ================= QUICK ACTIONS ================= */}
-
-        <Text style={styles.sectionTitle}>
-          Quick Actions
-        </Text>
-
-
-        <View style={styles.quickGrid}>
-
-          {/* Period */}
-
-          <TouchableOpacity style={styles.quickCard} onPress={() => navigation.navigate('LogPeriod')}>
-
-            <Text style={styles.quickEmoji}>
-              🩸
-            </Text>
-
-            <Text style={styles.quickTitle}>
-              Log Period
-            </Text>
-
-            <Text style={styles.quickSubtitle}>
-              Record your period
-            </Text>
-
-          </TouchableOpacity>
-
-
-          {/* Mood */}
-
-          <TouchableOpacity style={styles.quickCard} onPress={() => navigation.navigate('Mood')}>
-
-            <Text style={styles.quickEmoji}>
-              😊
-            </Text>
-
-            <Text style={styles.quickTitle}>
-              Mood
-            </Text>
-
-            <Text style={styles.quickSubtitle}>
-              How are you feeling?
-            </Text>
-
-          </TouchableOpacity>
-
-
-          {/* Symptoms */}
-
-          <TouchableOpacity style={styles.quickCard} onPress={() => navigation.navigate('Symptoms')}>
-
-            <Text style={styles.quickEmoji}>
-              📝
-            </Text>
-
-            <Text style={styles.quickTitle}>
-              Symptoms
-            </Text>
-
-            <Text style={styles.quickSubtitle}>
-              Log a symptom
-            </Text>
-
-          </TouchableOpacity>
-
-
-          {/* Medicine */}
-
-          <TouchableOpacity style={styles.quickCard} onPress={() => navigation.navigate('Medicines')}>
-
-            <Text style={styles.quickEmoji}>
-              💊
-            </Text>
-
-            <Text style={styles.quickTitle}>
-              Medicine
-            </Text>
-
-            <Text style={styles.quickSubtitle}>
-              Track medicine
-            </Text>
-
-          </TouchableOpacity>
-
-        </View>
-
-
-        {/* ================= BOTTOM SPACE ================= */}
-
-        <View style={{height: 30}} />
-
-      </ScrollView>
-
-
-      {/* ================= BOTTOM NAVIGATION ================= */}
-
+    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+      <View style={styles.mainContent}>{renderActiveScreen()}</View>
       <View style={styles.bottomNav}>
-
-        <TouchableOpacity style={styles.navItem} onPress={() => navigation.navigate('Home')}>
-
-          <Text style={styles.activeNavIcon}>
-            🏠
-          </Text>
-
-          <Text style={styles.activeNavText}>
-            Today
-          </Text>
-
-        </TouchableOpacity>
-
-
-        <TouchableOpacity style={styles.navItem} onPress={() => navigation.navigate('Timeline')}>
-
-          <Text style={styles.navIcon}>
-            📅
-          </Text>
-
-          <Text style={styles.navText}>
-            Timeline
-          </Text>
-
-        </TouchableOpacity>
-
-
-        <TouchableOpacity style={styles.navItem} onPress={() => navigation.navigate('Tools')}>
-
-          <Text style={styles.navIcon}>
-            🧰
-          </Text>
-
-          <Text style={styles.navText}>
-            Tools
-          </Text>
-
-        </TouchableOpacity>
-
-
-        <TouchableOpacity style={styles.navItem} onPress={() => navigation.navigate('Journal')}>
-
-          <Text style={styles.navIcon}>
-            📖
-          </Text>
-
-          <Text style={styles.navText}>
-            Journal
-          </Text>
-
-        </TouchableOpacity>
-
-
-        <TouchableOpacity style={styles.navItem} onPress={() => navigation.navigate('Profile')}>
-
-          <Text style={styles.navIcon}>
-            👤
-          </Text>
-
-          <Text style={styles.navText}>
-            Profile
-          </Text>
-
-        </TouchableOpacity>
-
+        {bottomTabs.map(tab => {
+          const isSelected = selectedTab === tab.key;
+          return (
+            <TouchableOpacity
+              key={tab.key}
+              accessibilityRole="tab"
+              accessibilityLabel={tab.key}
+              accessibilityState={{selected: isSelected}}
+              onPress={() => selectTab(tab.key)}
+              style={styles.navItem}>
+              <View
+                style={[
+                  styles.navIconContainer,
+                  isSelected && styles.activeNavIconContainer,
+                ]}>
+                <AppIcon
+                  name={tab.icon}
+                  size={21}
+                  color={isSelected ? '#D85A7F' : '#8D8490'}
+                />
+              </View>
+              <Text style={isSelected ? styles.activeNavText : styles.navText}>
+                {tab.key}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
       </View>
-
     </SafeAreaView>
   );
 };
@@ -591,17 +540,29 @@ const styles = StyleSheet.create({
 
   container: {
     flex: 1,
+    backgroundColor: '#FFFFFF',
+  },
+  mainContent: {
+    flex: 1,
+  },
+  healthActivityTitle: {
+    marginTop: 16,
+  },
+
+  scrollView: {
     backgroundColor: '#FFF8FC',
   },
 
   scrollContent: {
+    flexGrow: 1,
     paddingHorizontal: 20,
     paddingTop: 20,
     paddingBottom: 20,
   },
 
-
-  // ================= HEADER =================
+  scrollSpacer: {
+    height: 30,
+  },
 
   header: {
     flexDirection: 'row',
@@ -635,10 +596,6 @@ const styles = StyleSheet.create({
   searchIcon: {
     fontSize: 20,
   },
-
-
-  // ================= MAIN CARD =================
-
   mainCard: {
     backgroundColor: '#FDE3EC',
     borderRadius: 28,
@@ -657,6 +614,19 @@ const styles = StyleSheet.create({
     color: '#8D8490',
     marginBottom: 8,
   },
+  cardTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  cardTitleEmoji: {
+    fontSize: 18,
+  },
+  cardTitleIcon: {
+    width: 28,
+    height: 28,
+    resizeMode: 'contain',
+  },
 
   bigNumber: {
     fontSize: 27,
@@ -667,11 +637,62 @@ const styles = StyleSheet.create({
   cardEmoji: {
     fontSize: 45,
   },
+  cardIcon: {
+    width: 64,
+    height: 64,
+    resizeMode: 'contain',
+  },
 
   cardInfo: {
     fontSize: 14,
     color: '#6F6570',
     marginTop: 12,
+  },
+  dashboardMetric: {
+    color: '#514852',
+    fontSize: 13,
+    fontWeight: '600',
+    marginTop: 10,
+  },
+  comparisonNote: {
+    color: '#817783',
+    fontSize: 11,
+    marginTop: 3,
+  },
+  trimesterProgressHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 4,
+  },
+  trimesterProgressTrack: {
+    height: 8,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 4,
+    marginTop: 7,
+    overflow: 'hidden',
+  },
+  trimesterProgressFill: {
+    height: '100%',
+    backgroundColor: '#D85A7F',
+    borderRadius: 4,
+  },
+  dailyTipCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    marginTop: 16,
+    padding: 14,
+  },
+  dailyTipTitle: {
+    color: '#17131A',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  dailyTipText: {
+    color: '#6F6570',
+    fontSize: 12,
+    lineHeight: 18,
+    marginTop: 5,
   },
 
   cycleRow: {
@@ -679,6 +700,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginTop: 18,
     marginBottom: 5,
+  },
+
+  ovulationRow: {
+    marginTop: 8,
   },
 
   infoLabel: {
@@ -707,10 +732,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '700',
   },
-
-
-  // ================= SECTION =================
-
   sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -730,10 +751,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '600',
   },
-
-
-  // ================= SUMMARY =================
-
   summaryCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 24,
@@ -751,6 +768,10 @@ const styles = StyleSheet.create({
     borderBottomColor: '#F2EAF0',
   },
 
+  lastSummaryRow: {
+    borderBottomWidth: 0,
+  },
+
   summaryIconBox: {
     width: 42,
     height: 42,
@@ -758,6 +779,12 @@ const styles = StyleSheet.create({
     backgroundColor: '#F8EEF7',
     justifyContent: 'center',
     alignItems: 'center',
+  },
+
+  summaryIconImage: {
+    width: 38,
+    height: 38,
+    resizeMode: 'contain',
   },
 
   summaryContent: {
@@ -783,13 +810,128 @@ const styles = StyleSheet.create({
     color: '#86C9A7',
   },
 
+  tabTitle: {
+    color: '#17131A',
+    fontSize: 20,
+    fontWeight: '700',
+    marginBottom: 5,
+  },
+
+  tabSubtitle: {
+    color: '#8D8490',
+    fontSize: 13,
+    lineHeight: 19,
+    marginBottom: 18,
+  },
+
+  workspaceCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
+    padding: 15,
+    marginBottom: 10,
+    elevation: 2,
+  },
+
+  workspaceIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#F8EEF7',
+  },
+
+  workspaceEmoji: {
+    fontSize: 20,
+  },
+  workspaceImage: {
+    width: 36,
+    height: 36,
+    resizeMode: 'contain',
+  },
+
+  workspaceText: {
+    flex: 1,
+    marginLeft: 12,
+  },
+
+  workspaceTitle: {
+    color: '#17131A',
+    fontSize: 14,
+    fontWeight: '700',
+  },
+
+  workspaceDetails: {
+    color: '#8D8490',
+    fontSize: 12,
+    lineHeight: 17,
+    marginTop: 4,
+  },
+
+  emptyCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
+    padding: 18,
+    elevation: 2,
+  },
+
+  journalActions: {
+    marginBottom: 10,
+  },
+
+  journalAction: {
+    minHeight: 46,
+    justifyContent: 'center',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 14,
+    paddingHorizontal: 15,
+    marginBottom: 9,
+  },
+
+  journalActionText: {
+    color: '#D85A7F',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  journalActionContent: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  journalActionIcon: {
+    width: 28,
+    height: 28,
+    marginRight: 8,
+    resizeMode: 'contain',
+  },
+
+  exportButton: {
+    minHeight: 50,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 14,
+    backgroundColor: '#FDE3EC',
+    marginTop: 8,
+  },
+
+  exportButtonText: {
+    color: '#D85A7F',
+    fontSize: 14,
+    fontWeight: '700',
+  },
+
+  exportNote: {
+    color: '#8D8490',
+    fontSize: 11,
+    lineHeight: 16,
+    marginTop: 8,
+  },
+
   summaryArrow: {
     fontSize: 18,
     color: '#B0A5AE',
   },
-
-
-  // ================= AI =================
 
   aiPill: {
     backgroundColor: '#FFFFFF',
@@ -850,9 +992,6 @@ const styles = StyleSheet.create({
     marginTop: 8,
   },
 
-
-  // ================= QUICK ACTIONS =================
-
   quickGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -873,6 +1012,18 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
 
+  hydrationIconImage: {
+    width: 48,
+    height: 48,
+    marginBottom: 10,
+    resizeMode: 'contain',
+  },
+
+  roundedIconImage: {
+    borderRadius: 10,
+    overflow: 'hidden',
+  },
+
   quickTitle: {
     fontSize: 14,
     fontWeight: '700',
@@ -886,45 +1037,51 @@ const styles = StyleSheet.create({
     lineHeight: 16,
   },
 
-
-  // ================= BOTTOM NAV =================
-
   bottomNav: {
-    height: 72,
     backgroundColor: '#FFFFFF',
     borderTopWidth: 1,
     borderTopColor: '#F0E7ED',
     flexDirection: 'row',
-    justifyContent: 'space-around',
     alignItems: 'center',
+    paddingHorizontal: 4,
+    paddingVertical: 6,
     elevation: 10,
   },
 
   navItem: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    minWidth: 55,
+    minWidth: 0,
+    paddingVertical: 2,
   },
 
-  navIcon: {
-    fontSize: 20,
-    marginBottom: 3,
+  navIconContainer: {
+    alignItems: 'center',
+    borderRadius: 16,
+    height: 30,
+    justifyContent: 'center',
+    marginBottom: 2,
+    width: 40,
   },
 
-  activeNavIcon: {
-    fontSize: 21,
-    marginBottom: 3,
+  activeNavIconContainer: {
+    backgroundColor: '#FDE3EC',
   },
 
   navText: {
     fontSize: 10,
     color: '#8D8490',
+    textAlign: 'center',
+    includeFontPadding: false,
   },
 
   activeNavText: {
     fontSize: 10,
     color: '#F68AA8',
     fontWeight: '700',
+    textAlign: 'center',
+    includeFontPadding: false,
   },
 
 });

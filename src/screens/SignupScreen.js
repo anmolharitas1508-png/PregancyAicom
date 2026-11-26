@@ -1,66 +1,90 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 
 import {
+  Keyboard,
   View,
   Text,
   TextInput,
   TouchableOpacity,
   StyleSheet,
-  SafeAreaView,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
   Image,
 } from 'react-native';
+import {SafeAreaView} from 'react-native-safe-area-context';
+import AppIcon from '../components/AppIcon';
+import {isValidEmail} from '../utils/validation';
 
 const SignupScreen = ({navigation}) => {
 
-  // Full Name
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
   const [name, setName] = useState('');
 
-  // Email
   const [email, setEmail] = useState('');
 
-  // Password
   const [password, setPassword] = useState('');
 
-  // Confirm Password
   const [confirmPassword, setConfirmPassword] = useState('');
 
-  // Show / Hide Password
   const [showPassword, setShowPassword] = useState(false);
-
-  // Show / Hide Confirm Password
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [errors, setErrors] = useState({});
+
+  useEffect(() => {
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const showSubscription = Keyboard.addListener(showEvent, () =>
+      setKeyboardVisible(true),
+    );
+    const hideSubscription = Keyboard.addListener(hideEvent, () =>
+      setKeyboardVisible(false),
+    );
+
+    return () => {
+      showSubscription.remove();
+      hideSubscription.remove();
+    };
+  }, []);
 
   // Signup Function
   const handleSignup = () => {
+    const normalizedEmail = email.trim();
+    const nextErrors = {};
 
-    // Check all fields
-    if (!name || !email || !password || !confirmPassword) {
-      console.log('Please fill all fields');
+    if (!name.trim()) {
+      nextErrors.name = 'Enter your name.';
+    }
+
+    if (!normalizedEmail) {
+      nextErrors.email = 'Enter your email address.';
+    } else if (!isValidEmail(normalizedEmail)) {
+      nextErrors.email = 'Enter a valid email address.';
+    }
+
+    if (!password.trim()) {
+      nextErrors.password = 'Enter a password.';
+    } else if (password.length < 6) {
+      nextErrors.password = 'Password must be at least 6 characters.';
+    }
+
+    if (!confirmPassword) {
+      nextErrors.confirmPassword = 'Confirm your password.';
+    } else if (password !== confirmPassword) {
+      nextErrors.confirmPassword = 'Passwords do not match.';
+    }
+
+    setErrors(nextErrors);
+
+    if (Object.keys(nextErrors).length > 0) {
       return;
     }
 
-    // Check password length
-    if (password.length < 6) {
-      console.log('Password must be at least 6 characters');
-      return;
-    }
-
-    // Check password match
-    if (password !== confirmPassword) {
-      console.log('Passwords do not match');
-      return;
-    }
-
-    // Testing
-    console.log('Name:', name);
-    console.log('Email:', email);
-
-    // API will be connected here later
-
-    navigation.navigate('UserType');
+    navigation.replace('PregnancyQuestionnaire', {
+      userType: 'pregnant',
+      name: name.trim(),
+      email: normalizedEmail,
+    });
   };
 
 
@@ -69,29 +93,33 @@ const SignupScreen = ({navigation}) => {
 
       <KeyboardAvoidingView
         style={{flex: 1}}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
 
         <ScrollView
-          contentContainerStyle={styles.scrollContainer}
+          contentContainerStyle={[
+            styles.scrollContainer,
+            keyboardVisible && styles.keyboardScrollContainer,
+          ]}
+          keyboardDismissMode="on-drag"
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
 
           {/* Header */}
 
-          <View style={styles.header}>
+          <View style={[styles.header, keyboardVisible && styles.compactHeader]}>
 
             <Image
               source={require('../assets/images/ic_launcher_round.png')}
-              style={styles.logo}
+              style={[styles.logo, keyboardVisible && styles.compactLogo]}
             />
 
-            <Text style={styles.title}>
+            <Text style={[styles.title, keyboardVisible && styles.compactTitle]}>
               Create Account
             </Text>
 
-            <Text style={styles.subtitle}>
+            <Text style={[styles.subtitle, keyboardVisible && styles.compactSubtitle]}>
               Your health journey starts here
             </Text>
 
@@ -109,13 +137,19 @@ const SignupScreen = ({navigation}) => {
             </Text>
 
             <TextInput
-              style={styles.input}
+              style={[styles.input, errors.name && styles.inputError]}
               placeholder="Enter your name"
               placeholderTextColor="#999"
               value={name}
-              onChangeText={setName}
+              onChangeText={value => {
+                setName(value);
+                setErrors(current => ({...current, name: ''}));
+              }}
               autoCapitalize="words"
             />
+            {errors.name ? (
+              <Text style={styles.errorText}>{errors.name}</Text>
+            ) : null}
 
 
             {/* Email */}
@@ -125,14 +159,21 @@ const SignupScreen = ({navigation}) => {
             </Text>
 
             <TextInput
-              style={styles.input}
+              style={[styles.input, errors.email && styles.inputError]}
               placeholder="Enter your email"
               placeholderTextColor="#999"
               keyboardType="email-address"
               autoCapitalize="none"
+              autoComplete="email"
               value={email}
-              onChangeText={setEmail}
+              onChangeText={value => {
+                setEmail(value);
+                setErrors(current => ({...current, email: ''}));
+              }}
             />
+            {errors.email ? (
+              <Text style={styles.errorText}>{errors.email}</Text>
+            ) : null}
 
 
             {/* Password */}
@@ -141,7 +182,11 @@ const SignupScreen = ({navigation}) => {
               Password
             </Text>
 
-            <View style={styles.passwordContainer}>
+            <View
+              style={[
+                styles.passwordContainer,
+                errors.password && styles.inputError,
+              ]}>
 
               <TextInput
                 style={styles.passwordInput}
@@ -149,7 +194,14 @@ const SignupScreen = ({navigation}) => {
                 placeholderTextColor="#999"
                 secureTextEntry={!showPassword}
                 value={password}
-                onChangeText={setPassword}
+                onChangeText={value => {
+                  setPassword(value);
+                  setErrors(current => ({
+                    ...current,
+                    password: '',
+                    confirmPassword: '',
+                  }));
+                }}
               />
 
               <TouchableOpacity
@@ -163,6 +215,9 @@ const SignupScreen = ({navigation}) => {
               </TouchableOpacity>
 
             </View>
+            {errors.password ? (
+              <Text style={styles.errorText}>{errors.password}</Text>
+            ) : null}
 
 
             {/* Confirm Password */}
@@ -171,7 +226,11 @@ const SignupScreen = ({navigation}) => {
               Confirm Password
             </Text>
 
-            <View style={styles.passwordContainer}>
+            <View
+              style={[
+                styles.passwordContainer,
+                errors.confirmPassword && styles.inputError,
+              ]}>
 
               <TextInput
                 style={styles.passwordInput}
@@ -179,7 +238,13 @@ const SignupScreen = ({navigation}) => {
                 placeholderTextColor="#999"
                 secureTextEntry={!showConfirmPassword}
                 value={confirmPassword}
-                onChangeText={setConfirmPassword}
+                onChangeText={value => {
+                  setConfirmPassword(value);
+                  setErrors(current => ({
+                    ...current,
+                    confirmPassword: '',
+                  }));
+                }}
               />
 
               <TouchableOpacity
@@ -193,6 +258,9 @@ const SignupScreen = ({navigation}) => {
               </TouchableOpacity>
 
             </View>
+            {errors.confirmPassword ? (
+              <Text style={styles.errorText}>{errors.confirmPassword}</Text>
+            ) : null}
 
 
             <TouchableOpacity
@@ -228,9 +296,14 @@ const SignupScreen = ({navigation}) => {
 
           {/* Footer */}
 
-          <Text style={styles.footer}>
-            Your journey. Your health. Your companion. 💗
-          </Text>
+          {!keyboardVisible && (
+            <View style={styles.footerContainer}>
+              <Text style={styles.footer}>
+                Your journey. Your health. Your companion.
+              </Text>
+              <AppIcon name="heart" size={14} color="#D85A7F" />
+            </View>
+          )}
 
         </ScrollView>
 
@@ -255,9 +328,19 @@ const styles = StyleSheet.create({
     paddingVertical: 25,
   },
 
+  keyboardScrollContainer: {
+    justifyContent: 'flex-start',
+    paddingTop: 12,
+    paddingBottom: 16,
+  },
+
   header: {
     alignItems: 'center',
     marginBottom: 25,
+  },
+
+  compactHeader: {
+    marginBottom: 12,
   },
 
   logo: {
@@ -267,6 +350,12 @@ const styles = StyleSheet.create({
     resizeMode: 'contain',
   },
 
+  compactLogo: {
+    width: 44,
+    height: 44,
+    marginBottom: 4,
+  },
+
   title: {
     fontSize: 28,
     fontWeight: '700',
@@ -274,10 +363,19 @@ const styles = StyleSheet.create({
     marginBottom: 7,
   },
 
+  compactTitle: {
+    fontSize: 22,
+    marginBottom: 3,
+  },
+
   subtitle: {
     fontSize: 14,
     color: '#777',
     textAlign: 'center',
+  },
+
+  compactSubtitle: {
+    fontSize: 12,
   },
 
   card: {
@@ -315,6 +413,16 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: '#333',
     backgroundColor: '#FFFBFC',
+  },
+
+  inputError: {
+    borderColor: '#C62828',
+  },
+
+  errorText: {
+    color: '#C62828',
+    fontSize: 12,
+    marginTop: 6,
   },
 
   passwordContainer: {
@@ -386,7 +494,14 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: '#999',
     fontSize: 12,
-    marginTop: 22,
+  },
+
+  footerContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 5,
+    marginTop: 25,
   },
 
 });

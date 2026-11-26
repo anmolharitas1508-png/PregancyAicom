@@ -1,0 +1,2627 @@
+{
+  "sourceJsCount": 112,
+  "sourceFileCount": 185,
+  "packageUsage": {
+    "@notifee/react-native": [
+      "src/utils/reminders.js"
+    ],
+    "@react-native-async-storage/async-storage": [
+      "src/screens/PregnancyWeekScreen.js",
+      "src/screens/PregnancyWeekScreen.test.js",
+      "src/state/HealthDataContext.js"
+    ],
+    "@react-native-documents/picker": [
+      "src/services/medical/medicalDocumentService.js"
+    ],
+    "@react-native-firebase/app": [
+      "src/screens/HomeScreen.js",
+      "src/screens/PrivacyFirstScreen.js",
+      "src/state/PhoneAuthContext.js"
+    ],
+    "@react-native-firebase/auth": [
+      "src/screens/HomeScreen.js",
+      "src/screens/OTPVerificationScreen.js",
+      "src/screens/PhoneProfileSetupScreen.js",
+      "src/screens/PrivacyFirstScreen.js",
+      "src/state/PhoneAuthContext.js"
+    ],
+    "@react-native/new-app-screen": [],
+    "@react-navigation/native": [
+      "src/navigation/mainnavigation.js",
+      "src/navigation/rootstack.js"
+    ],
+    "@react-navigation/native-stack": [
+      "src/navigation/rootstack.js"
+    ],
+    "lucide-react-native": [
+      "src/components/AppIcon.js",
+      "src/components/baby/BabySizeCard.js",
+      "src/components/baby/WeekSelector.js",
+      "src/components/CalendarDatePicker.js",
+      "src/components/dashboard/DailyTipCard.js",
+      "src/components/dashboard/DueDateCard.js",
+      "src/components/dashboard/HomeDateStrip.js",
+      "src/components/dashboard/WelcomeHeader.js",
+      "src/components/health/HealthTrackerLayout.js",
+      "src/components/pregnancyWeeks/CalendarStrip.js",
+      "src/components/pregnancyWeeks/WeekDetailCard.js",
+      "src/components/pregnancyWeeks/WeekNavigation.js",
+      "src/screens/LoginScreens.js",
+      "src/screens/PregnancyQuestionnaireScreen.js",
+      "src/screens/PregnancyWeekScreen.js",
+      "src/screens/ProfileScreen.js",
+      "src/screens/TrackingScreens.js"
+    ],
+    "react": [
+      "src/components/AppIcon.js",
+      "src/components/baby/BabyIllustration.js",
+      "src/components/baby/BabyProgressCard.js",
+      "src/components/baby/BabySizeCard.js",
+      "src/components/baby/babyStyles.js",
+      "src/components/baby/DevelopmentCard.js",
+      "src/components/baby/WeekSelector.js",
+      "src/components/CalendarDatePicker.js",
+      "src/components/dashboard/DailyTipCard.js",
+      "src/components/dashboard/dashboardStyles.js",
+      "src/components/dashboard/DueDateCard.js",
+      "src/components/dashboard/HomeDateStrip.js",
+      "src/components/dashboard/PregnancyDashboard.js",
+      "src/components/dashboard/PregnancyProgressCard.js",
+      "src/components/dashboard/QuickActionGrid.js",
+      "src/components/dashboard/TrimesterProgress.js",
+      "src/components/dashboard/WelcomeHeader.js",
+      "src/components/health/HealthDateTimeFields.js",
+      "src/components/health/HealthEmptyState.js",
+      "src/components/health/HealthEntryCard.js",
+      "src/components/health/HealthInput.js",
+      "src/components/health/healthStyles.js",
+      "src/components/health/HealthSummaryCard.js",
+      "src/components/health/HealthTrackerCard.js",
+      "src/components/health/HealthTrackerLayout.js",
+      "src/components/health/HealthTrendChart.js",
+      "src/components/medical/MedicalAttachmentList.js",
+      "src/components/medical/MedicalQuickAction.js",
+      "src/components/medical/MedicalRecordCard.js",
+      "src/components/pregnancyWeeks/Baby3DIllustration.js",
+      "src/components/pregnancyWeeks/CalendarStrip.js",
+      "src/components/pregnancyWeeks/pregnancyWeekStyles.js",
+      "src/components/pregnancyWeeks/ProgressBar.js",
+      "src/components/pregnancyWeeks/TrimesterTabs.js",
+      "src/components/pregnancyWeeks/WeekDetailCard.js",
+      "src/components/pregnancyWeeks/WeekImage.js",
+      "src/components/pregnancyWeeks/WeekNavigation.js",
+      "src/components/pregnancyWeeks/WeekSelector.js",
+      "src/data/babyDevelopmentData.js",
+      "src/hooks/usePregnancyData.js",
+      "src/navigation/mainnavigation.js",
+      "src/navigation/rootstack.js",
+      "src/screens/AppExperienceScreen.js",
+      "src/screens/BabyDevelopmentScreen.js",
+      "src/screens/BodyMeasurementsScreen.js",
+      "src/screens/FeatureScreen.js",
+      "src/screens/ForgotPasswordScreen.js",
+      "src/screens/Health/HealthDashboardScreen.js",
+      "src/screens/Health/HealthTrackerScreens.js",
+      "src/screens/Health/PregnancyJournalScreen.js",
+      "src/screens/HomeScreen.js",
+      "src/screens/LoginNewScreen.js",
+      "src/screens/LoginScreens.js",
+      "src/screens/Medical/AppointmentsScreen.js",
+      "src/screens/Medical/MedicalDashboardScreen.js",
+      "src/screens/Medical/MedicalNotesScreen.js",
+      "src/screens/Medical/MedicineReminderScreen.js",
+      "src/screens/Medical/TestReportsScreen.js",
+      "src/screens/Medical/UltrasoundHistoryScreen.js",
+      "src/screens/Medical/VaccinationScreen.js",
+      "src/screens/OTPVerificationScreen.js",
+      "src/screens/PhoneProfileSetupScreen.js",
+      "src/screens/PregnancyQuestionnaireScreen.js",
+      "src/screens/PregnancyWeekScreen.js",
+      "src/screens/PregnancyWeekScreen.test.js",
+      "src/screens/PrivacyFirstScreen.js",
+      "src/screens/ProfileScreen.js",
+      "src/screens/SignupScreen.js",
+      "src/screens/TrackingScreens.js",
+      "src/services/medical/medicalDocumentService.js",
+      "src/state/HealthDataContext.js",
+      "src/state/PhoneAuthContext.js",
+      "src/utils/reminders.js"
+    ],
+    "react-native": [
+      "src/components/AppIcon.js",
+      "src/components/baby/BabyIllustration.js",
+      "src/components/baby/BabyProgressCard.js",
+      "src/components/baby/BabySizeCard.js",
+      "src/components/baby/babyStyles.js",
+      "src/components/baby/DevelopmentCard.js",
+      "src/components/baby/WeekSelector.js",
+      "src/components/CalendarDatePicker.js",
+      "src/components/dashboard/DailyTipCard.js",
+      "src/components/dashboard/dashboardStyles.js",
+      "src/components/dashboard/DueDateCard.js",
+      "src/components/dashboard/HomeDateStrip.js",
+      "src/components/dashboard/PregnancyDashboard.js",
+      "src/components/dashboard/PregnancyProgressCard.js",
+      "src/components/dashboard/QuickActionGrid.js",
+      "src/components/dashboard/TrimesterProgress.js",
+      "src/components/dashboard/WelcomeHeader.js",
+      "src/components/health/HealthDateTimeFields.js",
+      "src/components/health/HealthEmptyState.js",
+      "src/components/health/HealthEntryCard.js",
+      "src/components/health/HealthInput.js",
+      "src/components/health/healthStyles.js",
+      "src/components/health/HealthSummaryCard.js",
+      "src/components/health/HealthTrackerCard.js",
+      "src/components/health/HealthTrackerLayout.js",
+      "src/components/health/HealthTrendChart.js",
+      "src/components/medical/MedicalAttachmentList.js",
+      "src/components/medical/MedicalQuickAction.js",
+      "src/components/medical/MedicalRecordCard.js",
+      "src/components/pregnancyWeeks/Baby3DIllustration.js",
+      "src/components/pregnancyWeeks/CalendarStrip.js",
+      "src/components/pregnancyWeeks/pregnancyWeekStyles.js",
+      "src/components/pregnancyWeeks/ProgressBar.js",
+      "src/components/pregnancyWeeks/TrimesterTabs.js",
+      "src/components/pregnancyWeeks/WeekDetailCard.js",
+      "src/components/pregnancyWeeks/WeekImage.js",
+      "src/components/pregnancyWeeks/WeekNavigation.js",
+      "src/components/pregnancyWeeks/WeekSelector.js",
+      "src/navigation/rootstack.js",
+      "src/screens/AppExperienceScreen.js",
+      "src/screens/BabyDevelopmentScreen.js",
+      "src/screens/BodyMeasurementsScreen.js",
+      "src/screens/FeatureScreen.js",
+      "src/screens/ForgotPasswordScreen.js",
+      "src/screens/Health/HealthDashboardScreen.js",
+      "src/screens/Health/HealthTrackerScreens.js",
+      "src/screens/Health/PregnancyJournalScreen.js",
+      "src/screens/HomeScreen.js",
+      "src/screens/LoginNewScreen.js",
+      "src/screens/LoginScreens.js",
+      "src/screens/Medical/AppointmentsScreen.js",
+      "src/screens/Medical/MedicalDashboardScreen.js",
+      "src/screens/Medical/MedicalNotesScreen.js",
+      "src/screens/Medical/MedicineReminderScreen.js",
+      "src/screens/Medical/TestReportsScreen.js",
+      "src/screens/Medical/UltrasoundHistoryScreen.js",
+      "src/screens/Medical/VaccinationScreen.js",
+      "src/screens/OTPVerificationScreen.js",
+      "src/screens/PhoneProfileSetupScreen.js",
+      "src/screens/PregnancyQuestionnaireScreen.js",
+      "src/screens/PregnancyWeekScreen.js",
+      "src/screens/PregnancyWeekScreen.test.js",
+      "src/screens/PrivacyFirstScreen.js",
+      "src/screens/ProfileScreen.js",
+      "src/screens/SignupScreen.js",
+      "src/screens/TrackingScreens.js",
+      "src/services/medical/medicalDocumentService.js",
+      "src/state/HealthDataContext.js",
+      "src/state/PhoneAuthContext.js",
+      "src/utils/reminders.js"
+    ],
+    "react-native-bootsplash": [],
+    "react-native-image-picker": [
+      "src/screens/ProfileScreen.js"
+    ],
+    "react-native-safe-area-context": [
+      "src/components/health/HealthTrackerLayout.js",
+      "src/navigation/rootstack.js",
+      "src/screens/AppExperienceScreen.js",
+      "src/screens/BodyMeasurementsScreen.js",
+      "src/screens/FeatureScreen.js",
+      "src/screens/ForgotPasswordScreen.js",
+      "src/screens/HomeScreen.js",
+      "src/screens/LoginScreens.js",
+      "src/screens/OTPVerificationScreen.js",
+      "src/screens/PhoneProfileSetupScreen.js",
+      "src/screens/PregnancyQuestionnaireScreen.js",
+      "src/screens/PrivacyFirstScreen.js",
+      "src/screens/ProfileScreen.js",
+      "src/screens/SignupScreen.js"
+    ],
+    "react-native-screens": [],
+    "react-native-svg": [
+      "src/components/baby/BabyIllustration.js",
+      "src/components/dashboard/PregnancyProgressCard.js",
+      "src/components/pregnancyWeeks/Baby3DIllustration.js"
+    ],
+    "react-native-video": [
+      "src/screens/HomeScreen.js",
+      "src/screens/ProfileScreen.js"
+    ],
+    "@babel/core": [],
+    "@babel/preset-env": [],
+    "@babel/runtime": [],
+    "@react-native-community/cli": [],
+    "@react-native-community/cli-platform-android": [],
+    "@react-native-community/cli-platform-ios": [],
+    "@react-native/babel-preset": [],
+    "@react-native/eslint-config": [],
+    "@react-native/jest-preset": [],
+    "@react-native/metro-config": [],
+    "@react-native/typescript-config": [],
+    "@types/jest": [],
+    "@types/react": [],
+    "@types/react-test-renderer": [],
+    "eslint": [],
+    "jest": [
+      "src/screens/PregnancyWeekScreen.test.js"
+    ],
+    "prettier": [],
+    "react-test-renderer": [
+      "src/screens/PregnancyWeekScreen.test.js"
+    ],
+    "typescript": []
+  },
+  "unregisteredRoutes": [
+    "Cycle",
+    "LogPeriod",
+    "PeriodEntry"
+  ],
+  "registeredRoutes": [
+    "AppExperience",
+    "Appointment",
+    "BloodPressure",
+    "BloodSugar",
+    "BodyMeasurements",
+    "ForgotPassword",
+    "HealthChat",
+    "HelpCenter",
+    "Home",
+    "Insight",
+    "Journal",
+    "Login",
+    "MedicalDashboard",
+    "MedicalNotes",
+    "Medicines",
+    "Mood",
+    "OTPVerification",
+    "PhoneProfileSetup",
+    "Pregnancy",
+    "PregnancyJournal",
+    "PregnancyQuestionnaire",
+    "PregnancyTests",
+    "PregnancyWeek",
+    "PrivacyFirst",
+    "PrivacyPolicy",
+    "Profile",
+    "Reminders",
+    "Signup",
+    "SleepTracker",
+    "Symptoms",
+    "TermsOfService",
+    "TestReports",
+    "Timeline",
+    "Tools",
+    "UltrasoundHistory",
+    "Vaccinations",
+    "WaterIntake",
+    "WeightTracker"
+  ],
+  "imports": [
+    {
+      "file": "src/components/AppIcon.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/components/AppIcon.js",
+      "ref": "lucide-react-native"
+    },
+    {
+      "file": "src/components/baby/BabyIllustration.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/components/baby/BabyIllustration.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/components/baby/BabyIllustration.js",
+      "ref": "react-native-svg"
+    },
+    {
+      "file": "src/components/baby/BabyIllustration.js",
+      "ref": "../../theme/colors"
+    },
+    {
+      "file": "src/components/baby/BabyIllustration.js",
+      "ref": "./babyStyles"
+    },
+    {
+      "file": "src/components/baby/BabyIllustration.js",
+      "ref": "../../assets/images/pregnancy-mother-onboarding.png"
+    },
+    {
+      "file": "src/components/baby/BabyProgressCard.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/components/baby/BabyProgressCard.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/components/baby/BabyProgressCard.js",
+      "ref": "../../theme/colors"
+    },
+    {
+      "file": "src/components/baby/BabyProgressCard.js",
+      "ref": "../../utils/healthDates"
+    },
+    {
+      "file": "src/components/baby/BabyProgressCard.js",
+      "ref": "../../utils/healthDates"
+    },
+    {
+      "file": "src/components/baby/BabyProgressCard.js",
+      "ref": "./babyStyles"
+    },
+    {
+      "file": "src/components/baby/BabySizeCard.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/components/baby/BabySizeCard.js",
+      "ref": "lucide-react-native"
+    },
+    {
+      "file": "src/components/baby/BabySizeCard.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/components/baby/BabySizeCard.js",
+      "ref": "../../theme/colors"
+    },
+    {
+      "file": "src/components/baby/BabySizeCard.js",
+      "ref": "./babyStyles"
+    },
+    {
+      "file": "src/components/baby/babyStyles.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/components/baby/babyStyles.js",
+      "ref": "../../theme/colors"
+    },
+    {
+      "file": "src/components/baby/DevelopmentCard.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/components/baby/DevelopmentCard.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/components/baby/DevelopmentCard.js",
+      "ref": "./babyStyles"
+    },
+    {
+      "file": "src/components/baby/WeekSelector.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/components/baby/WeekSelector.js",
+      "ref": "lucide-react-native"
+    },
+    {
+      "file": "src/components/baby/WeekSelector.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/components/baby/WeekSelector.js",
+      "ref": "../../theme/colors"
+    },
+    {
+      "file": "src/components/baby/WeekSelector.js",
+      "ref": "./babyStyles"
+    },
+    {
+      "file": "src/components/CalendarDatePicker.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/components/CalendarDatePicker.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/components/CalendarDatePicker.js",
+      "ref": "lucide-react-native"
+    },
+    {
+      "file": "src/components/CalendarDatePicker.js",
+      "ref": "../utils/healthDates"
+    },
+    {
+      "file": "src/components/dashboard/BabySizeCard.js",
+      "ref": "../baby/BabySizeCard"
+    },
+    {
+      "file": "src/components/dashboard/DailyTipCard.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/components/dashboard/DailyTipCard.js",
+      "ref": "lucide-react-native"
+    },
+    {
+      "file": "src/components/dashboard/DailyTipCard.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/components/dashboard/DailyTipCard.js",
+      "ref": "../../theme/colors"
+    },
+    {
+      "file": "src/components/dashboard/DailyTipCard.js",
+      "ref": "./dashboardStyles"
+    },
+    {
+      "file": "src/components/dashboard/dashboardStyles.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/components/dashboard/dashboardStyles.js",
+      "ref": "../../theme/colors"
+    },
+    {
+      "file": "src/components/dashboard/DueDateCard.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/components/dashboard/DueDateCard.js",
+      "ref": "lucide-react-native"
+    },
+    {
+      "file": "src/components/dashboard/DueDateCard.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/components/dashboard/DueDateCard.js",
+      "ref": "../../theme/colors"
+    },
+    {
+      "file": "src/components/dashboard/DueDateCard.js",
+      "ref": "../../utils/healthDates"
+    },
+    {
+      "file": "src/components/dashboard/DueDateCard.js",
+      "ref": "./dashboardStyles"
+    },
+    {
+      "file": "src/components/dashboard/HomeDateStrip.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/components/dashboard/HomeDateStrip.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/components/dashboard/HomeDateStrip.js",
+      "ref": "lucide-react-native"
+    },
+    {
+      "file": "src/components/dashboard/HomeDateStrip.js",
+      "ref": "../../utils/healthDates"
+    },
+    {
+      "file": "src/components/dashboard/HomeDateStrip.js",
+      "ref": "../../theme/colors"
+    },
+    {
+      "file": "src/components/dashboard/HomeDateStrip.js",
+      "ref": "./dashboardStyles"
+    },
+    {
+      "file": "src/components/dashboard/PregnancyDashboard.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/components/dashboard/PregnancyDashboard.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/components/dashboard/PregnancyDashboard.js",
+      "ref": "./BabySizeCard"
+    },
+    {
+      "file": "src/components/dashboard/PregnancyDashboard.js",
+      "ref": "./DailyTipCard"
+    },
+    {
+      "file": "src/components/dashboard/PregnancyDashboard.js",
+      "ref": "./DueDateCard"
+    },
+    {
+      "file": "src/components/dashboard/PregnancyDashboard.js",
+      "ref": "./HomeDateStrip"
+    },
+    {
+      "file": "src/components/dashboard/PregnancyDashboard.js",
+      "ref": "./PregnancyProgressCard"
+    },
+    {
+      "file": "src/components/dashboard/PregnancyDashboard.js",
+      "ref": "./QuickActionGrid"
+    },
+    {
+      "file": "src/components/dashboard/PregnancyDashboard.js",
+      "ref": "./TrimesterProgress"
+    },
+    {
+      "file": "src/components/dashboard/PregnancyDashboard.js",
+      "ref": "./WelcomeHeader"
+    },
+    {
+      "file": "src/components/dashboard/PregnancyDashboard.js",
+      "ref": "./dashboardStyles"
+    },
+    {
+      "file": "src/components/dashboard/PregnancyDashboard.js",
+      "ref": "../../hooks/usePregnancyData"
+    },
+    {
+      "file": "src/components/dashboard/PregnancyProgressCard.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/components/dashboard/PregnancyProgressCard.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/components/dashboard/PregnancyProgressCard.js",
+      "ref": "react-native-svg"
+    },
+    {
+      "file": "src/components/dashboard/PregnancyProgressCard.js",
+      "ref": "../../theme/colors"
+    },
+    {
+      "file": "src/components/dashboard/PregnancyProgressCard.js",
+      "ref": "./dashboardStyles"
+    },
+    {
+      "file": "src/components/dashboard/QuickActionGrid.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/components/dashboard/QuickActionGrid.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/components/dashboard/QuickActionGrid.js",
+      "ref": "../AppIcon"
+    },
+    {
+      "file": "src/components/dashboard/QuickActionGrid.js",
+      "ref": "../../theme/colors"
+    },
+    {
+      "file": "src/components/dashboard/QuickActionGrid.js",
+      "ref": "./dashboardStyles"
+    },
+    {
+      "file": "src/components/dashboard/TrimesterProgress.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/components/dashboard/TrimesterProgress.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/components/dashboard/TrimesterProgress.js",
+      "ref": "./dashboardStyles"
+    },
+    {
+      "file": "src/components/dashboard/WelcomeHeader.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/components/dashboard/WelcomeHeader.js",
+      "ref": "lucide-react-native"
+    },
+    {
+      "file": "src/components/dashboard/WelcomeHeader.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/components/dashboard/WelcomeHeader.js",
+      "ref": "../../theme/colors"
+    },
+    {
+      "file": "src/components/dashboard/WelcomeHeader.js",
+      "ref": "./dashboardStyles"
+    },
+    {
+      "file": "src/components/health/HealthDateTimeFields.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/components/health/HealthDateTimeFields.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/components/health/HealthDateTimeFields.js",
+      "ref": "../CalendarDatePicker"
+    },
+    {
+      "file": "src/components/health/HealthDateTimeFields.js",
+      "ref": "./healthStyles"
+    },
+    {
+      "file": "src/components/health/HealthEmptyState.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/components/health/HealthEmptyState.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/components/health/HealthEmptyState.js",
+      "ref": "./healthStyles"
+    },
+    {
+      "file": "src/components/health/HealthEntryCard.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/components/health/HealthEntryCard.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/components/health/HealthEntryCard.js",
+      "ref": "./healthStyles"
+    },
+    {
+      "file": "src/components/health/HealthInput.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/components/health/HealthInput.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/components/health/HealthInput.js",
+      "ref": "./healthStyles"
+    },
+    {
+      "file": "src/components/health/healthStyles.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/components/health/healthStyles.js",
+      "ref": "../../theme/colors"
+    },
+    {
+      "file": "src/components/health/HealthSummaryCard.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/components/health/HealthSummaryCard.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/components/health/HealthSummaryCard.js",
+      "ref": "./healthStyles"
+    },
+    {
+      "file": "src/components/health/HealthTrackerCard.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/components/health/HealthTrackerCard.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/components/health/HealthTrackerCard.js",
+      "ref": "../AppIcon"
+    },
+    {
+      "file": "src/components/health/HealthTrackerCard.js",
+      "ref": "../../theme/colors"
+    },
+    {
+      "file": "src/components/health/HealthTrackerCard.js",
+      "ref": "./healthStyles"
+    },
+    {
+      "file": "src/components/health/HealthTrackerLayout.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/components/health/HealthTrackerLayout.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/components/health/HealthTrackerLayout.js",
+      "ref": "react-native-safe-area-context"
+    },
+    {
+      "file": "src/components/health/HealthTrackerLayout.js",
+      "ref": "lucide-react-native"
+    },
+    {
+      "file": "src/components/health/HealthTrackerLayout.js",
+      "ref": "../../theme/colors"
+    },
+    {
+      "file": "src/components/health/HealthTrackerLayout.js",
+      "ref": "./healthStyles"
+    },
+    {
+      "file": "src/components/health/HealthTrendChart.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/components/health/HealthTrendChart.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/components/health/HealthTrendChart.js",
+      "ref": "./healthStyles"
+    },
+    {
+      "file": "src/components/medical/MedicalAttachmentList.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/components/medical/MedicalAttachmentList.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/components/medical/MedicalAttachmentList.js",
+      "ref": "../health/healthStyles"
+    },
+    {
+      "file": "src/components/medical/MedicalQuickAction.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/components/medical/MedicalQuickAction.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/components/medical/MedicalQuickAction.js",
+      "ref": "../AppIcon"
+    },
+    {
+      "file": "src/components/medical/MedicalQuickAction.js",
+      "ref": "../../theme/colors"
+    },
+    {
+      "file": "src/components/medical/MedicalQuickAction.js",
+      "ref": "../health/healthStyles"
+    },
+    {
+      "file": "src/components/medical/MedicalRecordCard.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/components/medical/MedicalRecordCard.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/components/medical/MedicalRecordCard.js",
+      "ref": "../health/healthStyles"
+    },
+    {
+      "file": "src/components/medical/MedicalRecordCard.js",
+      "ref": "./MedicalAttachmentList"
+    },
+    {
+      "file": "src/components/pregnancyWeeks/Baby3DIllustration.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/components/pregnancyWeeks/Baby3DIllustration.js",
+      "ref": "react-native-svg"
+    },
+    {
+      "file": "src/components/pregnancyWeeks/Baby3DIllustration.test.js",
+      "ref": "./Baby3DIllustration"
+    },
+    {
+      "file": "src/components/pregnancyWeeks/CalendarStrip.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/components/pregnancyWeeks/CalendarStrip.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/components/pregnancyWeeks/CalendarStrip.js",
+      "ref": "lucide-react-native"
+    },
+    {
+      "file": "src/components/pregnancyWeeks/CalendarStrip.js",
+      "ref": "../../theme/colors"
+    },
+    {
+      "file": "src/components/pregnancyWeeks/pregnancyWeekStyles.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/components/pregnancyWeeks/pregnancyWeekStyles.js",
+      "ref": "../../theme/colors"
+    },
+    {
+      "file": "src/components/pregnancyWeeks/ProgressBar.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/components/pregnancyWeeks/ProgressBar.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/components/pregnancyWeeks/ProgressBar.js",
+      "ref": "./pregnancyWeekStyles"
+    },
+    {
+      "file": "src/components/pregnancyWeeks/TrimesterTabs.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/components/pregnancyWeeks/TrimesterTabs.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/components/pregnancyWeeks/TrimesterTabs.js",
+      "ref": "./pregnancyWeekStyles"
+    },
+    {
+      "file": "src/components/pregnancyWeeks/WeekDetailCard.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/components/pregnancyWeeks/WeekDetailCard.js",
+      "ref": "lucide-react-native"
+    },
+    {
+      "file": "src/components/pregnancyWeeks/WeekDetailCard.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/components/pregnancyWeeks/WeekDetailCard.js",
+      "ref": "../../theme/colors"
+    },
+    {
+      "file": "src/components/pregnancyWeeks/WeekDetailCard.js",
+      "ref": "./pregnancyWeekStyles"
+    },
+    {
+      "file": "src/components/pregnancyWeeks/WeekImage.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/components/pregnancyWeeks/WeekImage.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/components/pregnancyWeeks/WeekImage.js",
+      "ref": "./Baby3DIllustration"
+    },
+    {
+      "file": "src/components/pregnancyWeeks/WeekImage.js",
+      "ref": "./pregnancyWeekStyles"
+    },
+    {
+      "file": "src/components/pregnancyWeeks/WeekNavigation.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/components/pregnancyWeeks/WeekNavigation.js",
+      "ref": "lucide-react-native"
+    },
+    {
+      "file": "src/components/pregnancyWeeks/WeekNavigation.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/components/pregnancyWeeks/WeekNavigation.js",
+      "ref": "../../theme/colors"
+    },
+    {
+      "file": "src/components/pregnancyWeeks/WeekNavigation.js",
+      "ref": "./pregnancyWeekStyles"
+    },
+    {
+      "file": "src/components/pregnancyWeeks/WeekSelector.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/components/pregnancyWeeks/WeekSelector.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/components/pregnancyWeeks/WeekSelector.js",
+      "ref": "./pregnancyWeekStyles"
+    },
+    {
+      "file": "src/data/babyDevelopmentData.test.js",
+      "ref": "./babyDevelopmentData"
+    },
+    {
+      "file": "src/data/pregnancyTips.test.js",
+      "ref": "./pregnancyTips"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-01.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-02.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-03.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-04.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-05.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-06.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-07.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-08.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-09.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-10.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-11.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-12.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-13.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-14.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-15.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-16.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-17.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-18.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-19.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-20.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-21.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-22.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-23.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-24.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-25.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-26.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-27.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-28.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-29.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-30.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-31.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-32.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-33.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-34.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-35.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-36.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-37.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-38.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-39.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.js",
+      "ref": "../assets/pregnancy-weeks/week-40.png"
+    },
+    {
+      "file": "src/data/pregnancyWeeks.test.js",
+      "ref": "./pregnancyWeeks"
+    },
+    {
+      "file": "src/hooks/usePregnancyData.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/hooks/usePregnancyData.js",
+      "ref": "../data/babyDevelopmentData"
+    },
+    {
+      "file": "src/hooks/usePregnancyData.js",
+      "ref": "../data/pregnancyTips"
+    },
+    {
+      "file": "src/hooks/usePregnancyData.js",
+      "ref": "../state/HealthDataContext"
+    },
+    {
+      "file": "src/hooks/usePregnancyData.js",
+      "ref": "../utils/healthDates"
+    },
+    {
+      "file": "src/hooks/usePregnancyData.js",
+      "ref": "../utils/pregnancyCalculator"
+    },
+    {
+      "file": "src/hooks/usePregnancyData.test.js",
+      "ref": "./usePregnancyData"
+    },
+    {
+      "file": "src/navigation/mainnavigation.js",
+      "ref": "@react-navigation/native"
+    },
+    {
+      "file": "src/navigation/mainnavigation.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/navigation/mainnavigation.js",
+      "ref": "./rootstack"
+    },
+    {
+      "file": "src/navigation/rootstack.js",
+      "ref": "@react-navigation/native-stack"
+    },
+    {
+      "file": "src/navigation/rootstack.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/navigation/rootstack.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/navigation/rootstack.js",
+      "ref": "react-native-safe-area-context"
+    },
+    {
+      "file": "src/navigation/rootstack.js",
+      "ref": "../screens/LoginScreens"
+    },
+    {
+      "file": "src/navigation/rootstack.js",
+      "ref": "../screens/OTPVerificationScreen"
+    },
+    {
+      "file": "src/navigation/rootstack.js",
+      "ref": "../screens/PhoneProfileSetupScreen"
+    },
+    {
+      "file": "src/navigation/rootstack.js",
+      "ref": "../screens/SignupScreen"
+    },
+    {
+      "file": "src/navigation/rootstack.js",
+      "ref": "../screens/PregnancyQuestionnaireScreen"
+    },
+    {
+      "file": "src/navigation/rootstack.js",
+      "ref": "../screens/BodyMeasurementsScreen"
+    },
+    {
+      "file": "src/navigation/rootstack.js",
+      "ref": "../screens/PrivacyFirstScreen"
+    },
+    {
+      "file": "src/navigation/rootstack.js",
+      "ref": "../screens/ForgotPasswordScreen"
+    },
+    {
+      "file": "src/navigation/rootstack.js",
+      "ref": "../screens/HomeScreen"
+    },
+    {
+      "file": "src/navigation/rootstack.js",
+      "ref": "../screens/PregnancyWeekScreen"
+    },
+    {
+      "file": "src/navigation/rootstack.js",
+      "ref": "../screens/ProfileScreen"
+    },
+    {
+      "file": "src/navigation/rootstack.js",
+      "ref": "../screens/AppExperienceScreen"
+    },
+    {
+      "file": "src/navigation/rootstack.js",
+      "ref": "../screens/FeatureScreen"
+    },
+    {
+      "file": "src/navigation/rootstack.js",
+      "ref": "../screens/TrackingScreens"
+    },
+    {
+      "file": "src/navigation/rootstack.js",
+      "ref": "../screens/Health/HealthTrackerScreens"
+    },
+    {
+      "file": "src/navigation/rootstack.js",
+      "ref": "../screens/Health/PregnancyJournalScreen"
+    },
+    {
+      "file": "src/navigation/rootstack.js",
+      "ref": "../screens/Medical/MedicalDashboardScreen"
+    },
+    {
+      "file": "src/navigation/rootstack.js",
+      "ref": "../screens/Medical/UltrasoundHistoryScreen"
+    },
+    {
+      "file": "src/navigation/rootstack.js",
+      "ref": "../screens/Medical/TestReportsScreen"
+    },
+    {
+      "file": "src/navigation/rootstack.js",
+      "ref": "../screens/Medical/VaccinationScreen"
+    },
+    {
+      "file": "src/navigation/rootstack.js",
+      "ref": "../screens/Medical/MedicalNotesScreen"
+    },
+    {
+      "file": "src/navigation/rootstack.js",
+      "ref": "../state/HealthDataContext"
+    },
+    {
+      "file": "src/navigation/rootstack.js",
+      "ref": "../utils/profileHealthData"
+    },
+    {
+      "file": "src/screens/AppExperienceScreen.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/screens/AppExperienceScreen.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/screens/AppExperienceScreen.js",
+      "ref": "react-native-safe-area-context"
+    },
+    {
+      "file": "src/screens/AppExperienceScreen.js",
+      "ref": "../components/AppIcon"
+    },
+    {
+      "file": "src/screens/BabyDevelopmentScreen.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/screens/BabyDevelopmentScreen.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/screens/BabyDevelopmentScreen.js",
+      "ref": "../components/CalendarDatePicker"
+    },
+    {
+      "file": "src/screens/BabyDevelopmentScreen.js",
+      "ref": "../components/baby/BabyIllustration"
+    },
+    {
+      "file": "src/screens/BabyDevelopmentScreen.js",
+      "ref": "../components/baby/BabyProgressCard"
+    },
+    {
+      "file": "src/screens/BabyDevelopmentScreen.js",
+      "ref": "../components/baby/BabySizeCard"
+    },
+    {
+      "file": "src/screens/BabyDevelopmentScreen.js",
+      "ref": "../components/baby/DevelopmentCard"
+    },
+    {
+      "file": "src/screens/BabyDevelopmentScreen.js",
+      "ref": "../components/baby/WeekSelector"
+    },
+    {
+      "file": "src/screens/BabyDevelopmentScreen.js",
+      "ref": "../data/babyDevelopmentData"
+    },
+    {
+      "file": "src/screens/BabyDevelopmentScreen.js",
+      "ref": "../state/HealthDataContext"
+    },
+    {
+      "file": "src/screens/BabyDevelopmentScreen.js",
+      "ref": "../theme/colors"
+    },
+    {
+      "file": "src/screens/BabyDevelopmentScreen.js",
+      "ref": "../utils/healthDates"
+    },
+    {
+      "file": "src/screens/BabyDevelopmentScreen.js",
+      "ref": "../utils/pregnancyCalculator"
+    },
+    {
+      "file": "src/screens/BabyDevelopmentScreen.js",
+      "ref": "../components/baby/babyStyles"
+    },
+    {
+      "file": "src/screens/BodyMeasurementsScreen.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/screens/BodyMeasurementsScreen.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/screens/BodyMeasurementsScreen.js",
+      "ref": "react-native-safe-area-context"
+    },
+    {
+      "file": "src/screens/BodyMeasurementsScreen.js",
+      "ref": "../components/AppIcon"
+    },
+    {
+      "file": "src/screens/BodyMeasurementsScreen.js",
+      "ref": "../state/HealthDataContext"
+    },
+    {
+      "file": "src/screens/FeatureScreen.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/screens/FeatureScreen.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/screens/FeatureScreen.js",
+      "ref": "react-native-safe-area-context"
+    },
+    {
+      "file": "src/screens/FeatureScreen.js",
+      "ref": "../components/AppIcon"
+    },
+    {
+      "file": "src/screens/FeatureScreen.js",
+      "ref": "../assets/images/puberty-guide.png"
+    },
+    {
+      "file": "src/screens/FeatureScreen.js",
+      "ref": "../assets/images/symptom-checkin.png"
+    },
+    {
+      "file": "src/screens/FeatureScreen.js",
+      "ref": "../assets/images/period-tracker.png"
+    },
+    {
+      "file": "src/screens/FeatureScreen.js",
+      "ref": "../assets/images/mood.png"
+    },
+    {
+      "file": "src/screens/FeatureScreen.js",
+      "ref": "../assets/images/log-period.png"
+    },
+    {
+      "file": "src/screens/FeatureScreen.js",
+      "ref": "../assets/images/doctor-appointment.png"
+    },
+    {
+      "file": "src/screens/FeatureScreen.js",
+      "ref": "../assets/images/medicine-reminder.png"
+    },
+    {
+      "file": "src/screens/FeatureScreen.js",
+      "ref": "../assets/images/baby-pregnancy.png"
+    },
+    {
+      "file": "src/screens/FeatureScreen.js",
+      "ref": "../assets/images/baby-care.png"
+    },
+    {
+      "file": "src/screens/FeatureScreen.js",
+      "ref": "../assets/images/privacy-policy.png"
+    },
+    {
+      "file": "src/screens/FeatureScreen.js",
+      "ref": "../assets/images/terms-of-service.png"
+    },
+    {
+      "file": "src/screens/FeatureScreen.js",
+      "ref": "../assets/images/learn-more.jpg"
+    },
+    {
+      "file": "src/screens/FeatureScreen.js",
+      "ref": "../assets/images/help-center.png"
+    },
+    {
+      "file": "src/screens/FeatureScreen.js",
+      "ref": "../assets/images/period-education.png"
+    },
+    {
+      "file": "src/screens/ForgotPasswordScreen.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/screens/ForgotPasswordScreen.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/screens/ForgotPasswordScreen.js",
+      "ref": "react-native-safe-area-context"
+    },
+    {
+      "file": "src/screens/ForgotPasswordScreen.js",
+      "ref": "../utils/validation"
+    },
+    {
+      "file": "src/screens/ForgotPasswordScreen.js",
+      "ref": "../assets/images/ic_launcher_round.png"
+    },
+    {
+      "file": "src/screens/Health/HealthDashboardScreen.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/screens/Health/HealthDashboardScreen.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/screens/Health/HealthDashboardScreen.js",
+      "ref": "../../components/health/HealthEmptyState"
+    },
+    {
+      "file": "src/screens/Health/HealthDashboardScreen.js",
+      "ref": "../../components/health/HealthSummaryCard"
+    },
+    {
+      "file": "src/screens/Health/HealthDashboardScreen.js",
+      "ref": "../../components/health/HealthTrackerCard"
+    },
+    {
+      "file": "src/screens/Health/HealthDashboardScreen.js",
+      "ref": "../../components/health/healthStyles"
+    },
+    {
+      "file": "src/screens/Health/HealthDashboardScreen.js",
+      "ref": "../../state/HealthDataContext"
+    },
+    {
+      "file": "src/screens/Health/HealthDashboardScreen.js",
+      "ref": "../../utils/healthDates"
+    },
+    {
+      "file": "src/screens/Health/HealthDashboardScreen.js",
+      "ref": "../../services/health/bloodPressureService"
+    },
+    {
+      "file": "src/screens/Health/HealthDashboardScreen.js",
+      "ref": "../../services/health/moodService"
+    },
+    {
+      "file": "src/screens/Health/HealthDashboardScreen.js",
+      "ref": "../../services/health/recordService"
+    },
+    {
+      "file": "src/screens/Health/HealthDashboardScreen.js",
+      "ref": "../../services/health/sleepService"
+    },
+    {
+      "file": "src/screens/Health/HealthDashboardScreen.js",
+      "ref": "../../services/health/waterService"
+    },
+    {
+      "file": "src/screens/Health/HealthDashboardScreen.js",
+      "ref": "../../services/health/healthSummaryService"
+    },
+    {
+      "file": "src/screens/Health/HealthTrackerScreens.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/screens/Health/HealthTrackerScreens.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/screens/Health/HealthTrackerScreens.js",
+      "ref": "../../components/health/HealthDateTimeFields"
+    },
+    {
+      "file": "src/screens/Health/HealthTrackerScreens.js",
+      "ref": "../../components/health/HealthEmptyState"
+    },
+    {
+      "file": "src/screens/Health/HealthTrackerScreens.js",
+      "ref": "../../components/health/HealthEntryCard"
+    },
+    {
+      "file": "src/screens/Health/HealthTrackerScreens.js",
+      "ref": "../../components/health/HealthInput"
+    },
+    {
+      "file": "src/screens/Health/HealthTrackerScreens.js",
+      "ref": "../../components/health/HealthTrackerLayout"
+    },
+    {
+      "file": "src/screens/Health/HealthTrackerScreens.js",
+      "ref": "../../components/health/HealthTrendChart"
+    },
+    {
+      "file": "src/screens/Health/HealthTrackerScreens.js",
+      "ref": "../../state/HealthDataContext"
+    },
+    {
+      "file": "src/screens/Health/HealthTrackerScreens.js",
+      "ref": "../../utils/healthDates"
+    },
+    {
+      "file": "src/screens/Health/HealthTrackerScreens.js",
+      "ref": "../../services/health/bloodPressureService"
+    },
+    {
+      "file": "src/screens/Health/HealthTrackerScreens.js",
+      "ref": "../../services/health/bloodSugarService"
+    },
+    {
+      "file": "src/screens/Health/HealthTrackerScreens.js",
+      "ref": "../../services/health/moodService"
+    },
+    {
+      "file": "src/screens/Health/HealthTrackerScreens.js",
+      "ref": "../../services/health/recordService"
+    },
+    {
+      "file": "src/screens/Health/HealthTrackerScreens.js",
+      "ref": "../../services/health/symptomsService"
+    },
+    {
+      "file": "src/screens/Health/HealthTrackerScreens.js",
+      "ref": "../../services/health/weightService"
+    },
+    {
+      "file": "src/screens/Health/HealthTrackerScreens.js",
+      "ref": "../../services/health/waterService"
+    },
+    {
+      "file": "src/screens/Health/HealthTrackerScreens.js",
+      "ref": "../../services/health/sleepService"
+    },
+    {
+      "file": "src/screens/Health/HealthTrackerScreens.js",
+      "ref": "../../components/health/healthStyles"
+    },
+    {
+      "file": "src/screens/Health/PregnancyJournalScreen.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/screens/Health/PregnancyJournalScreen.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/screens/Health/PregnancyJournalScreen.js",
+      "ref": "../../components/health/HealthDateTimeFields"
+    },
+    {
+      "file": "src/screens/Health/PregnancyJournalScreen.js",
+      "ref": "../../components/health/HealthEmptyState"
+    },
+    {
+      "file": "src/screens/Health/PregnancyJournalScreen.js",
+      "ref": "../../components/health/HealthEntryCard"
+    },
+    {
+      "file": "src/screens/Health/PregnancyJournalScreen.js",
+      "ref": "../../components/health/HealthInput"
+    },
+    {
+      "file": "src/screens/Health/PregnancyJournalScreen.js",
+      "ref": "../../components/health/HealthTrackerLayout"
+    },
+    {
+      "file": "src/screens/Health/PregnancyJournalScreen.js",
+      "ref": "../../components/health/healthStyles"
+    },
+    {
+      "file": "src/screens/Health/PregnancyJournalScreen.js",
+      "ref": "../../state/HealthDataContext"
+    },
+    {
+      "file": "src/screens/Health/PregnancyJournalScreen.js",
+      "ref": "../../utils/healthDates"
+    },
+    {
+      "file": "src/screens/Health/PregnancyJournalScreen.js",
+      "ref": "../../services/health/recordService"
+    },
+    {
+      "file": "src/screens/HomeScreen.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/screens/HomeScreen.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/screens/HomeScreen.js",
+      "ref": "react-native-safe-area-context"
+    },
+    {
+      "file": "src/screens/HomeScreen.js",
+      "ref": "@react-native-firebase/app"
+    },
+    {
+      "file": "src/screens/HomeScreen.js",
+      "ref": "react-native-video"
+    },
+    {
+      "file": "src/screens/HomeScreen.js",
+      "ref": "../components/AppIcon"
+    },
+    {
+      "file": "src/screens/HomeScreen.js",
+      "ref": "../components/dashboard/PregnancyDashboard"
+    },
+    {
+      "file": "src/screens/HomeScreen.js",
+      "ref": "./PregnancyWeekScreen"
+    },
+    {
+      "file": "src/screens/HomeScreen.js",
+      "ref": "./Health/HealthDashboardScreen"
+    },
+    {
+      "file": "src/screens/HomeScreen.js",
+      "ref": "../state/HealthDataContext"
+    },
+    {
+      "file": "src/screens/HomeScreen.js",
+      "ref": "./ProfileScreen"
+    },
+    {
+      "file": "src/screens/HomeScreen.js",
+      "ref": "./TrackingScreens"
+    },
+    {
+      "file": "src/screens/HomeScreen.js",
+      "ref": "@react-native-firebase/auth"
+    },
+    {
+      "file": "src/screens/HomeScreen.js",
+      "ref": "../utils/healthDates"
+    },
+    {
+      "file": "src/screens/HomeScreen.js",
+      "ref": "../assets/images/baby-pregnancy.png"
+    },
+    {
+      "file": "src/screens/HomeScreen.js",
+      "ref": "../assets/images/daily-care-reminder-new.png"
+    },
+    {
+      "file": "src/screens/HomeScreen.js",
+      "ref": "../assets/images/health-chat.png"
+    },
+    {
+      "file": "src/screens/HomeScreen.js",
+      "ref": "../assets/images/doctor-appointment.png"
+    },
+    {
+      "file": "src/screens/HomeScreen.js",
+      "ref": "../assets/images/mood.png"
+    },
+    {
+      "file": "src/screens/HomeScreen.js",
+      "ref": "../assets/images/symptom-checkin.png"
+    },
+    {
+      "file": "src/screens/HomeScreen.js",
+      "ref": "../assets/images/pregnancy-test.png"
+    },
+    {
+      "file": "src/screens/LoginNewScreen.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/screens/LoginNewScreen.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/screens/LoginScreens.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/screens/LoginScreens.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/screens/LoginScreens.js",
+      "ref": "react-native-safe-area-context"
+    },
+    {
+      "file": "src/screens/LoginScreens.js",
+      "ref": "lucide-react-native"
+    },
+    {
+      "file": "src/screens/LoginScreens.js",
+      "ref": "../utils/validation"
+    },
+    {
+      "file": "src/screens/LoginScreens.js",
+      "ref": "../utils/phoneNumbers"
+    },
+    {
+      "file": "src/screens/LoginScreens.js",
+      "ref": "../state/HealthDataContext"
+    },
+    {
+      "file": "src/screens/LoginScreens.js",
+      "ref": "../state/PhoneAuthContext"
+    },
+    {
+      "file": "src/screens/LoginScreens.js",
+      "ref": "./LoginNewScreen"
+    },
+    {
+      "file": "src/screens/LoginScreens.js",
+      "ref": "../assets/images/ic_launcher_round.png"
+    },
+    {
+      "file": "src/screens/Medical/AppointmentsScreen.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/screens/Medical/AppointmentsScreen.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/screens/Medical/AppointmentsScreen.js",
+      "ref": "../../components/health/HealthDateTimeFields"
+    },
+    {
+      "file": "src/screens/Medical/AppointmentsScreen.js",
+      "ref": "../../components/health/HealthEmptyState"
+    },
+    {
+      "file": "src/screens/Medical/AppointmentsScreen.js",
+      "ref": "../../components/health/HealthInput"
+    },
+    {
+      "file": "src/screens/Medical/AppointmentsScreen.js",
+      "ref": "../../components/health/HealthTrackerLayout"
+    },
+    {
+      "file": "src/screens/Medical/AppointmentsScreen.js",
+      "ref": "../../components/health/healthStyles"
+    },
+    {
+      "file": "src/screens/Medical/AppointmentsScreen.js",
+      "ref": "../../components/medical/MedicalRecordCard"
+    },
+    {
+      "file": "src/screens/Medical/AppointmentsScreen.js",
+      "ref": "../../state/HealthDataContext"
+    },
+    {
+      "file": "src/screens/Medical/AppointmentsScreen.js",
+      "ref": "../../utils/healthDates"
+    },
+    {
+      "file": "src/screens/Medical/AppointmentsScreen.js",
+      "ref": "../../utils/reminders"
+    },
+    {
+      "file": "src/screens/Medical/AppointmentsScreen.js",
+      "ref": "../../services/medical/appointmentService"
+    },
+    {
+      "file": "src/screens/Medical/MedicalDashboardScreen.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/screens/Medical/MedicalDashboardScreen.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/screens/Medical/MedicalDashboardScreen.js",
+      "ref": "../../components/health/HealthEmptyState"
+    },
+    {
+      "file": "src/screens/Medical/MedicalDashboardScreen.js",
+      "ref": "../../components/health/HealthTrackerLayout"
+    },
+    {
+      "file": "src/screens/Medical/MedicalDashboardScreen.js",
+      "ref": "../../components/health/healthStyles"
+    },
+    {
+      "file": "src/screens/Medical/MedicalDashboardScreen.js",
+      "ref": "../../components/medical/MedicalQuickAction"
+    },
+    {
+      "file": "src/screens/Medical/MedicalDashboardScreen.js",
+      "ref": "../../components/medical/MedicalRecordCard"
+    },
+    {
+      "file": "src/screens/Medical/MedicalDashboardScreen.js",
+      "ref": "../../state/HealthDataContext"
+    },
+    {
+      "file": "src/screens/Medical/MedicalDashboardScreen.js",
+      "ref": "../../utils/healthDates"
+    },
+    {
+      "file": "src/screens/Medical/MedicalDashboardScreen.js",
+      "ref": "../../services/medical/appointmentService"
+    },
+    {
+      "file": "src/screens/Medical/MedicalDashboardScreen.js",
+      "ref": "../../services/health/recordService"
+    },
+    {
+      "file": "src/screens/Medical/MedicalNotesScreen.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/screens/Medical/MedicalNotesScreen.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/screens/Medical/MedicalNotesScreen.js",
+      "ref": "../../components/CalendarDatePicker"
+    },
+    {
+      "file": "src/screens/Medical/MedicalNotesScreen.js",
+      "ref": "../../components/health/HealthEmptyState"
+    },
+    {
+      "file": "src/screens/Medical/MedicalNotesScreen.js",
+      "ref": "../../components/health/HealthInput"
+    },
+    {
+      "file": "src/screens/Medical/MedicalNotesScreen.js",
+      "ref": "../../components/health/HealthTrackerLayout"
+    },
+    {
+      "file": "src/screens/Medical/MedicalNotesScreen.js",
+      "ref": "../../components/health/healthStyles"
+    },
+    {
+      "file": "src/screens/Medical/MedicalNotesScreen.js",
+      "ref": "../../components/medical/MedicalRecordCard"
+    },
+    {
+      "file": "src/screens/Medical/MedicalNotesScreen.js",
+      "ref": "../../state/HealthDataContext"
+    },
+    {
+      "file": "src/screens/Medical/MedicalNotesScreen.js",
+      "ref": "../../utils/healthDates"
+    },
+    {
+      "file": "src/screens/Medical/MedicalNotesScreen.js",
+      "ref": "../../services/medical/medicalNotesService"
+    },
+    {
+      "file": "src/screens/Medical/MedicineReminderScreen.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/screens/Medical/MedicineReminderScreen.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/screens/Medical/MedicineReminderScreen.js",
+      "ref": "../../components/CalendarDatePicker"
+    },
+    {
+      "file": "src/screens/Medical/MedicineReminderScreen.js",
+      "ref": "../../components/health/HealthEmptyState"
+    },
+    {
+      "file": "src/screens/Medical/MedicineReminderScreen.js",
+      "ref": "../../components/health/HealthInput"
+    },
+    {
+      "file": "src/screens/Medical/MedicineReminderScreen.js",
+      "ref": "../../components/health/HealthTrackerLayout"
+    },
+    {
+      "file": "src/screens/Medical/MedicineReminderScreen.js",
+      "ref": "../../components/health/healthStyles"
+    },
+    {
+      "file": "src/screens/Medical/MedicineReminderScreen.js",
+      "ref": "../../components/medical/MedicalRecordCard"
+    },
+    {
+      "file": "src/screens/Medical/MedicineReminderScreen.js",
+      "ref": "../../state/HealthDataContext"
+    },
+    {
+      "file": "src/screens/Medical/MedicineReminderScreen.js",
+      "ref": "../../utils/healthDates"
+    },
+    {
+      "file": "src/screens/Medical/MedicineReminderScreen.js",
+      "ref": "../../utils/reminders"
+    },
+    {
+      "file": "src/screens/Medical/MedicineReminderScreen.js",
+      "ref": "../../services/medical/medicineService"
+    },
+    {
+      "file": "src/screens/Medical/TestReportsScreen.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/screens/Medical/TestReportsScreen.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/screens/Medical/TestReportsScreen.js",
+      "ref": "../../components/CalendarDatePicker"
+    },
+    {
+      "file": "src/screens/Medical/TestReportsScreen.js",
+      "ref": "../../components/health/HealthEmptyState"
+    },
+    {
+      "file": "src/screens/Medical/TestReportsScreen.js",
+      "ref": "../../components/health/HealthInput"
+    },
+    {
+      "file": "src/screens/Medical/TestReportsScreen.js",
+      "ref": "../../components/health/HealthTrackerLayout"
+    },
+    {
+      "file": "src/screens/Medical/TestReportsScreen.js",
+      "ref": "../../components/health/healthStyles"
+    },
+    {
+      "file": "src/screens/Medical/TestReportsScreen.js",
+      "ref": "../../components/medical/MedicalRecordCard"
+    },
+    {
+      "file": "src/screens/Medical/TestReportsScreen.js",
+      "ref": "../../state/HealthDataContext"
+    },
+    {
+      "file": "src/screens/Medical/TestReportsScreen.js",
+      "ref": "../../utils/healthDates"
+    },
+    {
+      "file": "src/screens/Medical/TestReportsScreen.js",
+      "ref": "../../services/medical/medicalDocumentService"
+    },
+    {
+      "file": "src/screens/Medical/TestReportsScreen.js",
+      "ref": "../../services/medical/testReportService"
+    },
+    {
+      "file": "src/screens/Medical/UltrasoundHistoryScreen.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/screens/Medical/UltrasoundHistoryScreen.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/screens/Medical/UltrasoundHistoryScreen.js",
+      "ref": "../../components/CalendarDatePicker"
+    },
+    {
+      "file": "src/screens/Medical/UltrasoundHistoryScreen.js",
+      "ref": "../../components/health/HealthEmptyState"
+    },
+    {
+      "file": "src/screens/Medical/UltrasoundHistoryScreen.js",
+      "ref": "../../components/health/HealthInput"
+    },
+    {
+      "file": "src/screens/Medical/UltrasoundHistoryScreen.js",
+      "ref": "../../components/health/HealthTrackerLayout"
+    },
+    {
+      "file": "src/screens/Medical/UltrasoundHistoryScreen.js",
+      "ref": "../../components/health/healthStyles"
+    },
+    {
+      "file": "src/screens/Medical/UltrasoundHistoryScreen.js",
+      "ref": "../../components/medical/MedicalRecordCard"
+    },
+    {
+      "file": "src/screens/Medical/UltrasoundHistoryScreen.js",
+      "ref": "../../state/HealthDataContext"
+    },
+    {
+      "file": "src/screens/Medical/UltrasoundHistoryScreen.js",
+      "ref": "../../utils/healthDates"
+    },
+    {
+      "file": "src/screens/Medical/UltrasoundHistoryScreen.js",
+      "ref": "../../services/medical/medicalDocumentService"
+    },
+    {
+      "file": "src/screens/Medical/UltrasoundHistoryScreen.js",
+      "ref": "../../services/medical/ultrasoundService"
+    },
+    {
+      "file": "src/screens/Medical/VaccinationScreen.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/screens/Medical/VaccinationScreen.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/screens/Medical/VaccinationScreen.js",
+      "ref": "../../components/CalendarDatePicker"
+    },
+    {
+      "file": "src/screens/Medical/VaccinationScreen.js",
+      "ref": "../../components/health/HealthEmptyState"
+    },
+    {
+      "file": "src/screens/Medical/VaccinationScreen.js",
+      "ref": "../../components/health/HealthInput"
+    },
+    {
+      "file": "src/screens/Medical/VaccinationScreen.js",
+      "ref": "../../components/health/HealthTrackerLayout"
+    },
+    {
+      "file": "src/screens/Medical/VaccinationScreen.js",
+      "ref": "../../components/health/healthStyles"
+    },
+    {
+      "file": "src/screens/Medical/VaccinationScreen.js",
+      "ref": "../../components/medical/MedicalRecordCard"
+    },
+    {
+      "file": "src/screens/Medical/VaccinationScreen.js",
+      "ref": "../../state/HealthDataContext"
+    },
+    {
+      "file": "src/screens/Medical/VaccinationScreen.js",
+      "ref": "../../utils/healthDates"
+    },
+    {
+      "file": "src/screens/Medical/VaccinationScreen.js",
+      "ref": "../../utils/reminders"
+    },
+    {
+      "file": "src/screens/Medical/VaccinationScreen.js",
+      "ref": "../../services/medical/vaccinationService"
+    },
+    {
+      "file": "src/screens/OTPVerificationScreen.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/screens/OTPVerificationScreen.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/screens/OTPVerificationScreen.js",
+      "ref": "react-native-safe-area-context"
+    },
+    {
+      "file": "src/screens/OTPVerificationScreen.js",
+      "ref": "@react-native-firebase/auth"
+    },
+    {
+      "file": "src/screens/OTPVerificationScreen.js",
+      "ref": "../components/AppIcon"
+    },
+    {
+      "file": "src/screens/OTPVerificationScreen.js",
+      "ref": "../state/HealthDataContext"
+    },
+    {
+      "file": "src/screens/OTPVerificationScreen.js",
+      "ref": "../state/PhoneAuthContext"
+    },
+    {
+      "file": "src/screens/OTPVerificationScreen.js",
+      "ref": "../utils/phoneNumbers"
+    },
+    {
+      "file": "src/screens/PhoneProfileSetupScreen.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/screens/PhoneProfileSetupScreen.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/screens/PhoneProfileSetupScreen.js",
+      "ref": "react-native-safe-area-context"
+    },
+    {
+      "file": "src/screens/PhoneProfileSetupScreen.js",
+      "ref": "@react-native-firebase/auth"
+    },
+    {
+      "file": "src/screens/PhoneProfileSetupScreen.js",
+      "ref": "../components/AppIcon"
+    },
+    {
+      "file": "src/screens/PregnancyQuestionnaireScreen.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/screens/PregnancyQuestionnaireScreen.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/screens/PregnancyQuestionnaireScreen.js",
+      "ref": "react-native-safe-area-context"
+    },
+    {
+      "file": "src/screens/PregnancyQuestionnaireScreen.js",
+      "ref": "lucide-react-native"
+    },
+    {
+      "file": "src/screens/PregnancyQuestionnaireScreen.js",
+      "ref": "../components/CalendarDatePicker"
+    },
+    {
+      "file": "src/screens/PregnancyQuestionnaireScreen.js",
+      "ref": "../theme/colors"
+    },
+    {
+      "file": "src/screens/PregnancyQuestionnaireScreen.js",
+      "ref": "../state/HealthDataContext"
+    },
+    {
+      "file": "src/screens/PregnancyQuestionnaireScreen.js",
+      "ref": "../utils/healthDates"
+    },
+    {
+      "file": "src/screens/PregnancyQuestionnaireScreen.js",
+      "ref": "../utils/pregnancyQuestionnaire"
+    },
+    {
+      "file": "src/screens/PregnancyWeekScreen.js",
+      "ref": "@react-native-async-storage/async-storage"
+    },
+    {
+      "file": "src/screens/PregnancyWeekScreen.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/screens/PregnancyWeekScreen.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/screens/PregnancyWeekScreen.js",
+      "ref": "lucide-react-native"
+    },
+    {
+      "file": "src/screens/PregnancyWeekScreen.js",
+      "ref": "../components/pregnancyWeeks/CalendarStrip"
+    },
+    {
+      "file": "src/screens/PregnancyWeekScreen.js",
+      "ref": "../components/pregnancyWeeks/ProgressBar"
+    },
+    {
+      "file": "src/screens/PregnancyWeekScreen.js",
+      "ref": "../components/pregnancyWeeks/TrimesterTabs"
+    },
+    {
+      "file": "src/screens/PregnancyWeekScreen.js",
+      "ref": "../components/pregnancyWeeks/WeekDetailCard"
+    },
+    {
+      "file": "src/screens/PregnancyWeekScreen.js",
+      "ref": "../components/pregnancyWeeks/WeekImage"
+    },
+    {
+      "file": "src/screens/PregnancyWeekScreen.js",
+      "ref": "../components/pregnancyWeeks/WeekNavigation"
+    },
+    {
+      "file": "src/screens/PregnancyWeekScreen.js",
+      "ref": "../components/pregnancyWeeks/WeekSelector"
+    },
+    {
+      "file": "src/screens/PregnancyWeekScreen.js",
+      "ref": "../data/pregnancyWeeks"
+    },
+    {
+      "file": "src/screens/PregnancyWeekScreen.js",
+      "ref": "../state/HealthDataContext"
+    },
+    {
+      "file": "src/screens/PregnancyWeekScreen.js",
+      "ref": "../theme/colors"
+    },
+    {
+      "file": "src/screens/PregnancyWeekScreen.js",
+      "ref": "../utils/pregnancyCalculator"
+    },
+    {
+      "file": "src/screens/PregnancyWeekScreen.test.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/screens/PregnancyWeekScreen.test.js",
+      "ref": "react-test-renderer"
+    },
+    {
+      "file": "src/screens/PregnancyWeekScreen.test.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/screens/PregnancyWeekScreen.test.js",
+      "ref": "./PregnancyWeekScreen"
+    },
+    {
+      "file": "src/screens/PrivacyFirstScreen.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/screens/PrivacyFirstScreen.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/screens/PrivacyFirstScreen.js",
+      "ref": "react-native-safe-area-context"
+    },
+    {
+      "file": "src/screens/PrivacyFirstScreen.js",
+      "ref": "@react-native-firebase/app"
+    },
+    {
+      "file": "src/screens/PrivacyFirstScreen.js",
+      "ref": "@react-native-firebase/auth"
+    },
+    {
+      "file": "src/screens/PrivacyFirstScreen.js",
+      "ref": "../state/HealthDataContext"
+    },
+    {
+      "file": "src/screens/PrivacyFirstScreen.js",
+      "ref": "../assets/images/privacy-policy.png"
+    },
+    {
+      "file": "src/screens/ProfileScreen.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/screens/ProfileScreen.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/screens/ProfileScreen.js",
+      "ref": "react-native-safe-area-context"
+    },
+    {
+      "file": "src/screens/ProfileScreen.js",
+      "ref": "react-native-image-picker"
+    },
+    {
+      "file": "src/screens/ProfileScreen.js",
+      "ref": "lucide-react-native"
+    },
+    {
+      "file": "src/screens/ProfileScreen.js",
+      "ref": "../components/AppIcon"
+    },
+    {
+      "file": "src/screens/ProfileScreen.js",
+      "ref": "react-native-video"
+    },
+    {
+      "file": "src/screens/ProfileScreen.js",
+      "ref": "../components/CalendarDatePicker"
+    },
+    {
+      "file": "src/screens/ProfileScreen.js",
+      "ref": "../state/HealthDataContext"
+    },
+    {
+      "file": "src/screens/ProfileScreen.js",
+      "ref": "../utils/healthDates"
+    },
+    {
+      "file": "src/screens/ProfileScreen.js",
+      "ref": "../assets/videos/profile-avatar.mp4"
+    },
+    {
+      "file": "src/screens/ProfileScreen.js",
+      "ref": "../assets/images/baby-pregnancy.png"
+    },
+    {
+      "file": "src/screens/ProfileScreen.js",
+      "ref": "../assets/images/daily-care-reminder-new.png"
+    },
+    {
+      "file": "src/screens/ProfileScreen.js",
+      "ref": "../assets/images/help-center.png"
+    },
+    {
+      "file": "src/screens/ProfileScreen.js",
+      "ref": "../assets/images/privacy-policy.png"
+    },
+    {
+      "file": "src/screens/ProfileScreen.js",
+      "ref": "../assets/images/terms-of-service.png"
+    },
+    {
+      "file": "src/screens/SignupScreen.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/screens/SignupScreen.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/screens/SignupScreen.js",
+      "ref": "react-native-safe-area-context"
+    },
+    {
+      "file": "src/screens/SignupScreen.js",
+      "ref": "../components/AppIcon"
+    },
+    {
+      "file": "src/screens/SignupScreen.js",
+      "ref": "../utils/validation"
+    },
+    {
+      "file": "src/screens/SignupScreen.js",
+      "ref": "../assets/images/ic_launcher_round.png"
+    },
+    {
+      "file": "src/screens/TrackingScreens.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/screens/TrackingScreens.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/screens/TrackingScreens.js",
+      "ref": "lucide-react-native"
+    },
+    {
+      "file": "src/screens/TrackingScreens.js",
+      "ref": "../components/CalendarDatePicker"
+    },
+    {
+      "file": "src/screens/TrackingScreens.js",
+      "ref": "../state/HealthDataContext"
+    },
+    {
+      "file": "src/screens/TrackingScreens.js",
+      "ref": "../utils/healthDates"
+    },
+    {
+      "file": "src/screens/TrackingScreens.js",
+      "ref": "../utils/reminders"
+    },
+    {
+      "file": "src/screens/TrackingScreens.js",
+      "ref": "./Medical/AppointmentsScreen"
+    },
+    {
+      "file": "src/screens/TrackingScreens.js",
+      "ref": "./Medical/MedicineReminderScreen"
+    },
+    {
+      "file": "src/screens/TrackingScreens.js",
+      "ref": "../assets/images/health-chat.png"
+    },
+    {
+      "file": "src/screens/TrackingScreens.js",
+      "ref": "../assets/images/doctor-appointment.png"
+    },
+    {
+      "file": "src/screens/TrackingScreens.js",
+      "ref": "../assets/images/mood.png"
+    },
+    {
+      "file": "src/screens/TrackingScreens.js",
+      "ref": "../assets/images/symptom-checkin.png"
+    },
+    {
+      "file": "src/screens/TrackingScreens.js",
+      "ref": "../assets/images/pregnancy-test.png"
+    },
+    {
+      "file": "src/screens/TrackingScreens.js",
+      "ref": "../assets/images/ovulation-fertile-window.png"
+    },
+    {
+      "file": "src/services/health/bloodPressureService.js",
+      "ref": "./recordService"
+    },
+    {
+      "file": "src/services/health/bloodSugarService.js",
+      "ref": "./recordService"
+    },
+    {
+      "file": "src/services/health/healthSummaryService.js",
+      "ref": "./bloodPressureService"
+    },
+    {
+      "file": "src/services/health/healthSummaryService.js",
+      "ref": "./moodService"
+    },
+    {
+      "file": "src/services/health/healthSummaryService.js",
+      "ref": "./recordService"
+    },
+    {
+      "file": "src/services/health/healthSummaryService.js",
+      "ref": "./waterService"
+    },
+    {
+      "file": "src/services/health/healthSummaryService.js",
+      "ref": "../../utils/healthDates"
+    },
+    {
+      "file": "src/services/health/healthSummaryService.test.js",
+      "ref": "./healthSummaryService"
+    },
+    {
+      "file": "src/services/health/moodService.js",
+      "ref": "./recordService"
+    },
+    {
+      "file": "src/services/health/recordService.js",
+      "ref": "../../utils/healthDates"
+    },
+    {
+      "file": "src/services/health/sleepService.js",
+      "ref": "./recordService"
+    },
+    {
+      "file": "src/services/health/symptomsService.js",
+      "ref": "./recordService"
+    },
+    {
+      "file": "src/services/health/waterService.js",
+      "ref": "./recordService"
+    },
+    {
+      "file": "src/services/health/weightService.js",
+      "ref": "./recordService"
+    },
+    {
+      "file": "src/services/medical/appointmentService.js",
+      "ref": "../health/recordService"
+    },
+    {
+      "file": "src/services/medical/appointmentService.js",
+      "ref": "../../utils/healthDates"
+    },
+    {
+      "file": "src/services/medical/medicalDocumentService.js",
+      "ref": "@react-native-documents/picker"
+    },
+    {
+      "file": "src/services/medical/medicalNotesService.js",
+      "ref": "../health/recordService"
+    },
+    {
+      "file": "src/services/medical/medicalNotesService.js",
+      "ref": "../../utils/healthDates"
+    },
+    {
+      "file": "src/services/medical/medicalServices.test.js",
+      "ref": "./appointmentService"
+    },
+    {
+      "file": "src/services/medical/medicalServices.test.js",
+      "ref": "./medicineService"
+    },
+    {
+      "file": "src/services/medical/medicalServices.test.js",
+      "ref": "./medicalNotesService"
+    },
+    {
+      "file": "src/services/medical/medicalServices.test.js",
+      "ref": "./testReportService"
+    },
+    {
+      "file": "src/services/medical/medicalServices.test.js",
+      "ref": "./vaccinationService"
+    },
+    {
+      "file": "src/services/medical/medicalServices.test.js",
+      "ref": "../../utils/healthDates"
+    },
+    {
+      "file": "src/services/medical/medicineService.js",
+      "ref": "../health/recordService"
+    },
+    {
+      "file": "src/services/medical/medicineService.js",
+      "ref": "../../utils/healthDates"
+    },
+    {
+      "file": "src/services/medical/testReportService.js",
+      "ref": "../health/recordService"
+    },
+    {
+      "file": "src/services/medical/testReportService.js",
+      "ref": "../../utils/healthDates"
+    },
+    {
+      "file": "src/services/medical/ultrasoundService.js",
+      "ref": "../health/recordService"
+    },
+    {
+      "file": "src/services/medical/ultrasoundService.js",
+      "ref": "../../utils/healthDates"
+    },
+    {
+      "file": "src/services/medical/vaccinationService.js",
+      "ref": "../health/recordService"
+    },
+    {
+      "file": "src/services/medical/vaccinationService.js",
+      "ref": "../../utils/healthDates"
+    },
+    {
+      "file": "src/state/HealthDataContext.js",
+      "ref": "@react-native-async-storage/async-storage"
+    },
+    {
+      "file": "src/state/HealthDataContext.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/state/HealthDataContext.js",
+      "ref": "react-native"
+    },
+    {
+      "file": "src/state/HealthDataContext.js",
+      "ref": "../utils/healthDates"
+    },
+    {
+      "file": "src/state/HealthDataContext.js",
+      "ref": "../utils/profileHealthData"
+    },
+    {
+      "file": "src/state/HealthDataContext.js",
+      "ref": "../utils/reminders"
+    },
+    {
+      "file": "src/state/PhoneAuthContext.js",
+      "ref": "react"
+    },
+    {
+      "file": "src/state/PhoneAuthContext.js",
+      "ref": "@react-native-firebase/app"
+    },
+    {
+      "file": "src/state/PhoneAuthContext.js",
+      "ref": "@react-native-firebase/auth"
+    },
+    {
+      "file": "src/utils/healthDates.test.js",
+      "ref": "./healthDates"
+    },
+    {
+      "file": "src/utils/phoneNumbers.test.js",
+      "ref": "./phoneNumbers"
+    },
+    {
+      "file": "src/utils/pregnancyCalculator.js",
+      "ref": "./healthDates"
+    },
+    {
+      "file": "src/utils/pregnancyCalculator.test.js",
+      "ref": "./pregnancyCalculator"
+    },
+    {
+      "file": "src/utils/pregnancyQuestionnaire.js",
+      "ref": "./healthDates"
+    },
+    {
+      "file": "src/utils/pregnancyQuestionnaire.test.js",
+      "ref": "./pregnancyQuestionnaire"
+    },
+    {
+      "file": "src/utils/profileHealthData.test.js",
+      "ref": "./profileHealthData"
+    },
+    {
+      "file": "src/utils/reminders.js",
+      "ref": "@notifee/react-native"
+    },
+    {
+      "file": "src/utils/reminders.js",
+      "ref": "./healthDates"
+    },
+    {
+      "file": "src/utils/validation.test.js",
+      "ref": "./validation"
+    }
+  ]
+}

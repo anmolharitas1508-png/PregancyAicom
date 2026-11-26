@@ -1,0 +1,258 @@
+import { StyleSheet } from 'react-native';
+import { colors } from '../../theme/colors';
+
+export const weekStyles = StyleSheet.create({
+  card: {
+    alignSelf: 'center',
+    aspectRatio: 1,
+    backgroundColor: colors.surface,
+    borderRadius: 28,
+    elevation: 4,
+    maxWidth: 420,
+    overflow: 'hidden',
+    shadowColor: '#4C2936',
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.12,
+    shadowRadius: 12,
+    width: '100%',
+  },
+  image: {
+    height: '100%',
+    width: '100%',
+  },
+  illustration: {
+    alignItems: 'center',
+    height: '100%',
+    justifyContent: 'center',
+    width: '100%',
+  },
+  placeholder: {
+    alignItems: 'center',
+    backgroundColor: colors.palePink,
+    height: '100%',
+    justifyContent: 'center',
+    position: 'absolute',
+    width: '100%',
+  },
+  placeholderText: {
+    color: colors.muted,
+    fontSize: 14,
+    fontWeight: '600',
+    marginTop: 10,
+  },
+  sectionCard: {
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderRadius: 20,
+    borderWidth: 1,
+    marginBottom: 14,
+    padding: 16,
+  },
+  sectionTitle: {
+    color: colors.ink,
+    fontSize: 17,
+    fontWeight: '800',
+  },
+  sectionSubtitle: {
+    color: colors.pink,
+    fontSize: 13,
+    fontWeight: '700',
+    marginTop: 5,
+  },
+  bodyText: {
+    color: colors.muted,
+    fontSize: 14,
+    lineHeight: 21,
+  },
+  metricRow: {
+    flexDirection: 'row',
+    marginTop: 14,
+  },
+  metric: {
+    backgroundColor: colors.background,
+    borderRadius: 14,
+    flex: 1,
+    marginRight: 8,
+    minHeight: 70,
+    padding: 10,
+  },
+  metricLabel: {
+    color: colors.muted,
+    fontSize: 12,
+  },
+  metricValue: {
+    color: colors.ink,
+    fontSize: 14,
+    fontWeight: '700',
+    marginTop: 5,
+  },
+  metricInlineHeading: {
+    alignItems: 'center',
+    flexDirection: 'row',
+  },
+  metricHeadingLabel: {
+    marginLeft: 6,
+  },
+  metricLast: {
+    marginRight: 0,
+  },
+  metricDisclaimer: {
+    marginTop: 12,
+  },
+  listRow: {
+    alignItems: 'flex-start',
+    flexDirection: 'row',
+    marginTop: 12,
+  },
+  listIcon: {
+    marginRight: 9,
+    marginTop: 2,
+  },
+  listText: {
+    color: colors.ink,
+    flex: 1,
+    fontSize: 14,
+    lineHeight: 21,
+  },
+  topTitle: {
+    color: colors.ink,
+    fontSize: 25,
+    fontWeight: '800',
+    marginBottom: 4,
+  },
+  subtitle: {
+    color: colors.muted,
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  trimesterRow: {
+    flexDirection: 'row',
+    marginBottom: 12,
+  },
+  trimesterTab: {
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderRadius: 14,
+    borderWidth: 1,
+    flex: 1,
+    justifyContent: 'center',
+    marginHorizontal: 3,
+    minHeight: 48,
+    paddingHorizontal: 4,
+  },
+  trimesterTabActive: {
+    backgroundColor: colors.palePink,
+    borderColor: colors.pink,
+  },
+  trimesterText: {
+    color: colors.muted,
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  trimesterTextActive: {
+    color: colors.pink,
+  },
+  weekSelector: {
+    marginBottom: 12,
+  },
+  chip: {
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderRadius: 14,
+    borderWidth: 1,
+    height: 48,
+    justifyContent: 'center',
+    marginHorizontal: 4,
+    width: 48,
+  },
+  chipActive: {
+    backgroundColor: colors.pink,
+    borderColor: colors.pink,
+  },
+  chipText: {
+    color: colors.ink,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  chipTextActive: {
+    color: colors.surface,
+  },
+  progressCard: {
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderRadius: 18,
+    borderWidth: 1,
+    marginBottom: 14,
+    padding: 15,
+  },
+  progressHeader: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  progressText: {
+    color: colors.ink,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  progressPercent: {
+    color: colors.pink,
+    fontSize: 14,
+    fontWeight: '800',
+  },
+  progressTrack: {
+    backgroundColor: colors.palePink,
+    borderRadius: 8,
+    height: 9,
+    marginTop: 11,
+    overflow: 'hidden',
+  },
+  progressFill: {
+    backgroundColor: colors.pink,
+    borderRadius: 8,
+    height: '100%',
+  },
+  navigationRow: {
+    flexDirection: 'row',
+    marginBottom: 12,
+  },
+  navigationRowCompact: {
+    justifyContent: 'center',
+    marginBottom: 8,
+    marginTop: 6,
+  },
+  navigationButton: {
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderRadius: 15,
+    borderWidth: 1,
+    flex: 1,
+    flexDirection: 'row',
+    height: 50,
+    justifyContent: 'center',
+    marginHorizontal: 4,
+  },
+  navigationButtonCompact: {
+    flex: 0,
+    height: 48,
+    width: 48,
+  },
+  navigationButtonDisabled: {
+    opacity: 0.4,
+  },
+  navigationText: {
+    color: colors.pink,
+    fontSize: 14,
+    fontWeight: '700',
+    marginHorizontal: 6,
+  },
+  disclaimer: {
+    color: colors.muted,
+    fontSize: 12,
+    lineHeight: 18,
+    marginTop: 4,
+  },
+});
