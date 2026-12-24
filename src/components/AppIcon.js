@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   Activity,
+  Luggage,
   Baby,
   BookOpen,
   BriefcaseMedical,
@@ -38,6 +39,7 @@ import {
 
 const icons = {
   activity: Activity,
+  bag: Luggage,
   appointment: CalendarCheck,
   baby: Baby,
   book: BookOpen,

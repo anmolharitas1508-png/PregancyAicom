@@ -1,12 +1,13 @@
 import React, {useMemo, useState} from 'react';
 import {ActivityIndicator, Alert, Text, TextInput, TouchableOpacity, View} from 'react-native';
-import CalendarDatePicker from '../../components/CalendarDatePicker';
+import DateWheelField from '../../components/DateWheelField';
 import HealthEmptyState from '../../components/health/HealthEmptyState';
 import HealthInput from '../../components/health/HealthInput';
 import HealthTrackerLayout from '../../components/health/HealthTrackerLayout';
-import {healthStyles as styles} from '../../components/health/healthStyles';
+import {useHealthStyles} from '../../components/health/healthStyles';
 import MedicalRecordCard from '../../components/medical/MedicalRecordCard';
 import {useHealthData} from '../../state/HealthDataContext';
+import {useAppTheme} from '../../state/ThemeContext';
 import {formatDate, formatDisplayDate, parseDate, toStorageDate} from '../../utils/healthDates';
 import {
   isMedicalDocumentPickerCancelled,
@@ -19,6 +20,24 @@ import {
   TEST_REPORT_CATEGORIES,
   validateTestReport,
 } from '../../services/medical/testReportService';
+import {
+  MEDIA_CATEGORIES,
+  uploadPendingAttachments,
+} from '../../services/api/mediaService';
+
+// Backend upload category for each report category on this screen.
+const uploadCategoryFor = reportCategory => {
+  switch (reportCategory) {
+    case 'Blood tests':
+    case 'Urine tests':
+    case 'Glucose tests':
+      return MEDIA_CATEGORIES.LAB_REPORT;
+    case 'Ultrasound':
+      return MEDIA_CATEGORIES.ULTRASOUND_SCAN;
+    default:
+      return MEDIA_CATEGORIES.MEDICAL_REPORT;
+  }
+};
 
 const emptyForm = () => ({
   title: '',
@@ -30,11 +49,14 @@ const emptyForm = () => ({
 });
 
 const TestReportsScreen = ({navigation}) => {
+  const styles = useHealthStyles();
+  const {colors: theme, isDark} = useAppTheme();
   const {healthData, updateHealthData, hydrated} = useHealthData();
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState(null);
   const [searchText, setSearchText] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
+  const [saving, setSaving] = useState(false);
   const reports = useMemo(
     () =>
       filterTestReports(
@@ -81,7 +103,10 @@ const TestReportsScreen = ({navigation}) => {
     }
   };
 
-  const saveReport = () => {
+  const saveReport = async () => {
+    if (saving) {
+      return;
+    }
     const candidate = {
       ...form,
       date: toStorageDate(form.date),
@@ -94,8 +119,29 @@ const TestReportsScreen = ({navigation}) => {
       );
       return;
     }
+
+    // Upload the file if it has not been uploaded yet. The report is saved
+    // on the phone even if the upload fails; a file without a mediaId is
+    // retried the next time the report is saved. A changed category does
+    // not re-upload an already uploaded file.
+    setSaving(true);
+    let file = candidate.file;
+    let failed = [];
+    try {
+      const result = await uploadPendingAttachments(
+        [candidate.file],
+        uploadCategoryFor(candidate.category),
+        {pregnancyId: healthData.backendPregnancy?.id},
+      );
+      [file] = result.attachments;
+      failed = result.failed;
+    } finally {
+      setSaving(false);
+    }
+
     const report = {
       ...candidate,
+      file,
       id: editingId || `${Date.now()}`,
       title: form.title.trim(),
       facility: form.facility.trim(),
@@ -106,6 +152,12 @@ const TestReportsScreen = ({navigation}) => {
       saveTestReport(current, report),
     );
     resetForm();
+    if (failed.length) {
+      Alert.alert(
+        'Saved on this phone only',
+        `The file could not be uploaded. Edit and save the report again to retry.\n\n${failed.join('\n')}`,
+      );
+    }
   };
 
   const deleteReport = report =>
@@ -131,7 +183,7 @@ const TestReportsScreen = ({navigation}) => {
         navigation={navigation}
         title="Test reports"
         subtitle="Loading saved reports…">
-        <ActivityIndicator color="#D85A7F" />
+        <ActivityIndicator color={theme.pink} />
       </HealthTrackerLayout>
     );
   }
@@ -181,7 +233,8 @@ const TestReportsScreen = ({navigation}) => {
           })}
         </View>
         <Text style={styles.label}>Test date</Text>
-        <CalendarDatePicker
+        <DateWheelField
+          variant="general"
           accessibilityLabel="Test report date"
           maxDate={null}
           onChangeText={value => updateForm('date', value)}
@@ -205,15 +258,22 @@ const TestReportsScreen = ({navigation}) => {
           onPress={chooseFile}
           style={styles.secondaryButton}>
           <Text style={styles.secondaryButtonText}>
-            {form.file ? `Selected: ${form.file.name}` : 'Choose PDF, JPG, or PNG'}
+            {form.file
+              ? `Selected: ${form.file.name}`
+              : 'Choose PDF, JPG, PNG, or HEIC'}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
           accessibilityRole="button"
+          disabled={saving}
           onPress={saveReport}
-          style={styles.button}>
+          style={[styles.button, saving && styles.buttonDisabled]}>
           <Text style={styles.buttonText}>
-            {editingId ? 'Update report' : 'Save report'}
+            {saving
+              ? 'Uploading file…'
+              : editingId
+              ? 'Update report'
+              : 'Save report'}
           </Text>
         </TouchableOpacity>
         {editingId ? (
@@ -231,7 +291,8 @@ const TestReportsScreen = ({navigation}) => {
         accessibilityLabel="Search medical reports"
         onChangeText={setSearchText}
         placeholder="Search title, category, facility, or notes"
-        placeholderTextColor="#817783"
+        keyboardAppearance={isDark ? 'dark' : 'light'}
+        placeholderTextColor={theme.muted}
         style={styles.input}
         value={searchText}
       />

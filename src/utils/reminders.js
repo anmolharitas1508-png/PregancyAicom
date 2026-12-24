@@ -5,6 +5,12 @@ import notifee, {
   TriggerType,
 } from '@notifee/react-native';
 import {parseDate} from './healthDates';
+import {NOTIFICATION_TYPES} from '../notifications/notificationPreferences';
+import {
+  assertCategoryAllowed,
+  buildNotification,
+  buildPayload,
+} from '../notifications/notificationPayload';
 
 const CHANNEL_ID = 'health-reminders';
 
@@ -22,7 +28,7 @@ export const ensureReminderPermission = async () => {
   });
 };
 
-const getTimeParts = time => {
+export const getTimeParts = time => {
   const match = (time || '').trim().match(/^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$/i);
   if (!match) {
     return null;
@@ -190,6 +196,7 @@ export const scheduleAppointmentReminders = async (
   if (!offsets.length) {
     return 0;
   }
+  assertCategoryAllowed('appointments', 'Appointment reminders');
   await ensureReminderPermission();
   let scheduledCount = 0;
   for (const offset of offsets) {
@@ -198,12 +205,15 @@ export const scheduleAppointmentReminders = async (
       continue;
     }
     await notifee.createTriggerNotification(
-      {
-        id: `appointment-${id}-${offset.key}`,
-        title: `Appointment in ${offset.label}`,
-        body: title,
-        android: {channelId: CHANNEL_ID},
-      },
+      buildNotification(
+        buildPayload({
+          id: `appointment-${id}-${offset.key}`,
+          type: NOTIFICATION_TYPES.appointment,
+          title: `🩺 Your appointment is in ${offset.label}`,
+          body: title,
+          timestamp: reminderAt,
+        }),
+      ),
       {type: TriggerType.TIMESTAMP, timestamp: reminderAt},
     );
     scheduledCount += 1;
@@ -237,14 +247,19 @@ export const scheduleMedicalDateReminder = async ({
   if (reminderAt <= Date.now()) {
     return false;
   }
+  assertCategoryAllowed(null, 'Notifications');
   await ensureReminderPermission();
   await notifee.createTriggerNotification(
-    {
-      id: notificationId,
-      title,
-      body,
-      android: {channelId: CHANNEL_ID},
-    },
+    buildNotification(
+      buildPayload({
+        id: notificationId,
+        type: NOTIFICATION_TYPES.appointment,
+        title,
+        body,
+        timestamp: reminderAt,
+        deepLink: 'Vaccinations',
+      }),
+    ),
     {type: TriggerType.TIMESTAMP, timestamp: reminderAt},
   );
   return true;
@@ -311,6 +326,7 @@ export const scheduleMedicineReminders = async medicine => {
   if (!days.length) {
     throw new Error('Choose the days for this medicine reminder.');
   }
+  assertCategoryAllowed('medications', 'Medication reminders');
   const endExclusive = new Date(
     end.getUTCFullYear(),
     end.getUTCMonth(),
@@ -335,13 +351,16 @@ export const scheduleMedicineReminders = async medicine => {
         ? `medicine-${medicine.id}-daily`
         : `medicine-${medicine.id}-${day}`;
     await notifee.createTriggerNotification(
-      {
-        id: notificationId,
-        title: `Medicine reminder: ${medicine.name}`,
-        body: `${medicine.dosage} · User-entered schedule. Follow your clinician’s instructions.`,
-        data: {medicalReminderType: 'medicine', medicineId: medicine.id},
-        android: {channelId: CHANNEL_ID},
-      },
+      buildNotification(
+        buildPayload({
+          id: notificationId,
+          type: NOTIFICATION_TYPES.medication,
+          title: `💊 Time for ${medicine.name}`,
+          body: `${medicine.dosage} · Your saved schedule. Follow your clinician’s instructions.`,
+          timestamp: firstOccurrence.getTime(),
+        }),
+        {medicalReminderType: 'medicine', medicineId: medicine.id},
+      ),
       {
         type: TriggerType.TIMESTAMP,
         timestamp: firstOccurrence.getTime(),
@@ -355,16 +374,19 @@ export const scheduleMedicineReminders = async medicine => {
   const expiryId = `medicine-${medicine.id}-expiry`;
   if (notificationIds.length && endExclusive.getTime() > Date.now()) {
     await notifee.createTriggerNotification(
-      {
-        id: expiryId,
-        title: 'Medicine reminder period ended',
-        body: `The saved reminder period for ${medicine.name} has ended. Follow your clinician’s instructions.`,
-        data: {
+      buildNotification(
+        buildPayload({
+          id: expiryId,
+          type: NOTIFICATION_TYPES.medication,
+          title: 'Medicine reminder period ended',
+          body: `The saved reminder period for ${medicine.name} has ended. Follow your clinician’s instructions.`,
+          timestamp: endExclusive.getTime(),
+        }),
+        {
           medicalReminderType: 'medicine-expiry',
           medicineReminderIds: JSON.stringify(notificationIds),
         },
-        android: {channelId: CHANNEL_ID},
-      },
+      ),
       {
         type: TriggerType.TIMESTAMP,
         timestamp: endExclusive.getTime(),

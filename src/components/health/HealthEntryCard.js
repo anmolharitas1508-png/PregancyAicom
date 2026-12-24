@@ -1,6 +1,6 @@
 import React from 'react';
 import {Text, TouchableOpacity, View} from 'react-native';
-import {healthStyles as styles} from './healthStyles';
+import {useHealthStyles} from './healthStyles';
 
 const HealthEntryCard = ({
   title,
@@ -9,7 +9,9 @@ const HealthEntryCard = ({
   warning,
   onEdit,
   onDelete,
-}) => (
+}) => {
+  const styles = useHealthStyles();
+  return (
   <View style={styles.entry}>
     <Text style={styles.entryTitle}>{title}</Text>
     <Text style={styles.entryDetails}>
@@ -35,6 +37,7 @@ const HealthEntryCard = ({
       </TouchableOpacity>
     </View>
   </View>
-);
+  );
+};
 
 export default HealthEntryCard;

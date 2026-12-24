@@ -5,7 +5,7 @@ import HealthEmptyState from '../../components/health/HealthEmptyState';
 import HealthEntryCard from '../../components/health/HealthEntryCard';
 import HealthInput from '../../components/health/HealthInput';
 import HealthTrackerLayout from '../../components/health/HealthTrackerLayout';
-import {healthStyles as styles} from '../../components/health/healthStyles';
+import {useHealthStyles} from '../../components/health/healthStyles';
 import {useHealthData} from '../../state/HealthDataContext';
 import {
   formatDate,
@@ -22,6 +22,7 @@ const todayDisplayDate = () =>
   formatDisplayDate(parseDate(formatDate(new Date())));
 
 const PregnancyJournalScreen = ({navigation}) => {
+  const styles = useHealthStyles();
   const {healthData, updateHealthData, hydrated} = useHealthData();
   const records = sortRecordsNewestFirst(healthData.pregnancyJournalEntries);
   const [date, setDate] = useState(todayDisplayDate);

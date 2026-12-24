@@ -14,3 +14,4 @@ const DevelopmentCard = ({title, detail, noteIfMissing}) => (
 );
 
 export default DevelopmentCard;
+ 

@@ -1,5 +1,6 @@
 import {StyleSheet} from 'react-native';
 import {colors} from '../../theme/colors';
+import {useAppTheme} from '../../state/ThemeContext';
 
 export const healthStyles = StyleSheet.create({
   screen: {
@@ -112,6 +113,9 @@ export const healthStyles = StyleSheet.create({
     backgroundColor: colors.pink,
     marginTop: 4,
     marginBottom: 10,
+  },
+  buttonDisabled: {
+    opacity: 0.65,
   },
   buttonText: {
     color: colors.surface,
@@ -313,3 +317,109 @@ export const healthStyles = StyleSheet.create({
     fontWeight: '800',
   },
 });
+
+export const useHealthStyles = () => {
+  const {colors: theme, isDark} = useAppTheme();
+  const themed = (style, overrides) => [style, overrides];
+
+  return {
+    ...healthStyles,
+    screen: themed(healthStyles.screen, {backgroundColor: theme.background}),
+    backButton: themed(healthStyles.backButton, {
+      backgroundColor: theme.surface,
+    }),
+    headerActionButton: themed(healthStyles.headerActionButton, {
+      backgroundColor: theme.pink,
+      shadowColor: theme.pink,
+    }),
+    headerActionText: themed(healthStyles.headerActionText, {color: '#FFFFFF'}),
+    title: themed(healthStyles.title, {color: theme.ink}),
+    subtitle: themed(healthStyles.subtitle, {color: theme.muted}),
+    card: themed(healthStyles.card, {
+      backgroundColor: theme.surface,
+      borderColor: theme.border,
+    }),
+    sectionTitle: themed(healthStyles.sectionTitle, {color: theme.ink}),
+    label: themed(healthStyles.label, {color: theme.ink}),
+    input: themed(healthStyles.input, {
+      backgroundColor: theme.surface,
+      borderColor: theme.border,
+      color: theme.ink,
+    }),
+    button: themed(healthStyles.button, {
+      backgroundColor: theme.pink,
+    }),
+    buttonText: themed(healthStyles.buttonText, {color: '#FFFFFF'}),
+    secondaryButton: themed(healthStyles.secondaryButton, {
+      borderColor: theme.pink,
+    }),
+    secondaryButtonText: themed(healthStyles.secondaryButtonText, {
+      color: theme.pink,
+    }),
+    chip: themed(healthStyles.chip, {
+      backgroundColor: theme.surface,
+      borderColor: theme.border,
+    }),
+    selectedChip: themed(healthStyles.selectedChip, {
+      backgroundColor: theme.palePink,
+      borderColor: theme.pink,
+    }),
+    chipText: themed(healthStyles.chipText, {color: theme.muted}),
+    selectedChipText: themed(healthStyles.selectedChipText, {
+      color: theme.pink,
+    }),
+    infoText: themed(healthStyles.infoText, {color: theme.muted}),
+    warningCard: themed(healthStyles.warningCard, {
+      backgroundColor: isDark ? '#342B20' : '#FFF8E9',
+      borderColor: isDark ? '#8A6328' : '#E1A237',
+    }),
+    urgentCard: themed(healthStyles.urgentCard, {
+      backgroundColor: isDark ? '#3A2429' : '#FFF0EF',
+      borderColor: theme.error,
+    }),
+    warningTitle: themed(healthStyles.warningTitle, {
+      color: isDark ? '#FFD58A' : '#805000',
+    }),
+    urgentTitle: themed(healthStyles.urgentTitle, {color: theme.error}),
+    warningText: themed(healthStyles.warningText, {
+      color: isDark ? '#E6D0A7' : '#604A25',
+    }),
+    urgentText: themed(healthStyles.urgentText, {
+      color: isDark ? '#FFB7B0' : '#7C201A',
+    }),
+    entry: themed(healthStyles.entry, {
+      backgroundColor: theme.surface,
+      borderColor: theme.border,
+    }),
+    entryTitle: themed(healthStyles.entryTitle, {color: theme.ink}),
+    entryDetails: themed(healthStyles.entryDetails, {color: theme.muted}),
+    entryWarning: themed(healthStyles.entryWarning, {color: theme.error}),
+    entryAction: themed(healthStyles.entryAction, {
+      backgroundColor: theme.lavender,
+    }),
+    deleteAction: themed(healthStyles.deleteAction, {
+      backgroundColor: isDark ? '#3A2429' : '#FFF0EF',
+    }),
+    entryActionText: themed(healthStyles.entryActionText, {
+      color: theme.pink,
+    }),
+    deleteActionText: themed(healthStyles.deleteActionText, {
+      color: theme.error,
+    }),
+    emptyState: themed(healthStyles.emptyState, {
+      backgroundColor: theme.surface,
+      borderColor: theme.border,
+    }),
+    emptyTitle: themed(healthStyles.emptyTitle, {color: theme.ink}),
+    emptyText: themed(healthStyles.emptyText, {color: theme.muted}),
+    chart: themed(healthStyles.chart, {
+      backgroundColor: theme.surface,
+      borderColor: theme.border,
+    }),
+    chartTitle: themed(healthStyles.chartTitle, {color: theme.ink}),
+    chartValue: themed(healthStyles.chartValue, {color: theme.muted}),
+    chartBar: themed(healthStyles.chartBar, {backgroundColor: theme.pink}),
+    chartLabel: themed(healthStyles.chartLabel, {color: theme.muted}),
+    summaryValue: themed(healthStyles.summaryValue, {color: theme.ink}),
+  };
+};

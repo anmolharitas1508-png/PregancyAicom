@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import { colors } from '../../theme/colors';
+import {useAppTheme} from '../../state/ThemeContext';
 
 // ±60 weeks around today covers a full pregnancy in either direction.
 const PAGE_COUNT = 121;
@@ -25,6 +26,7 @@ const startOfWeek = date =>
 const clampPage = page => Math.max(0, Math.min(PAGE_COUNT - 1, page));
 
 const CalendarStrip = ({ selectedDate, onSelectDate, horizontalPadding = 18 }) => {
+  const {colors: theme} = useAppTheme();
   const listRef = useRef(null);
   const { width } = useWindowDimensions();
   const pageWidth = width - horizontalPadding * 2;
@@ -98,19 +100,26 @@ const CalendarStrip = ({ selectedDate, onSelectDate, horizontalPadding = 18 }) =
             onPress={() => onSelectDate(day)}
             style={styles.dateItem}
           >
-            <Text style={[styles.dayName, isToday && styles.todayLabel]}>
+            <Text
+              style={[
+                styles.dayName,
+                {color: isToday ? theme.ink : theme.muted},
+                isToday && styles.todayLabel,
+              ]}>
               {isToday ? 'TODAY' : WEEKDAY_LETTERS[day.getDay()]}
             </Text>
             <View
               key={selected ? 'selected' : 'plain'}
               style={[
                 styles.dateNumberCircle,
+                selected && {backgroundColor: theme.surface},
                 selected && styles.selectedDateCircle,
               ]}
             >
               <Text
                 style={[
                   styles.dateNumber,
+                  {color: selected ? theme.ink : theme.pink},
                   isToday && styles.todayNumber,
                   selected && styles.selectedDateNumber,
                 ]}

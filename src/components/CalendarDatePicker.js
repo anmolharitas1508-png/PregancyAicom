@@ -12,6 +12,7 @@ import {
   formatUtcDate,
   parseDate,
 } from '../utils/healthDates';
+import {useAppTheme} from '../state/ThemeContext';
 
 const colors = {
   background: '#FFF8FC',
@@ -24,11 +25,13 @@ const colors = {
 
 const CalendarDatePicker = ({
   accessibilityLabel,
+  minDate,
   maxDate,
   onChangeText,
   style,
   value,
 }) => {
+  const {colors: theme} = useAppTheme();
   const [visible, setVisible] = useState(false);
   const [yearPickerVisible, setYearPickerVisible] = useState(false);
   const [month, setMonth] = useState(() => parseDate(value) || new Date());
@@ -38,13 +41,15 @@ const CalendarDatePicker = ({
   );
   const selectedDate = parseDate(value);
   const selectedDateIso = selectedDate ? formatUtcDate(selectedDate) : '';
+  const minDateValue = minDate ? parseDate(minDate) : null;
   const maxDateValue = maxDate ? parseDate(maxDate) : null;
+  const minDateIso = minDateValue ? formatUtcDate(minDateValue) : '';
   const maxDateIso = maxDateValue ? formatUtcDate(maxDateValue) : '';
   const monthStart = new Date(
     Date.UTC(month.getUTCFullYear(), month.getUTCMonth(), 1),
   );
   const days = Array.from({length: 42}, (_, index) => {
-    const date = new Date(
+    const date = new Date( 
       Date.UTC(
         monthStart.getUTCFullYear(),
         monthStart.getUTCMonth(),
@@ -71,16 +76,23 @@ const CalendarDatePicker = ({
     'November',
     'December',
   ][month.getUTCMonth()]} ${month.getUTCFullYear()}`;
+  const canShowPreviousMonth =
+    !minDateValue ||
+    month.getUTCFullYear() > minDateValue.getUTCFullYear() ||
+    (month.getUTCFullYear() === minDateValue.getUTCFullYear() &&
+      month.getUTCMonth() > minDateValue.getUTCMonth());
   const canShowNextMonth =
     !maxDateValue ||
     month.getUTCFullYear() < maxDateValue.getUTCFullYear() ||
     (month.getUTCFullYear() === maxDateValue.getUTCFullYear() &&
       month.getUTCMonth() < maxDateValue.getUTCMonth());
+  const minYear = minDateValue ? minDateValue.getUTCFullYear() : 1900;
   const maxYear = maxDateValue
     ? maxDateValue.getUTCFullYear()
     : currentYear + 100;
   const years = Array.from({length: 12}, (_, index) => yearPageStart + index);
-  const canShowPreviousYears = yearPageStart > Math.floor(1900 / 12) * 12;
+  const canShowPreviousYears =
+    yearPageStart > Math.floor(minYear / 12) * 12;
   const canShowNextYears = yearPageStart + 12 <= maxYear;
 
   const changeMonth = offset => {
@@ -92,7 +104,13 @@ const CalendarDatePicker = ({
   };
 
   const openPicker = () => {
-    const initialDate = parseDate(value) || new Date();
+    let initialDate = parseDate(value) || new Date();
+    if (minDateValue && initialDate < minDateValue) {
+      initialDate = minDateValue;
+    }
+    if (maxDateValue && initialDate > maxDateValue) {
+      initialDate = maxDateValue;
+    }
     setMonth(initialDate);
     setYearPageStart(Math.floor(initialDate.getUTCFullYear() / 12) * 12);
     setYearPickerVisible(false);
@@ -105,15 +123,24 @@ const CalendarDatePicker = ({
         accessibilityRole="button"
         accessibilityLabel={`${accessibilityLabel || 'Choose date'}${value ? `, selected ${value}` : ''}`}
         onPress={openPicker}
-        style={[styles.input, styles.datePickerButton, style]}>
+        style={[
+          styles.input,
+          styles.datePickerButton,
+          {
+            backgroundColor: theme.surface,
+            borderColor: theme.border,
+          },
+          style,
+        ]}>
         <Text
           style={[
             styles.datePickerText,
+            {color: value ? theme.ink : theme.muted},
             !value && styles.datePickerPlaceholder,
           ]}>
           {value || 'Select a date'}
         </Text>
-        <CalendarDays size={20} color={colors.pink} />
+        <CalendarDays size={20} color={theme.pink} />
       </TouchableOpacity>
       <Modal
         animationType="fade"
@@ -121,8 +148,12 @@ const CalendarDatePicker = ({
         visible={visible}
         onRequestClose={() => setVisible(false)}>
         <View style={styles.datePickerBackdrop}>
-          <View style={styles.datePickerModal}>
-            <Text style={styles.datePickerTitle}>
+          <View
+            style={[
+              styles.datePickerModal,
+              {backgroundColor: theme.surface},
+            ]}>
+            <Text style={[styles.datePickerTitle, {color: theme.ink}]}>
               {accessibilityLabel || 'Choose date'}
             </Text>
             <View style={styles.datePickerMonthHeader}>
@@ -132,9 +163,15 @@ const CalendarDatePicker = ({
                   yearPickerVisible ? 'Previous years' : 'Previous month'
                 }
                 accessibilityState={{
-                  disabled: yearPickerVisible && !canShowPreviousYears,
+                  disabled: yearPickerVisible
+                    ? !canShowPreviousYears
+                    : !canShowPreviousMonth,
                 }}
-                disabled={yearPickerVisible && !canShowPreviousYears}
+                disabled={
+                  yearPickerVisible
+                    ? !canShowPreviousYears
+                    : !canShowPreviousMonth
+                }
                 onPress={() =>
                   yearPickerVisible
                     ? setYearPageStart(pageStart => pageStart - 12)
@@ -142,11 +179,15 @@ const CalendarDatePicker = ({
                 }
                 style={[
                   styles.datePickerArrow,
+                  {backgroundColor: theme.background},
                   yearPickerVisible &&
                     !canShowPreviousYears &&
                     styles.datePickerArrowDisabled,
+                  !yearPickerVisible &&
+                    !canShowPreviousMonth &&
+                    styles.datePickerArrowDisabled,
                 ]}>
-                <ChevronLeft size={22} color={colors.ink} />
+                <ChevronLeft size={22} color={theme.ink} />
               </TouchableOpacity>
               <TouchableOpacity
                 accessibilityRole="button"
@@ -154,7 +195,9 @@ const CalendarDatePicker = ({
                 onPress={() =>
                   setYearPickerVisible(isVisible => !isVisible)
                 }>
-                <Text style={styles.datePickerMonth}>{monthLabel}</Text>
+                <Text style={[styles.datePickerMonth, {color: theme.ink}]}>
+                  {monthLabel}
+                </Text>
               </TouchableOpacity>
               <TouchableOpacity
                 accessibilityRole="button"
@@ -176,6 +219,7 @@ const CalendarDatePicker = ({
                 }
                 style={[
                   styles.datePickerArrow,
+                  {backgroundColor: theme.background},
                   yearPickerVisible
                     ? !canShowNextYears && styles.datePickerArrowDisabled
                     : !canShowNextMonth && styles.datePickerArrowDisabled,
@@ -185,11 +229,11 @@ const CalendarDatePicker = ({
                   color={
                     yearPickerVisible
                       ? canShowNextYears
-                        ? colors.ink
-                        : colors.border
+                        ? theme.ink
+                        : theme.border
                       : canShowNextMonth
-                      ? colors.ink
-                      : colors.border
+                      ? theme.ink
+                      : theme.border
                   }
                 />
               </TouchableOpacity>
@@ -197,7 +241,13 @@ const CalendarDatePicker = ({
             {yearPickerVisible ? (
               <View style={styles.datePickerGrid}>
                 {years.map(year => {
-                  const isDisabled = year < 1900 || year > maxYear;
+                  const isDisabled = year < minYear || year > maxYear;
+                  const yearTextColorStyle = {
+                    color:
+                      year === month.getUTCFullYear()
+                        ? '#FFFFFF'
+                        : theme.ink,
+                  };
                   return (
                     <TouchableOpacity
                       key={year}
@@ -218,6 +268,9 @@ const CalendarDatePicker = ({
                       }}
                       style={[
                         styles.datePickerYear,
+                        year === month.getUTCFullYear() && {
+                          backgroundColor: theme.pink,
+                        },
                         year === month.getUTCFullYear() &&
                           styles.datePickerDaySelected,
                         isDisabled && styles.datePickerYearDisabled,
@@ -225,6 +278,7 @@ const CalendarDatePicker = ({
                       <Text
                         style={[
                           styles.datePickerDayText,
+                          yearTextColorStyle,
                           year === month.getUTCFullYear() &&
                             styles.datePickerDayTextSelected,
                           isDisabled && styles.datePickerDayTextDisabled,
@@ -238,13 +292,23 @@ const CalendarDatePicker = ({
             ) : (
               <View style={styles.datePickerGrid}>
                 {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
-                  <Text key={day} style={styles.datePickerWeekday}>
+                  <Text
+                    key={day}
+                    style={[
+                      styles.datePickerWeekday,
+                      {color: theme.muted},
+                    ]}>
                     {day}
                   </Text>
                 ))}
                 {days.map(({date, dateIso, inMonth}) => {
-                  const isDisabled = maxDateIso && dateIso > maxDateIso;
+                  const isDisabled =
+                    (minDateIso && dateIso < minDateIso) ||
+                    (maxDateIso && dateIso > maxDateIso);
                   const isSelected = dateIso === selectedDateIso;
+                  const dayTextColorStyle = {
+                    color: isSelected ? '#FFFFFF' : theme.ink,
+                  };
                   return (
                     <TouchableOpacity
                       key={dateIso}
@@ -261,12 +325,14 @@ const CalendarDatePicker = ({
                       }}
                       style={[
                         styles.datePickerDay,
+                        isSelected && {backgroundColor: theme.pink},
                         isSelected && styles.datePickerDaySelected,
                         !inMonth && styles.datePickerDayOutsideMonth,
                       ]}>
                       <Text
                         style={[
                           styles.datePickerDayText,
+                          dayTextColorStyle,
                           !inMonth && styles.datePickerDayTextOutsideMonth,
                           isSelected && styles.datePickerDayTextSelected,
                           isDisabled && styles.datePickerDayTextDisabled,
@@ -282,7 +348,9 @@ const CalendarDatePicker = ({
               accessibilityRole="button"
               onPress={() => setVisible(false)}
               style={styles.datePickerCancel}>
-              <Text style={styles.datePickerCancelText}>Cancel</Text>
+              <Text style={[styles.datePickerCancelText, {color: theme.pink}]}>
+                Cancel
+              </Text>
             </TouchableOpacity>
           </View>
         </View>

@@ -5,6 +5,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  StatusBar,
   StyleSheet,
   Text,
   TextInput,
@@ -12,24 +13,22 @@ import {
   View,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import {getAdditionalUserInfo} from '@react-native-firebase/auth';
 import AppIcon from '../components/AppIcon';
-import {useHealthData} from '../state/HealthDataContext';
 import {usePhoneAuth} from '../state/PhoneAuthContext';
+import {useAppTheme} from '../state/ThemeContext';
 import {getPhoneAuthErrorMessage} from '../utils/phoneNumbers';
 
 const OTP_LENGTH = 6;
 const OTPVerificationScreen = ({navigation}) => {
+  const {colors, isDark} = useAppTheme();
   const {
     confirmation,
     phoneNumber,
     requestOtp,
     verifyOtp,
-    clearConfirmation,
     clearPhoneAuth,
     getRemainingCooldown,
   } = usePhoneAuth();
-  const {healthData} = useHealthData();
   const inputRefs = useRef([]);
   const [digits, setDigits] = useState(Array(OTP_LENGTH).fill(''));
   const [countdown, setCountdown] = useState(() =>
@@ -81,38 +80,14 @@ const OTPVerificationScreen = ({navigation}) => {
     setIsVerifying(true);
     setError('');
     try {
-      const userCredential = await verifyOtp(code);
-      clearConfirmation();
+      // Signing in (or creating) the Firebase user triggers the auth state
+      // listener, which opens Home for returning users or onboarding for new
+      // users. This screen is unmounted at that point, so no navigation here.
+      await verifyOtp(code);
       Keyboard.dismiss();
-
-      const additionalInfo = getAdditionalUserInfo(userCredential);
-      const isNewUser =
-        additionalInfo?.isNewUser ?? !userCredential.user.displayName;
-
-      if (isNewUser) {
-        navigation.reset({
-          index: 0,
-          routes: [{name: 'PhoneProfileSetup'}],
-        });
-        return;
-      }
-
-      navigation.reset({
-        index: 0,
-        routes: [{
-          name: 'Home',
-          params: {
-            userType: healthData.userType || 'pregnant',
-            name: userCredential.user.displayName || healthData.displayName,
-            email: userCredential.user.email || healthData.accountEmail,
-            termsAccepted: healthData.termsAccepted,
-            healthDataConsent: healthData.healthDataConsent,
-          },
-        }],
-      });
+      clearPhoneAuth();
     } catch (verificationError) {
       setError(getPhoneAuthErrorMessage(verificationError, 'verify'));
-    } finally {
       setIsVerifying(false);
     }
   };
@@ -143,19 +118,34 @@ const OTPVerificationScreen = ({navigation}) => {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView
+      style={[styles.container, {backgroundColor: colors.background}]}>
+      <StatusBar
+        backgroundColor={colors.background}
+        barStyle={isDark ? 'light-content' : 'dark-content'}
+      />
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled">
-          <View style={styles.card}>
-            <View style={styles.iconBadge}>
-              <AppIcon name="email" size={28} color="#D85A7F" />
+          <View
+            style={[
+              styles.card,
+              {backgroundColor: colors.surface, borderColor: colors.border},
+            ]}>
+            <View
+              style={[
+                styles.iconBadge,
+                {backgroundColor: colors.palePink},
+              ]}>
+              <AppIcon name="email" size={28} color={colors.pink} />
             </View>
-            <Text style={styles.title}>Verify your number</Text>
-            <Text style={styles.subtitle}>
+            <Text style={[styles.title, {color: colors.pink}]}>
+              Verify your number
+            </Text>
+            <Text style={[styles.subtitle, {color: colors.muted}]}>
               Enter the 6-digit code sent to {phoneNumber || 'your mobile number'}.
             </Text>
 
@@ -167,7 +157,15 @@ const OTPVerificationScreen = ({navigation}) => {
                     inputRefs.current[index] = element;
                   }}
                   accessibilityLabel={`OTP digit ${index + 1}`}
-                  style={[styles.otpInput, error && styles.otpInputError]}
+                  style={[
+                    styles.otpInput,
+                    {
+                      backgroundColor: colors.background,
+                      borderColor: error ? colors.error : colors.border,
+                      color: colors.ink,
+                    },
+                  ]}
+                  keyboardAppearance={isDark ? 'dark' : 'light'}
                   keyboardType="number-pad"
                   textContentType={index === 0 ? 'oneTimeCode' : 'none'}
                   autoComplete={index === 0 ? 'sms-otp' : 'off'}
@@ -189,7 +187,9 @@ const OTPVerificationScreen = ({navigation}) => {
             </View>
 
             {error ? (
-              <Text accessibilityRole="alert" style={styles.errorText}>
+              <Text
+                accessibilityRole="alert"
+                style={[styles.errorText, {color: colors.error}]}>
                 {error}
               </Text>
             ) : null}
@@ -199,13 +199,20 @@ const OTPVerificationScreen = ({navigation}) => {
               disabled={isVerifying || !confirmation}
               style={[
                 styles.primaryButton,
+                {backgroundColor: colors.pink},
                 (isVerifying || !confirmation) && styles.disabledButton,
               ]}
               onPress={handleVerify}>
               {isVerifying ? (
-                <ActivityIndicator color="#FFFFFF" />
+                <ActivityIndicator color={colors.surface} />
               ) : (
-                <Text style={styles.primaryButtonText}>Verify & Continue</Text>
+                <Text
+                  style={[
+                    styles.primaryButtonText,
+                    {color: colors.surface},
+                  ]}>
+                  Verify & Continue
+                </Text>
               )}
             </TouchableOpacity>
 
@@ -216,12 +223,17 @@ const OTPVerificationScreen = ({navigation}) => {
               style={styles.resendButton}
               onPress={handleResend}>
               {isResending ? (
-                <ActivityIndicator color="#D85A7F" />
+                <ActivityIndicator color={colors.pink} />
               ) : (
                 <Text
                   style={[
                     styles.resendText,
-                    (countdown > 0 || !phoneNumber) && styles.resendDisabled,
+                    {
+                      color:
+                        countdown > 0 || !phoneNumber
+                          ? colors.muted
+                          : colors.pink,
+                    },
                   ]}>
                   {countdown > 0
                     ? `Resend OTP in ${String(Math.floor(countdown / 60)).padStart(2, '0')}:${String(countdown % 60).padStart(2, '0')}`
@@ -234,7 +246,10 @@ const OTPVerificationScreen = ({navigation}) => {
               accessibilityRole="button"
               onPress={handleChangeNumber}
               style={styles.changeNumberButton}>
-              <Text style={styles.changeNumberText}>Change Mobile Number</Text>
+              <Text
+                style={[styles.changeNumberText, {color: colors.ink}]}>
+                Change Mobile Number
+              </Text>
             </TouchableOpacity>
           </View>
         </ScrollView>

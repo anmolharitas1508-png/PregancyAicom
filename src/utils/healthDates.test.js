@@ -197,13 +197,13 @@ describe('health date helpers', () => {
     expect(getPregnancyProgress('not-a-date', new Date(2026, 2, 12))).toBeNull();
   });
 
-  test('parses and displays dates in DD/MM/YYYY while preserving ISO storage support', () => {
+  test('displays dates as YYYY-MM-DD and still reads old DD/MM/YYYY values', () => {
     expect(parseDate('05/03/2026')?.toISOString().slice(0, 10)).toBe(
       '2026-03-05',
     );
-    expect(formatDisplayDate(parseDate('2026-03-05'))).toBe('05/03/2026');
+    expect(formatDisplayDate(parseDate('2026-03-05'))).toBe('2026-03-05');
     expect(parseDate('31/02/2026')).toBeNull();
-    expect(formatDisplayDate(parseDate('05/03/2026'))).toBe('05/03/2026');
+    expect(formatDisplayDate(parseDate('05/03/2026'))).toBe('2026-03-05');
     expect(toStorageDate('05/03/2026')).toBe('2026-03-05');
     expect(toStorageDate('2026-03-05')).toBe('2026-03-05');
   });

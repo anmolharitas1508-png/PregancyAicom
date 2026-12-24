@@ -1,12 +1,13 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {ActivityIndicator, Alert, Text, TouchableOpacity, View} from 'react-native';
 import HealthDateTimeFields from '../../components/health/HealthDateTimeFields';
 import HealthEmptyState from '../../components/health/HealthEmptyState';
 import HealthInput from '../../components/health/HealthInput';
 import HealthTrackerLayout from '../../components/health/HealthTrackerLayout';
-import {healthStyles as styles} from '../../components/health/healthStyles';
+import {useHealthStyles} from '../../components/health/healthStyles';
 import MedicalRecordCard from '../../components/medical/MedicalRecordCard';
 import {useHealthData} from '../../state/HealthDataContext';
+import {useAppTheme} from '../../state/ThemeContext';
 import {formatDate, formatDisplayDate, parseDate, toStorageDate} from '../../utils/healthDates';
 import {
   cancelAppointmentReminders,
@@ -38,11 +39,17 @@ const emptyForm = () => ({
 });
 
 const AppointmentsScreen = ({navigation}) => {
+  const styles = useHealthStyles();
+  const {colors: theme} = useAppTheme();
   const {healthData, updateHealthData, hydrated} = useHealthData();
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState(null);
   const [showPast, setShowPast] = useState(false);
   const [now, setNow] = useState(new Date());
+  // "Next" on the keyboard moves through the form without tapping each field.
+  const specializationRef = useRef(null);
+  const clinicRef = useRef(null);
+  const notesRef = useRef(null);
   const appointments = healthData.appointments || [];
   const upcoming = getUpcomingAppointments(appointments, now);
   const past = getPastAppointments(appointments, now);
@@ -185,7 +192,7 @@ const AppointmentsScreen = ({navigation}) => {
         navigation={navigation}
         title="Doctor appointments"
         subtitle="Loading saved appointments…">
-        <ActivityIndicator color="#D85A7F" />
+        <ActivityIndicator color={theme.pink} />
       </HealthTrackerLayout>
     );
   }
@@ -203,18 +210,29 @@ const AppointmentsScreen = ({navigation}) => {
         </Text>
         <HealthInput
           label="Doctor or provider"
+          autoCapitalize="words"
           onChangeText={value => updateForm('doctorName', value)}
+          onSubmitEditing={() => specializationRef.current?.focus()}
           placeholder="Doctor's name"
+          returnKeyType="next"
           value={form.doctorName}
         />
         <HealthInput
+          ref={specializationRef}
           label="Specialization (optional)"
+          autoCapitalize="words"
           onChangeText={value => updateForm('specialization', value)}
+          onSubmitEditing={() => clinicRef.current?.focus()}
           placeholder="e.g. Obstetrics"
+          returnKeyType="next"
           value={form.specialization}
         />
+        {/* Date and time come next and use pickers, so "Done" closes the
+            keyboard here. */}
         <HealthInput
+          ref={clinicRef}
           label="Hospital or clinic (optional)"
+          autoCapitalize="words"
           onChangeText={value => updateForm('clinic', value)}
           placeholder="Clinic name"
           value={form.clinic}
@@ -227,11 +245,15 @@ const AppointmentsScreen = ({navigation}) => {
         />
         <HealthInput
           label="Appointment purpose (optional)"
+          autoCapitalize="sentences"
           onChangeText={value => updateForm('purpose', value)}
+          onSubmitEditing={() => notesRef.current?.focus()}
           placeholder="Reason for visit"
+          returnKeyType="next"
           value={form.purpose}
         />
         <HealthInput
+          ref={notesRef}
           label="Notes (optional)"
           multiline
           onChangeText={value => updateForm('notes', value)}

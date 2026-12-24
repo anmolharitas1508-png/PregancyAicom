@@ -1,0 +1,16 @@
+// Health tracker icons (48×48 SVG), keyed by tracker card key.
+// Draw them through themeIconXml so the outline stays visible in dark mode.
+export const healthIcons = {
+  weight:
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7h16a9 9 0 0 1 9 9v16a9 9 0 0 1 -9 9h-16a9 9 0 0 1 -9 -9v-16a9 9 0 0 1 9 -9z" fill="#FFC7DD" stroke="#2B1B4D" stroke-width="2.5"/><path d="M14 23a10 10 0 0 1 20 0z" fill="#FFFFFF" stroke="#2B1B4D" stroke-width="2.5"/><path d="M24 22.500l3-5" fill="none" stroke="#E0246F" stroke-width="2.75"/></svg>',
+  bloodPressure:
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18a12 12 0 1 0 24 0a12 12 0 1 0 -24 0z" fill="#FFC7DD" stroke="#2B1B4D" stroke-width="2.5"/><path d="M18 18l5-5" fill="none" stroke="#E0246F" stroke-width="2.75"/><path d="M16 18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0z" fill="#E0246F"/><path d="M18 30v6a6 6 0 0 0 6 6h8a5 5 0 0 0 5-5v-2" fill="none" stroke="#2B1B4D" stroke-width="2.5"/><path d="M37 21c4 0 5 3 5 7s-2 7-5 7-5-3-5-7 1-7 5-7z" fill="#FFFFFF" stroke="#2B1B4D" stroke-width="2.5"/></svg>',
+  bloodSugar:
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 11h11a6 6 0 0 1 6 6v19a6 6 0 0 1 -6 6h-11a6 6 0 0 1 -6 -6v-19a6 6 0 0 1 6 -6z" fill="#FFC7DD" stroke="#2B1B4D" stroke-width="2.5"/><path d="M13 16.5h9a2 2 0 0 1 2 2v5a2 2 0 0 1 -2 2h-9a2 2 0 0 1 -2 -2v-5a2 2 0 0 1 2 -2z" fill="#FFFFFF" stroke="#2B1B4D" stroke-width="2.5"/><path d="M14.7 34a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0z" fill="#E0246F"/><path d="M37 10.85C39.75 14.7 42.5 17.45 42.5 20.2A5.5 5.5 0 0 1 31.5 20.2C31.5 17.45 34.25 14.7 37 10.85z" fill="#E0246F"/></svg>',
+  mood:
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 24a17.5 17.5 0 1 0 35.0 0a17.5 17.5 0 1 0 -35.0 0z" fill="#FFC7DD" stroke="#2B1B4D" stroke-width="2.5"/><path d="M16.1 20a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0 -3.8 0z" fill="#2B1B4D"/><path d="M28.1 20a1.9 1.9 0 1 0 3.8 0a1.9 1.9 0 1 0 -3.8 0z" fill="#2B1B4D"/><path d="M16 28q8 8.500 16 0" fill="none" stroke="#E0246F" stroke-width="2.75"/></svg>',
+  water:
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M11 7h26l-3 31a5 5 0 0 1-5 4H19a5 5 0 0 1-5-4z" fill="#FFFFFF" stroke="#2B1B4D" stroke-width="2.5"/><path d="M12.300 20.500q5.700-4 11.700 0t11.700 0L34 38a5 5 0 0 1-5 4H19a5 5 0 0 1-5-4z" fill="#FFC7DD"/><path d="M11 7h26l-3 31a5 5 0 0 1-5 4H19a5 5 0 0 1-5-4z" fill="none" stroke="#2B1B4D" stroke-width="2.5"/><path d="M12.800 20.500q5.600-4 11.200 0t11.200 0" fill="none" stroke="#E0246F" stroke-width="2.75"/></svg>',
+  sleep:
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M40 28A17.500 17.500 0 1 1 20 8a14 14 0 0 0 20 20z" fill="#FFC7DD" stroke="#2B1B4D" stroke-width="2.5"/><path d="M31 7h8l-8 9h8" fill="none" stroke="#E0246F" stroke-width="2.75"/></svg>',
+};

@@ -1,5 +1,5 @@
 import React, {
-  memo,
+
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -36,19 +36,22 @@ import {
 } from 'lucide-react-native';
 import AnimatedReanimated, {
   Easing,
-  ZoomIn,
-  interpolateColor,
+
+
   useAnimatedStyle,
   useSharedValue,
-  withDelay,
-  withSpring,
+
+
   withTiming,
 } from 'react-native-reanimated';
 import {scheduleOnRN} from 'react-native-worklets';
 import CalendarDatePicker from '../components/CalendarDatePicker';
+import OnboardingOption from '../components/onboarding/OnboardingOption';
 import {colors} from '../theme/colors';
 import {useHealthData} from '../state/HealthDataContext';
-import {formatDate} from '../utils/healthDates';
+import {useAuth} from '../state/AuthContext';
+import {useAppTheme} from '../state/ThemeContext';
+import {formatDate, toStorageDate} from '../utils/healthDates';
 import {
   createInitialPregnancyQuestionnaireAnswers,
   getHeightInCm,
@@ -75,151 +78,23 @@ const getQuestionIcon = question => {
   return Sparkles;
 };
 
-const getOptionIcon = (questionId, option) => {
-  const lower = String(option).toLowerCase();
-  if (questionId === 'dateOfBirth' || lower.includes('test')) return CalendarDays;
-  if (lower.includes('yes')) return Check;
-  if (lower.includes('no') || lower.includes('prefer')) return HeartPulse;
-  if (lower.includes('twin') || lower.includes('baby')) return Baby;
-  if (lower.includes('first') || lower.includes('trimester')) return Sparkles;
-  return HeartPulse;
-};
-
 // Question transition tuning. Kept short so the flow feels fast.
 const QUESTION_EXIT_MS = 150;
 const QUESTION_ENTER_MS = 240;
 const QUESTION_SLIDE_DISTANCE = 28;
 const PROGRESS_MS = 380;
-const OPTION_ENTER_MS = 240;
-const OPTION_STAGGER_MS = 40;
-const OPTION_RISE_DISTANCE = 12;
 const EASE_OUT = Easing.out(Easing.cubic);
 const EASE_IN = Easing.in(Easing.quad);
 
-const OPTION_IDLE_BACKGROUND = '#FFFDFE';
-const OPTION_IDLE_BORDER = '#F0E7ED';
-
-// Subtle fade + slide-up entrance, staggered by option position.
-const createOptionEntering = index => {
-  const delay = index * OPTION_STAGGER_MS;
-  return () => {
-    'worklet';
-    return {
-      initialValues: {
-        opacity: 0,
-        transform: [{translateY: OPTION_RISE_DISTANCE}],
-      },
-      animations: {
-        opacity: withDelay(
-          delay,
-          withTiming(1, {duration: OPTION_ENTER_MS, easing: EASE_OUT}),
-        ),
-        transform: [
-          {
-            translateY: withDelay(
-              delay,
-              withTiming(0, {duration: OPTION_ENTER_MS, easing: EASE_OUT}),
-            ),
-          },
-        ],
-      },
-    };
-  };
-};
-
-const OnboardingOption = memo(
-  ({option, index, selected, onSelect, accessibilityRole, questionId}) => {
-    const scale = useSharedValue(1);
-    const selection = useSharedValue(selected ? 1 : 0);
-    const OptionIcon = getOptionIcon(questionId, option);
-
-    useEffect(() => {
-      selection.value = withTiming(selected ? 1 : 0, {duration: 180});
-    }, [selected, selection]);
-
-    const surfaceStyle = useAnimatedStyle(() => ({
-      backgroundColor: interpolateColor(
-        selection.value,
-        [0, 1],
-        [OPTION_IDLE_BACKGROUND, colors.palePink],
-      ),
-      borderColor: interpolateColor(
-        selection.value,
-        [0, 1],
-        [OPTION_IDLE_BORDER, colors.pink],
-      ),
-      transform: [{scale: scale.value}],
-    }));
-
-    const handlePressIn = () => {
-      scale.value = withTiming(0.97, {duration: 90});
-    };
-    const handlePressOut = () => {
-      scale.value = withSpring(1, {damping: 14, stiffness: 260});
-    };
-
-    return (
-      // The entering animation lives on its own wrapper so it never fights
-      // with the press-scale transform on the inner surface.
-      <AnimatedReanimated.View entering={createOptionEntering(index)}>
-        <TouchableOpacity
-          accessibilityRole={accessibilityRole}
-          accessibilityState={{
-            selected,
-            checked: accessibilityRole === 'checkbox' ? selected : undefined,
-          }}
-          onPress={() => onSelect(questionId, option)}
-          onPressIn={handlePressIn}
-          onPressOut={handlePressOut}
-          activeOpacity={0.9}>
-          <AnimatedReanimated.View style={[styles.option, surfaceStyle]}>
-            <View
-              style={[
-                styles.optionIconWrap,
-                selected && styles.optionIconSelected,
-              ]}>
-              <OptionIcon
-                size={18}
-                color={selected ? colors.surface : colors.pink}
-                strokeWidth={2}
-              />
-            </View>
-            <Text
-              style={[styles.optionText, selected && styles.selectedOptionText]}>
-              {option}
-            </Text>
-            {accessibilityRole === 'checkbox' ? (
-              <View
-                style={[styles.checkbox, selected && styles.checkboxSelected]}>
-                {selected ? (
-                  <AnimatedReanimated.View entering={ZoomIn.duration(160)}>
-                    <Check size={15} color={colors.surface} />
-                  </AnimatedReanimated.View>
-                ) : null}
-              </View>
-            ) : (
-              <View style={[styles.radio, selected && styles.radioSelected]}>
-                {selected ? (
-                  <AnimatedReanimated.View entering={ZoomIn.duration(160)}>
-                    <Check size={13} color={colors.surface} strokeWidth={3} />
-                  </AnimatedReanimated.View>
-                ) : null}
-              </View>
-            )}
-          </AnimatedReanimated.View>
-        </TouchableOpacity>
-      </AnimatedReanimated.View>
-    );
-  },
-);
-
 const PregnancyQuestionnaireScreen = ({navigation, route}) => {
+  const {colors: theme, isDark} = useAppTheme();
   const {
     healthData,
     hydrated,
     savePregnancyQuestionnaireDraft,
     savePregnancyQuestionnaire,
   } = useHealthData();
+  const {markOnboardingComplete, updateBackendUser} = useAuth();
   const resumeDraftRef = useRef();
   if (resumeDraftRef.current === undefined) {
     const savedDraft = healthData.pregnancyQuestionnaireDraft;
@@ -309,8 +184,10 @@ const PregnancyQuestionnaireScreen = ({navigation, route}) => {
   const [saveError, setSaveError] = useState('');
   const [saving, setSaving] = useState(false);
   const questionScrollRef = useRef(null);
-  // Question card animation state lives on the UI thread. The card is never
-  // remounted; only its content changes while it is fully transparent.
+  // Question card animation state lives on the UI thread.
+  // The card is never
+  // remounted;
+  //  only its content changes while it is fully transparent.
   const contentOpacity = useSharedValue(0);
   const contentTranslateX = useSharedValue(QUESTION_SLIDE_DISTANCE / 2);
   const progressValue = useSharedValue(
@@ -326,6 +203,14 @@ const PregnancyQuestionnaireScreen = ({navigation, route}) => {
   const saveDraftRef = useRef(savePregnancyQuestionnaireDraft);
   saveDraftRef.current = savePregnancyQuestionnaireDraft;
   const question = pregnancyQuestionnaireQuestions[questionIndex];
+  const themedInputStyle = [
+    styles.input,
+    {
+      backgroundColor: theme.surface,
+      borderColor: theme.border,
+      color: theme.ink,
+    },
+  ];
   const isLastQuestion =
     questionIndex === pregnancyQuestionnaireQuestions.length - 1;
   const progressFillStyle = useAnimatedStyle(() => ({
@@ -424,6 +309,8 @@ const PregnancyQuestionnaireScreen = ({navigation, route}) => {
       return;
     }
     homeNavigationLock.current = true;
+    // Onboarding is finished: from now on this user starts on Home.
+    markOnboardingComplete().catch(() => {});
     navigation.reset({
       index: 0,
       routes: [{
@@ -435,7 +322,7 @@ const PregnancyQuestionnaireScreen = ({navigation, route}) => {
         },
       }],
     });
-  }, [account.email, account.name, navigation]);
+  }, [account.email, account.name, markOnboardingComplete, navigation]);
 
   useEffect(() => {
     if (healthData.pregnancyQuestionnaireCompleted) {
@@ -516,10 +403,9 @@ const PregnancyQuestionnaireScreen = ({navigation, route}) => {
       return;
     }
     if (questionIndex === 0) {
+      // First onboarding screen: nowhere to go back to.
       if (navigation.canGoBack()) {
         navigation.goBack();
-      } else {
-        navigation.replace('Login', {userType: 'pregnant'});
       }
       return;
     }
@@ -595,7 +481,8 @@ const PregnancyQuestionnaireScreen = ({navigation, route}) => {
     if (savingLock.current) {
       return;
     }
-    navigateHome();
+    // Go Home only after the answers are saved (below), so a validation
+    // error is shown here instead of the answers being lost.
     const firstInvalidIndex = pregnancyQuestionnaireQuestions.findIndex(
       item => validatePregnancyQuestion(item.id, answersToSave),
     );
@@ -630,6 +517,13 @@ const PregnancyQuestionnaireScreen = ({navigation, route}) => {
         weightKg: Number(answersToSave.weightKg),
       };
       await savePregnancyQuestionnaire(normalizedAnswers, account);
+      // PATCH /auth/me so the backend profile has the date of birth too.
+      // Best effort: if it fails (offline), the Profile screen sees the
+      // local value differs from the backend and sends it on the next save.
+      const dateOfBirth = toStorageDate(normalizedAnswers.dateOfBirth);
+      if (dateOfBirth) {
+        updateBackendUser({date_of_birth: dateOfBirth}).catch(() => {});
+      }
       if (mountedRef.current) {
         navigateHome();
       }
@@ -659,7 +553,7 @@ const PregnancyQuestionnaireScreen = ({navigation, route}) => {
             // fresh (and animate in), even when labels like "Yes" repeat.
             key={`${question.id}:${option}`}
             index={index}
-            option={option}
+            label={option}
             selected={selected}
             onSelect={selectSingleOption}
             accessibilityRole="radio"
@@ -674,8 +568,9 @@ const PregnancyQuestionnaireScreen = ({navigation, route}) => {
           multiline
           onChangeText={value => updateAnswer('healthConditionDetails', value)}
           placeholder="Please specify your health condition."
-          placeholderTextColor={colors.muted}
-          style={[styles.input, styles.optionalDetailsInput]}
+          placeholderTextColor={theme.muted}
+          keyboardAppearance={isDark ? 'dark' : 'light'}
+          style={[themedInputStyle, styles.optionalDetailsInput]}
           textAlignVertical="top"
           value={answers.healthConditionDetails}
         />
@@ -686,8 +581,9 @@ const PregnancyQuestionnaireScreen = ({navigation, route}) => {
           multiline
           onChangeText={value => updateAnswer('medicationDetails', value)}
           placeholder="Please mention your medications."
-          placeholderTextColor={colors.muted}
-          style={[styles.input, styles.optionalDetailsInput]}
+          placeholderTextColor={theme.muted}
+          keyboardAppearance={isDark ? 'dark' : 'light'}
+          style={[themedInputStyle, styles.optionalDetailsInput]}
           textAlignVertical="top"
           value={answers.medicationDetails}
         />
@@ -698,8 +594,9 @@ const PregnancyQuestionnaireScreen = ({navigation, route}) => {
           multiline
           onChangeText={value => updateAnswer('allergyDetails', value)}
           placeholder="Please specify your food allergies."
-          placeholderTextColor={colors.muted}
-          style={[styles.input, styles.optionalDetailsInput]}
+          placeholderTextColor={theme.muted}
+          keyboardAppearance={isDark ? 'dark' : 'light'}
+          style={[themedInputStyle, styles.optionalDetailsInput]}
           textAlignVertical="top"
           value={answers.allergyDetails}
         />
@@ -709,7 +606,8 @@ const PregnancyQuestionnaireScreen = ({navigation, route}) => {
 
   const renderHeightInput = () => (
     <>
-      <View style={styles.unitToggle}>
+      <View
+        style={[styles.unitToggle, {backgroundColor: theme.background}]}>
         {[
           {key: 'cm', title: 'Centimetres'},
           {key: 'ft', title: 'Feet & inches'},
@@ -721,11 +619,14 @@ const PregnancyQuestionnaireScreen = ({navigation, route}) => {
               accessibilityRole="radio"
               accessibilityState={{selected}}
               onPress={() => changeHeightUnit(unit.key)}
-              style={[styles.unitOption, selected && styles.unitSelected]}>
+              style={[
+                styles.unitOption,
+                selected && {backgroundColor: theme.palePink},
+              ]}>
               <Text
                 style={[
                   styles.unitOptionText,
-                  selected && styles.unitSelectedText,
+                  {color: selected ? theme.pink : theme.muted},
                 ]}>
                 {unit.title}
               </Text>
@@ -740,11 +641,12 @@ const PregnancyQuestionnaireScreen = ({navigation, route}) => {
             keyboardType="decimal-pad"
             onChangeText={value => updateAnswer('heightCm', value)}
             placeholder="e.g. 165"
-            placeholderTextColor={colors.muted}
-            style={[styles.input, styles.unitInput]}
+            placeholderTextColor={theme.muted}
+            keyboardAppearance={isDark ? 'dark' : 'light'}
+            style={[themedInputStyle, styles.unitInput]}
             value={answers.heightCm}
           />
-          <Text style={styles.inputUnit}>cm</Text>
+          <Text style={[styles.inputUnit, {color: theme.muted}]}>cm</Text>
         </View>
       ) : (
         <View style={styles.heightImperialRow}>
@@ -756,11 +658,12 @@ const PregnancyQuestionnaireScreen = ({navigation, route}) => {
                 updateAnswer('heightFeet', value.replace(/\D/g, ''))
               }
               placeholder="5"
-              placeholderTextColor={colors.muted}
-              style={[styles.input, styles.unitInput]}
+              placeholderTextColor={theme.muted}
+              keyboardAppearance={isDark ? 'dark' : 'light'}
+              style={[themedInputStyle, styles.unitInput]}
               value={answers.heightFeet}
             />
-            <Text style={styles.inputUnit}>ft</Text>
+            <Text style={[styles.inputUnit, {color: theme.muted}]}>ft</Text>
           </View>
           <View style={styles.inputWithUnit}>
             <TextInput
@@ -770,11 +673,12 @@ const PregnancyQuestionnaireScreen = ({navigation, route}) => {
                 updateAnswer('heightInches', value.replace(/\D/g, ''))
               }
               placeholder="4"
-              placeholderTextColor={colors.muted}
-              style={[styles.input, styles.unitInput]}
+              placeholderTextColor={theme.muted}
+              keyboardAppearance={isDark ? 'dark' : 'light'}
+              style={[themedInputStyle, styles.unitInput]}
               value={answers.heightInches}
             />
-            <Text style={styles.inputUnit}>in</Text>
+            <Text style={[styles.inputUnit, {color: theme.muted}]}>in</Text>
           </View>
         </View>
       )}
@@ -805,10 +709,11 @@ const PregnancyQuestionnaireScreen = ({navigation, route}) => {
             onPress={() => updateWeek(-1)}
             style={[
               styles.stepperButton,
+              {backgroundColor: theme.palePink},
               (selectedWeek === null || selectedWeek <= 1) &&
                 styles.stepperButtonDisabled,
             ]}>
-            <Minus size={20} color={colors.ink} />
+            <Minus size={20} color={theme.ink} />
           </TouchableOpacity>
           <TouchableOpacity
             accessibilityRole="button"
@@ -821,14 +726,14 @@ const PregnancyQuestionnaireScreen = ({navigation, route}) => {
               }
             }}
             style={styles.weekValue}>
-            <Text style={styles.weekNumber}>
+            <Text style={[styles.weekNumber, {color: theme.pink}]}>
               {week === 'notSure'
                 ? 'Not sure'
                 : selectedWeek === null
                 ? '—'
                 : selectedWeek}
             </Text>
-            <Text style={styles.weekLabel}>
+            <Text style={[styles.weekLabel, {color: theme.muted}]}>
               {week === 'notSure'
                 ? ''
                 : selectedWeek === null
@@ -844,18 +749,24 @@ const PregnancyQuestionnaireScreen = ({navigation, route}) => {
             onPress={() => updateWeek(1)}
             style={[
               styles.stepperButton,
+              {backgroundColor: theme.palePink},
               selectedWeek === 42 && styles.stepperButtonDisabled,
             ]}>
-            <Plus size={20} color={colors.ink} />
+            <Plus size={20} color={theme.ink} />
           </TouchableOpacity>
         </View>
 
         {selectedWeek !== null ? (
           <View style={styles.daysSection}>
-            <Text style={styles.daysTitle}>Additional days</Text>
+            <Text style={[styles.daysTitle, {color: theme.ink}]}>
+              Additional days
+            </Text>
             <View style={styles.daysOptions}>
               {Array.from({length: 7}, (_, day) => {
                 const selected = answers.pregnancyDays === day;
+                const dayTextColorStyle = {
+                  color: selected ? '#FFFFFF' : theme.ink,
+                };
                 return (
                   <TouchableOpacity
                     key={day}
@@ -865,12 +776,16 @@ const PregnancyQuestionnaireScreen = ({navigation, route}) => {
                     onPress={() => updateAnswer('pregnancyDays', day)}
                     style={[
                       styles.dayOption,
-                      selected && styles.dayOptionSelected,
+                      {
+                        backgroundColor: selected
+                          ? theme.pink
+                          : theme.background,
+                      },
                     ]}>
                     <Text
                       style={[
                         styles.dayOptionText,
-                        selected && styles.dayOptionTextSelected,
+                        dayTextColorStyle,
                       ]}>
                       {day}
                     </Text>
@@ -890,10 +805,14 @@ const PregnancyQuestionnaireScreen = ({navigation, route}) => {
           }}
           style={[
             styles.notSureOption,
-            week === 'notSure' && styles.selectedOption,
+            {
+              backgroundColor:
+                week === 'notSure' ? theme.palePink : theme.surface,
+              borderColor: week === 'notSure' ? theme.pink : theme.border,
+            },
           ]}>
-          <Text style={styles.optionText}>Not sure</Text>
-          {week === 'notSure' ? <Check size={19} color={colors.pink} /> : null}
+          <Text style={[styles.optionText, {color: theme.ink}]}>Not sure</Text>
+          {week === 'notSure' ? <Check size={19} color={theme.pink} /> : null}
         </TouchableOpacity>
       </View>
     );
@@ -907,7 +826,7 @@ const PregnancyQuestionnaireScreen = ({navigation, route}) => {
           <OnboardingOption
             key={`${question.id}:${option}`}
             index={index}
-            option={option}
+            label={option}
             selected={selected}
             onSelect={toggleSymptomOption}
             accessibilityRole="checkbox"
@@ -943,11 +862,12 @@ const PregnancyQuestionnaireScreen = ({navigation, route}) => {
             keyboardType="decimal-pad"
             onChangeText={value => updateAnswer('weightKg', value)}
             placeholder="e.g. 62.5"
-            placeholderTextColor={colors.muted}
-            style={[styles.input, styles.unitInput]}
+            placeholderTextColor={theme.muted}
+            keyboardAppearance={isDark ? 'dark' : 'light'}
+            style={[themedInputStyle, styles.unitInput]}
             value={answers.weightKg}
           />
-          <Text style={styles.inputUnit}>kg</Text>
+          <Text style={[styles.inputUnit, {color: theme.muted}]}>kg</Text>
         </View>
       );
     }
@@ -964,7 +884,9 @@ const PregnancyQuestionnaireScreen = ({navigation, route}) => {
     updateAnswer('healthDataConsent', !answers.healthDataConsent);
 
   if (healthData.pregnancyQuestionnaireCompleted) {
-    return <View style={styles.container} />;
+    return (
+      <View style={[styles.container, {backgroundColor: theme.background}]} />
+    );
   }
 
   // The transition lock is intentionally not part of this: dimming the button
@@ -978,7 +900,8 @@ const PregnancyQuestionnaireScreen = ({navigation, route}) => {
     (question.id === 'dateOfBirth' && Boolean(currentQuestionError));
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView
+      style={[styles.container, {backgroundColor: theme.background}]}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.keyboardAvoiding}>
@@ -987,11 +910,15 @@ const PregnancyQuestionnaireScreen = ({navigation, route}) => {
             accessibilityRole="button"
             accessibilityLabel="Go to previous step"
             onPress={handleBack} 
-            style={styles.backButton}>
-            <ArrowLeft size={22} color={colors.ink} />
+            style={[
+              styles.backButton,
+              {backgroundColor: theme.surface, borderColor: theme.border},
+            ]}>
+            <ArrowLeft size={22} color={theme.ink} />
           </TouchableOpacity>
           <View style={styles.brandWrap}>
-            <View style={styles.brandMark}>
+            <View
+              style={[styles.brandMark, {backgroundColor: theme.palePink}]}>
               <Image
                 accessibilityLabel="Pregnancy AI Companion logo"
                 source={require('../assets/images/ic_launcher_round.png')}
@@ -999,26 +926,34 @@ const PregnancyQuestionnaireScreen = ({navigation, route}) => {
               />
             </View>
             <View>
-              <Text style={styles.brand}>Pregnancy AI</Text>
-              <Text style={styles.brandSubtitle}>Companion</Text>
+              <Text style={[styles.brand, {color: theme.pink}]}>
+                Pregnancy AI
+              </Text>
+              <Text style={[styles.brandSubtitle, {color: theme.ink}]}>
+                Companion
+              </Text>
             </View>
           </View>
           <View style={styles.headerSpacer} />
         </View>
 
         <View style={styles.stepRow}>
-          <Text style={styles.questionCount}>
+          <Text style={[styles.questionCount, {color: theme.muted}]}>
             Step {questionIndex + 1} of {pregnancyQuestionnaireQuestions.length}
           </Text>
-          <Text style={styles.progressPercent}>
+          <Text style={[styles.progressPercent, {color: theme.pink}]}>
             {Math.round(((questionIndex + 1) / pregnancyQuestionnaireQuestions.length) * 100)}%
           </Text>
         </View>
         <View
           accessibilityLabel={`Questionnaire progress ${questionIndex + 1} of ${pregnancyQuestionnaireQuestions.length}`}
-          style={styles.progressTrack}>
+          style={[styles.progressTrack, {backgroundColor: theme.border}]}>
           <AnimatedReanimated.View
-            style={[styles.progressFill, progressFillStyle]}
+            style={[
+              styles.progressFill,
+              {backgroundColor: theme.pink},
+              progressFillStyle,
+            ]}
           />
         </View>
 
@@ -1030,7 +965,12 @@ const PregnancyQuestionnaireScreen = ({navigation, route}) => {
           <View style={styles.questionContent}>
             {/* Same illustration for every question: kept static. */}
             <View style={styles.illustrationHero}>
-              <View style={styles.heroGlow} />
+              <View
+                style={[
+                  styles.heroGlow,
+                  {backgroundColor: theme.palePink},
+                ]}
+              />
               <Image
                 accessibilityLabel="Pregnancy wellness illustration"
                 source={require('../assets/images/pregnancy-mother-onboarding.png')}
@@ -1041,38 +981,84 @@ const PregnancyQuestionnaireScreen = ({navigation, route}) => {
 
             {/* Persistent container (no key): content swaps while opacity is 0. */}
             <AnimatedReanimated.View style={questionContentStyle}>
-            <View style={styles.questionCard}>
-              <View style={styles.questionIconWrap}>
+            <View
+              style={[
+                styles.questionCard,
+                {
+                  backgroundColor: theme.surface,
+                  borderColor: theme.border,
+                  shadowColor: theme.ink,
+                },
+              ]}>
+              <View
+                style={[
+                  styles.questionIconWrap,
+                  {
+                    backgroundColor: theme.palePink,
+                    borderColor: theme.border,
+                    shadowColor: theme.pink,
+                  },
+                ]}>
                 {React.createElement(getQuestionIcon(question), {
                   size: 21,
-                  color: colors.pink,
+                  color: theme.pink,
                   strokeWidth: 2,
                 })}
               </View>
-              <Text style={styles.category}>{question.category}</Text>
-              <Text style={styles.title}>{question.title}</Text>
+              <Text style={[styles.category, {color: theme.pink}]}>
+                {question.category}
+              </Text>
+              <Text style={[styles.title, {color: theme.ink}]}>
+                {question.title}
+              </Text>
               {question.description ? (
-                <Text style={styles.description}>{question.description}</Text>
+                <Text style={[styles.description, {color: theme.muted}]}>
+                  {question.description}
+                </Text>
               ) : null}
-              <View style={styles.answerDivider} />
+              <View
+                style={[
+                  styles.answerDivider,
+                  {backgroundColor: theme.border},
+                ]}
+              />
               {renderQuestionInput()}
               {visibleQuestionError &&
               (question.id === 'dateOfBirth' ||
                 question.type === 'single' ||
                 question.type === 'multiple') ? (
-                <View accessibilityRole="alert" style={styles.dobErrorCard}>
-                  <HeartPulse size={18} color={colors.pink} />
-                  <Text style={styles.dobErrorText}>{visibleQuestionError}</Text>
+                <View
+                  accessibilityRole="alert"
+                  style={[
+                    styles.dobErrorCard,
+                    {
+                      backgroundColor: theme.palePink,
+                      borderColor: theme.border,
+                    },
+                  ]}>
+                  <HeartPulse size={18} color={theme.pink} />
+                  <Text style={[styles.dobErrorText, {color: theme.ink}]}>
+                    {visibleQuestionError}
+                  </Text>
                 </View>
               ) : visibleQuestionError ? (
-                <Text accessibilityRole="alert" style={styles.errorText}>
+                <Text
+                  accessibilityRole="alert"
+                  style={[styles.errorText, {color: theme.error}]}>
                   {visibleQuestionError}
                 </Text>
               ) : null}
             </View>
 
             {isLastQuestion ? (
-              <View style={styles.consentCard}>
+              <View
+                style={[
+                  styles.consentCard,
+                  {
+                    backgroundColor: theme.surface,
+                    borderColor: theme.border,
+                  },
+                ]}>
                 <View style={styles.consentRow}>
                   <TouchableOpacity
                     accessibilityRole="checkbox"
@@ -1092,24 +1078,26 @@ const PregnancyQuestionnaireScreen = ({navigation, route}) => {
                       ) : null}
                     </View>
                   </TouchableOpacity>
-                  <Text style={styles.consentText}>
+                  <Text style={[styles.consentText, {color: theme.ink}]}>
                     I agree to the{' '}
                     <Text
                       onPress={() => navigation.navigate('PrivacyPolicy')}
-                      style={styles.linkText}>
+                      style={[styles.linkText, {color: theme.pink}]}>
                       Privacy Policy
                     </Text>{' '}
                     and{' '}
                     <Text
                       onPress={() => navigation.navigate('TermsOfService')}
-                      style={styles.linkText}>
+                      style={[styles.linkText, {color: theme.pink}]}>
                       Terms of Use
                     </Text>
                     .
                   </Text>
                 </View>
                 {termsError ? (
-                  <Text accessibilityRole="alert" style={styles.errorText}>
+                  <Text
+                    accessibilityRole="alert"
+                    style={[styles.errorText, {color: theme.error}]}>
                     {termsError}
                   </Text>
                 ) : null}
@@ -1131,7 +1119,7 @@ const PregnancyQuestionnaireScreen = ({navigation, route}) => {
                       ) : null}
                     </View>
                   </TouchableOpacity>
-                  <Text style={styles.consentText}>
+                  <Text style={[styles.consentText, {color: theme.ink}]}>
                     I consent to using my health information to personalize the
                     app. This is optional.
                   </Text>
@@ -1142,7 +1130,14 @@ const PregnancyQuestionnaireScreen = ({navigation, route}) => {
           </View>
         </ScrollView>
 
-        <View style={styles.footer}>
+        <View
+          style={[
+            styles.footer,
+            {
+              backgroundColor: theme.background,
+              borderTopColor: theme.border,
+            },
+          ]}>
           {question.optional ? (
             <TouchableOpacity
               accessibilityRole="button"
@@ -1152,33 +1147,46 @@ const PregnancyQuestionnaireScreen = ({navigation, route}) => {
                 styles.skipButton,
                 (saving || !hydrated) && styles.buttonDisabled,
               ]}>
-              <Text style={styles.skipText}>Skip</Text>
+              <Text style={[styles.skipText, {color: theme.muted}]}>Skip</Text>
             </TouchableOpacity>
           ) : null}
           <TouchableOpacity
             accessibilityRole="button"
             accessibilityState={{disabled: buttonDisabled}}
             disabled={buttonDisabled}
-            onPress={isLastQuestion ? handleCompleteProfile : handleContinue}
+            // Wrapped so the press event is not passed in as `answersToSave`.
+            onPress={() =>
+              isLastQuestion ? handleCompleteProfile() : handleContinue()
+            }
             style={[
               styles.continueButton,
+              {backgroundColor: theme.pink, shadowColor: theme.pink},
               question.optional && styles.optionalContinueButton,
               buttonDisabled && styles.buttonDisabled,
             ]}>
             {saving ? (
-              <ActivityIndicator color={colors.surface} />
+              <ActivityIndicator color="#FFFFFF" />
             ) : (
               <View style={styles.continueContent}>
                 <Text style={styles.continueText}>
                   {isLastQuestion ? 'Complete Profile' : 'Continue'}
                 </Text>
-                <ArrowRight size={19} color={colors.surface} strokeWidth={2.4} />
+                <ArrowRight
+                  size={19}
+                  color="#FFFFFF"
+                  strokeWidth={2.4}
+                />
               </View>
             )}
           </TouchableOpacity>
         </View>
         {saveError ? (
-          <Text accessibilityRole="alert" style={styles.saveError}>
+          <Text
+            accessibilityRole="alert"
+            style={[
+              styles.saveError,
+              {color: theme.error, backgroundColor: theme.background},
+            ]}>
             {saveError}
           </Text>
         ) : null}

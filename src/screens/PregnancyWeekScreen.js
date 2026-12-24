@@ -9,33 +9,32 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { Baby, CalendarDays, Heart, Plus, Scale } from 'lucide-react-native';
+import { Baby, CalendarDays } from 'lucide-react-native';
 import CalendarStrip from '../components/pregnancyWeeks/CalendarStrip';
 import ProgressBar from '../components/pregnancyWeeks/ProgressBar';
 import TrimesterTabs from '../components/pregnancyWeeks/TrimesterTabs';
 import WeekDetailCard from '../components/pregnancyWeeks/WeekDetailCard';
 import WeekImage from '../components/pregnancyWeeks/WeekImage';
-import WeekNavigation from '../components/pregnancyWeeks/WeekNavigation';
 import WeekSelector from '../components/pregnancyWeeks/WeekSelector';
 import { getPregnancyWeek } from '../data/pregnancyWeeks';
 import { useHealthData } from '../state/HealthDataContext';
 import { colors } from '../theme/colors';
+import {useAppTheme} from '../state/ThemeContext';
 import { calculatePregnancyProgress } from '../utils/pregnancyCalculator';
 
 const STORAGE_KEY = '@pregnancy_aico/last_pregnancy_week';
 const clampWeek = week => Math.min(40, Math.max(1, Math.floor(week)));
 
-const quickActions = [
-  { title: 'Details', icon: Baby },
-  { title: 'Symptoms', icon: Plus, route: 'Symptoms' },
-  { title: 'Care', icon: Heart, route: 'Appointment' },
-  { title: 'Weight', icon: Scale, route: 'WeightTracker' },
-];
-
 const PregnancyWeekScreen = ({ navigation }) => {
+  const {colors: theme} = useAppTheme();
   const { healthData, hydrated } = useHealthData();
   const progress = calculatePregnancyProgress(healthData);
   const currentWeek = progress ? clampWeek(progress.week) : 1;
+  const pregnancyKey = JSON.stringify([
+    healthData.pregnancyDatingMethod,
+    healthData.pregnancyDueDate,
+    healthData.pregnancyLmpDate,
+  ]);
   const [selectedWeek, setSelectedWeek] = useState(1);
   const [selectedDate, setSelectedDate] = useState(() => new Date());
   const progressForSelectedDate = calculatePregnancyProgress(
@@ -44,11 +43,10 @@ const PregnancyWeekScreen = ({ navigation }) => {
   );
   const [initialized, setInitialized] = useState(false);
   const [weekPickerVisible, setWeekPickerVisible] = useState(false);
-  const [activeAction, setActiveAction] = useState('Details');
   const didInitialize = useRef(false);
+  const previousPregnancyKey = useRef(null);
   const saveErrorShown = useRef(false);
   const scrollRef = useRef(null);
-  const detailsOffset = useRef(0);
   const { width } = useWindowDimensions();
   const details = getPregnancyWeek(selectedWeek);
   const imageSize = Math.min(width - 36, 340);
@@ -77,13 +75,6 @@ const PregnancyWeekScreen = ({ navigation }) => {
     [selectWeek, selectedWeek],
   );
 
-  const openDetails = useCallback(() => {
-    scrollRef.current?.scrollTo({
-      y: detailsOffset.current,
-      animated: true,
-    });
-  }, []);
-
   const selectCalendarDate = useCallback(
     date => {
       setSelectedDate(date);
@@ -96,11 +87,21 @@ const PregnancyWeekScreen = ({ navigation }) => {
   );
 
   useEffect(() => {
-    if (!hydrated || didInitialize.current) {
+    if (!hydrated) {
+      return undefined;
+    }
+
+    if (didInitialize.current) {
+      if (previousPregnancyKey.current !== pregnancyKey) {
+        previousPregnancyKey.current = pregnancyKey;
+        setSelectedDate(new Date());
+        setSelectedWeek(currentWeek);
+      }
       return undefined;
     }
 
     didInitialize.current = true;
+    previousPregnancyKey.current = pregnancyKey;
 
     // With a due date, always open on today's week so the image matches today.
     if (progress) {
@@ -139,7 +140,7 @@ const PregnancyWeekScreen = ({ navigation }) => {
     return () => {
       active = false;
     };
-  }, [currentWeek, hydrated, progress]);
+  }, [currentWeek, hydrated, pregnancyKey, progress]);
 
   useEffect(() => {
     if (!initialized) {
@@ -157,30 +158,44 @@ const PregnancyWeekScreen = ({ navigation }) => {
   }, [initialized, selectedWeek]);
 
   return (
-    <ScrollView
-      ref={scrollRef}
-      style={styles.screen}
-      contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}
-    >
-      <View style={styles.topBar}>
-        <View style={styles.brandMark}>
-          <Baby color={colors.pink} size={22} />
-        </View>
-        <Text style={styles.brandName}>PregnancyAI</Text>
+    <View style={[styles.screen, {backgroundColor: theme.background}]}>
+      <View
+        style={[
+          styles.topBar,
+          styles.fixedTopBar,
+          {backgroundColor: theme.background, borderBottomColor: theme.border},
+        ]}>
+        <TouchableOpacity
+          accessibilityLabel="Open profile"
+          accessibilityRole="button"
+          onPress={() => navigation.navigate('Profile')}
+          style={[styles.brandMark, {backgroundColor: theme.iconTile}]}
+        >
+          <Baby color={theme.iconTileInk} size={22} />
+        </TouchableOpacity>
+        <Text style={[styles.brandName, {color: theme.ink}]}>PregnancyAI</Text>
         <TouchableOpacity
           accessibilityLabel={
             weekPickerVisible ? 'Close week selector' : 'Open week selector'
           }
           accessibilityRole="button"
           onPress={() => setWeekPickerVisible(value => !value)}
-          style={styles.calendarButton}
+          style={[
+            styles.calendarButton,
+            {backgroundColor: theme.palePink},
+          ]}
         >
-          <CalendarDays color={colors.ink} size={22} />
+          <CalendarDays color={theme.ink} size={22} />
         </TouchableOpacity>
       </View>
+    <ScrollView
+      ref={scrollRef}
+      style={[styles.screen, {backgroundColor: theme.background}]}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+    >
 
-      <Text style={styles.dateHeading}>
+      <Text style={[styles.dateHeading, {color: theme.ink}]}>
         {selectedDate.toLocaleDateString(undefined, {
           month: 'short',
           day: 'numeric',
@@ -193,7 +208,11 @@ const PregnancyWeekScreen = ({ navigation }) => {
       />
 
       {weekPickerVisible ? (
-        <View style={styles.weekPicker}>
+        <View
+          style={[
+            styles.weekPicker,
+            {backgroundColor: theme.surface, borderColor: theme.border},
+          ]}>
           <TrimesterTabs week={selectedWeek} onSelectWeek={selectWeek} />
           <WeekSelector week={selectedWeek} onSelectWeek={selectWeek} />
           <ProgressBar week={selectedWeek} />
@@ -206,79 +225,29 @@ const PregnancyWeekScreen = ({ navigation }) => {
           onSwipe={swipeWeek}
           illustrationSize={imageSize}
         />
-        <Text style={styles.trimesterLabel}>
+        <Text style={[styles.trimesterLabel, {color: theme.pink}]}>
           {details.trimester === 1
             ? 'FIRST TRIMESTER'
             : details.trimester === 2
             ? 'SECOND TRIMESTER'
             : 'THIRD TRIMESTER'}
         </Text>
-        <Text style={styles.weekHeading}>
+        <Text style={[styles.weekHeading, {color: theme.ink}]}>
           {progressForSelectedDate &&
           selectedWeek === clampWeek(progressForSelectedDate.week)
             ? `${progressForSelectedDate.week} weeks, ${progressForSelectedDate.day} days`
             : `${selectedWeek} ${selectedWeek === 1 ? 'week' : 'weeks'}`}
         </Text>
         {!progressForSelectedDate ? (
-          <Text style={styles.dateHint}>
+          <Text style={[styles.dateHint, {color: theme.muted}]}>
             Add your due date to see your exact pregnancy day.
           </Text>
         ) : null}
-        <WeekNavigation week={selectedWeek} onSelectWeek={selectWeek} compact />
       </View>
 
-      <View style={styles.quickActions}>
-        {quickActions.map(action => {
-          const Icon = action.icon;
-          const selected = activeAction === action.title;
-          return (
-            <TouchableOpacity
-              key={action.title}
-              accessibilityLabel={action.title}
-              accessibilityRole="button"
-              accessibilityState={{ selected }}
-              onPress={() => {
-                setActiveAction(action.title);
-                if (action.route) {
-                  navigation.navigate(action.route);
-                } else {
-                  openDetails();
-                }
-              }}
-              style={styles.quickAction}
-            >
-              <View
-                style={[
-                  styles.quickActionIcon,
-                  selected && styles.quickActionIconActive,
-                ]}
-              >
-                <Icon
-                  color={selected ? colors.surface : colors.pink}
-                  size={23}
-                />
-              </View>
-              <Text
-                style={[
-                  styles.quickActionLabel,
-                  selected && styles.quickActionLabelActive,
-                ]}
-              >
-                {action.title}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
-
-      <View
-        onLayout={event => {
-          detailsOffset.current = event.nativeEvent.layout.y;
-        }}
-      >
-        <WeekDetailCard details={details} />
-      </View>
+      <WeekDetailCard details={details} />
     </ScrollView>
+    </View>
   );
 };
 
@@ -297,6 +266,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     height: 48,
     justifyContent: 'space-between',
+  },
+  fixedTopBar: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    height: 66,
+    paddingBottom: 8,
+    paddingHorizontal: 18,
+    paddingTop: 10,
+    zIndex: 1,
   },
   brandMark: {
     alignItems: 'center',
@@ -339,6 +316,7 @@ const styles = StyleSheet.create({
   },
   hero: {
     alignItems: 'center',
+    marginBottom: 28,
     paddingTop: 8,
   },
   trimesterLabel: {
@@ -360,37 +338,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginTop: 4,
     textAlign: 'center',
-  },
-  quickActions: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 18,
-    marginTop: 8,
-  },
-  quickAction: {
-    alignItems: 'center',
-    minHeight: 88,
-    width: '23%',
-  },
-  quickActionIcon: {
-    alignItems: 'center',
-    backgroundColor: colors.palePink,
-    borderRadius: 32,
-    height: 64,
-    justifyContent: 'center',
-    width: 64,
-  },
-  quickActionIconActive: {
-    backgroundColor: colors.pink,
-  },
-  quickActionLabel: {
-    color: colors.muted,
-    fontSize: 13,
-    marginTop: 7,
-  },
-  quickActionLabelActive: {
-    color: colors.ink,
-    fontWeight: '700',
   },
 });
 

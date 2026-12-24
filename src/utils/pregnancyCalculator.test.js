@@ -23,7 +23,7 @@ describe('pregnancy calculator', () => {
   test.each(['doctor', 'ultrasound'])(
     'uses a clinician-confirmed due date for %s dating',
     method => {
-      const progress = calculatePregnancyProgress(
+      const progress = calculatePregnancyProgress( 
         {
           pregnancyDatingMethod: method,
           pregnancyDueDate: '2026-09-17',

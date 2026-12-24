@@ -1,12 +1,13 @@
 import React, {useMemo, useState} from 'react';
 import {ActivityIndicator, Alert, Text, TouchableOpacity, View} from 'react-native';
-import CalendarDatePicker from '../../components/CalendarDatePicker';
+import DateWheelField from '../../components/DateWheelField';
 import HealthEmptyState from '../../components/health/HealthEmptyState';
 import HealthInput from '../../components/health/HealthInput';
 import HealthTrackerLayout from '../../components/health/HealthTrackerLayout';
-import {healthStyles as styles} from '../../components/health/healthStyles';
+import {useHealthStyles} from '../../components/health/healthStyles';
 import MedicalRecordCard from '../../components/medical/MedicalRecordCard';
 import {useHealthData} from '../../state/HealthDataContext';
+import {useAppTheme} from '../../state/ThemeContext';
 import {formatDate, formatDisplayDate, parseDate, toStorageDate} from '../../utils/healthDates';
 import {
   cancelMedicalDateReminder,
@@ -32,6 +33,8 @@ const emptyForm = () => ({
 });
 
 const VaccinationScreen = ({navigation}) => {
+  const styles = useHealthStyles();
+  const {colors: theme} = useAppTheme();
   const {healthData, updateHealthData, hydrated} = useHealthData();
   const [form, setForm] = useState(emptyForm());
   const [editingId, setEditingId] = useState(null);
@@ -171,7 +174,7 @@ const VaccinationScreen = ({navigation}) => {
         navigation={navigation}
         title="Vaccination tracker"
         subtitle="Loading saved entries…">
-        <ActivityIndicator color="#D85A7F" />
+        <ActivityIndicator color={theme.pink} />
       </HealthTrackerLayout>
     );
   }
@@ -199,7 +202,8 @@ const VaccinationScreen = ({navigation}) => {
           value={form.name}
         />
         <Text style={styles.label}>Recommended date (optional)</Text>
-        <CalendarDatePicker
+        <DateWheelField
+          variant="general"
           accessibilityLabel="Doctor-provided recommended vaccine date"
           maxDate={null}
           onChangeText={value => updateForm('recommendedDate', value)}
@@ -208,7 +212,8 @@ const VaccinationScreen = ({navigation}) => {
         <Text style={[styles.label, {marginTop: 10}]}>
           Actual vaccination date (optional)
         </Text>
-        <CalendarDatePicker
+        <DateWheelField
+          variant="general"
           accessibilityLabel="Actual vaccination date"
           maxDate={todayDisplayDate()}
           onChangeText={value => updateForm('actualDate', value)}

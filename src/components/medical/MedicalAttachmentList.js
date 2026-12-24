@@ -9,13 +9,16 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import {healthStyles as styles} from '../health/healthStyles';
+import {useHealthStyles} from '../health/healthStyles';
+import {useAppTheme} from '../../state/ThemeContext';
 
 const isImage = file =>
   file.mimeType?.startsWith('image/') ||
   /\.(?:jpe?g|png)$/i.test(file.name || '');
 
 const MedicalAttachmentList = ({attachments}) => {
+  const styles = useHealthStyles();
+  const {colors} = useAppTheme();
   const [preview, setPreview] = useState(null);
 
   const openFile = async file => {
@@ -55,7 +58,7 @@ const MedicalAttachmentList = ({attachments}) => {
           style={{
             flex: 1,
             justifyContent: 'center',
-            backgroundColor: 'rgba(23,19,26,0.9)',
+            backgroundColor: 'rgba(16,18,37,0.92)',
             padding: 18,
           }}>
           <ScrollView contentContainerStyle={{flexGrow: 1, justifyContent: 'center'}}>
@@ -77,7 +80,10 @@ const MedicalAttachmentList = ({attachments}) => {
           <TouchableOpacity
             accessibilityRole="button"
             onPress={() => setPreview(null)}
-            style={[styles.secondaryButton, {backgroundColor: '#FFFFFF'}]}>
+            style={[
+              styles.secondaryButton,
+              {backgroundColor: colors.surface},
+            ]}>
             <Text style={styles.secondaryButtonText}>Close preview</Text>
           </TouchableOpacity>
         </View>

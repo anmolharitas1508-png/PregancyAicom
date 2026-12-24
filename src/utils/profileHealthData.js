@@ -1,3 +1,9 @@
+import {toStorageDate} from './healthDates';
+import {
+  createDefaultNotificationPreferences,
+  normalizeNotificationPreferences,
+} from '../notifications/notificationPreferences';
+
 export const DEFAULT_USER_TYPE = 'pregnant';
 
 export const USER_TYPES = ['teenager', 'ttc', 'pregnant', 'postpartum'];
@@ -24,6 +30,8 @@ export const createEmptyProfileData = () => ({
   pregnancyDueDate: '',
   pregnancyLmpDate: '',
   pregnancyDatingMethod: 'doctor',
+  // {id, userId} from POST /pregnancies; null until created.
+  backendPregnancy: null,
   postpartumStartDate: '',
   weightLogs: [],
   prePregnancyWeightKg: null,
@@ -31,6 +39,9 @@ export const createEmptyProfileData = () => ({
   bloodSugarLogs: [],
   bloodSugarTargets: '',
   symptomLogs: [],
+  // Red-flag safety feature: who to call, and every red/amber alert shown.
+  emergencyContacts: {doctorName: '', doctorPhone: '', hospitalName: '', family: []},
+  safetyEvents: [],
   moodLogs: [],
   waterEntries: [],
   waterGoalMl: null,
@@ -46,6 +57,7 @@ export const createEmptyProfileData = () => ({
   postpartumLogs: [],
   dailyLogs: {},
   dailyTasks: {},
+  notificationPreferences: createDefaultNotificationPreferences(),
 });
 
 export const normalizeUserType = userType => {
@@ -57,6 +69,28 @@ export const normalizeUserType = userType => {
 
 const isRecord = value =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
+
+const stringOr = (value, fallback = '') =>
+  typeof value === 'string' ? value : fallback;
+
+export const MAX_FAMILY_CONTACTS = 3;
+
+export const normalizeEmergencyContacts = value => {
+  const data = isRecord(value) ? value : {};
+  return {
+    doctorName: stringOr(data.doctorName),
+    doctorPhone: stringOr(data.doctorPhone),
+    hospitalName: stringOr(data.hospitalName),
+    family: (Array.isArray(data.family) ? data.family : [])
+      .filter(isRecord)
+      .slice(0, MAX_FAMILY_CONTACTS)
+      .map(contact => ({
+        name: stringOr(contact.name),
+        phone: stringOr(contact.phone),
+        relation: stringOr(contact.relation),
+      })),
+  };
+};
 
 export const normalizeProfileData = profileData => {
   const parsedData = isRecord(profileData) ? profileData : {};
@@ -115,10 +149,14 @@ export const normalizeProfileData = profileData => {
         ? parsedData.pregnancyQuestionnaireCompletedAt
         : defaults.pregnancyQuestionnaireCompletedAt,
     pregnancyQuestionnaireDraft,
+    // Older builds saved DD/MM/YYYY; convert to YYYY-MM-DD. If it is missing
+    // (an older build could finish onboarding without saving the answers),
+    // use the questionnaire draft.
     dateOfBirth:
-      typeof parsedData.dateOfBirth === 'string'
-        ? parsedData.dateOfBirth
-        : defaults.dateOfBirth,
+      (typeof parsedData.dateOfBirth === 'string' &&
+        (toStorageDate(parsedData.dateOfBirth) || parsedData.dateOfBirth)) ||
+      toStorageDate(pregnancyQuestionnaireDraft?.answers?.dateOfBirth) ||
+      defaults.dateOfBirth,
     weightKg:
       Number.isFinite(parsedData.weightKg) &&
       parsedData.weightKg >= 1 &&
@@ -164,13 +202,23 @@ export const normalizeProfileData = profileData => {
         : defaults.periodReminderTime,
     periods: Array.isArray(parsedData.periods) ? parsedData.periods : [],
     pregnancyDueDate:
-      typeof parsedData.pregnancyDueDate === 'string'
-        ? parsedData.pregnancyDueDate
-        : defaults.pregnancyDueDate,
+      (typeof parsedData.pregnancyDueDate === 'string' &&
+        (toStorageDate(parsedData.pregnancyDueDate) ||
+          parsedData.pregnancyDueDate)) ||
+      toStorageDate(pregnancyQuestionnaireDraft?.answers?.dueDate) ||
+      defaults.pregnancyDueDate,
     pregnancyLmpDate:
       typeof parsedData.pregnancyLmpDate === 'string'
         ? parsedData.pregnancyLmpDate
         : defaults.pregnancyLmpDate,
+    backendPregnancy:
+      typeof parsedData.backendPregnancy?.id === 'string' &&
+      typeof parsedData.backendPregnancy?.userId === 'string'
+        ? {
+            id: parsedData.backendPregnancy.id,
+            userId: parsedData.backendPregnancy.userId,
+          }
+        : defaults.backendPregnancy,
     pregnancyDatingMethod: ['lmp', 'doctor', 'ultrasound'].includes(
       parsedData.pregnancyDatingMethod,
     )
@@ -198,6 +246,10 @@ export const normalizeProfileData = profileData => {
     symptomLogs: Array.isArray(parsedData.symptomLogs)
       ? parsedData.symptomLogs
       : defaults.symptomLogs,
+    emergencyContacts: normalizeEmergencyContacts(parsedData.emergencyContacts),
+    safetyEvents: Array.isArray(parsedData.safetyEvents)
+      ? parsedData.safetyEvents.filter(isRecord)
+      : defaults.safetyEvents,
     moodLogs: Array.isArray(parsedData.moodLogs)
       ? parsedData.moodLogs
       : defaults.moodLogs,
@@ -240,35 +292,10 @@ export const normalizeProfileData = profileData => {
       : [],
     dailyLogs: isRecord(parsedData.dailyLogs) ? parsedData.dailyLogs : {},
     dailyTasks: isRecord(parsedData.dailyTasks) ? parsedData.dailyTasks : {},
+    notificationPreferences: normalizeNotificationPreferences(
+      parsedData.notificationPreferences,
+    ),
   };
-};
-
-export const mergePregnancyQuestionnaire = (
-  profile,
-  answers,
-  account = {},
-  completedAt = new Date().toISOString(),
-) => ({
-  ...profile,
-  displayName: account.name?.trim() || profile.displayName || '',
-  accountEmail: account.email?.trim().toLowerCase() || profile.accountEmail || '',
-  dateOfBirth: answers.dateOfBirth,
-  heightCm: answers.heightCm,
-  weightKg: answers.weightKg,
-  pregnancyDueDate: answers.dueDate || profile.pregnancyDueDate,
-  termsAccepted: answers.termsAccepted === true,
-  healthDataConsent: answers.healthDataConsent === true,
-  pregnancyQuestionnaire: answers,
-  pregnancyQuestionnaireCompleted: true,
-  pregnancyQuestionnaireCompletedAt: completedAt,
-  pregnancyQuestionnaireDraft: null,
-});
-
-export const getInitialProfileRoute = profile => {
-  if (profile.pregnancyQuestionnaireCompleted) {
-    return 'Home';
-  }
-  return 'Login';
 };
 
 export const createProfileStore = (profiles = {}) =>

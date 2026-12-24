@@ -1,6 +1,7 @@
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { weekStyles } from './pregnancyWeekStyles';
+import {useAppTheme} from '../../state/ThemeContext';
 
 const trimesters = [
   { number: 1, title: '1st trimester', firstWeek: 1 },
@@ -9,6 +10,7 @@ const trimesters = [
 ];
 
 const TrimesterTabs = ({ week, onSelectWeek }) => {
+  const {colors} = useAppTheme();
   const activeTrimester = week <= 13 ? 1 : week <= 27 ? 2 : 3;
 
   return (
@@ -24,12 +26,19 @@ const TrimesterTabs = ({ week, onSelectWeek }) => {
             onPress={() => onSelectWeek(trimester.firstWeek)}
             style={[
               weekStyles.trimesterTab,
+              {
+                backgroundColor: selected
+                  ? colors.pink
+                  : colors.surface,
+                borderColor: colors.border,
+              },
               selected && weekStyles.trimesterTabActive,
             ]}
           >
             <Text
               style={[
                 weekStyles.trimesterText,
+                {color: selected ? colors.surface : colors.muted},
                 selected && weekStyles.trimesterTextActive,
               ]}
             >

@@ -1,8 +1,7 @@
 import {
   createProfileStore,
-  getInitialProfileRoute,
-  mergePregnancyQuestionnaire,
   migrateStoredHealthData,
+  normalizeProfileData,
   normalizeUserType,
   updateProfileStore,
 } from './profileHealthData';
@@ -113,82 +112,6 @@ describe('profile health data', () => {
     });
   });
 
-  test('saves questionnaire answers without replacing an omitted due date', () => {
-    const profile = createProfileStore({
-      pregnant: {
-        pregnancyDueDate: '2026-12-01',
-        pregnancyQuestionnaireDraft: {
-          answers: {trackerExperience: 'Yes'},
-          questionIndex: 3,
-          account: {email: 'user@example.com'},
-        },
-      },
-    }).pregnant;
-    const answers = {
-      dateOfBirth: '01/01/1995',
-      heightCm: 165,
-      weightKg: 62,
-      dueDate: '',
-      pregnancyWeek: 20,
-      termsAccepted: true,
-      healthDataConsent: false,
-    };
-
-    const savedProfile = mergePregnancyQuestionnaire(
-      profile,
-      answers,
-      {name: 'A User', email: 'USER@example.com'},
-      '2026-11-17T12:00:00.000Z',
-    );
-
-    expect(savedProfile).toMatchObject({
-      displayName: 'A User',
-      accountEmail: 'user@example.com',
-      dateOfBirth: '01/01/1995',
-      heightCm: 165,
-      weightKg: 62,
-      pregnancyDueDate: '2026-12-01',
-      termsAccepted: true,
-      healthDataConsent: false,
-      pregnancyQuestionnaire: answers,
-      pregnancyQuestionnaireCompleted: true,
-      pregnancyQuestionnaireCompletedAt: '2026-11-17T12:00:00.000Z',
-      pregnancyQuestionnaireDraft: null,
-    });
-
-    const restoredProfile = migrateStoredHealthData(
-      JSON.stringify({
-        activeUserType: 'pregnant',
-        profiles: {pregnant: savedProfile},
-      }),
-    ).profiles.pregnant;
-
-    expect(restoredProfile.displayName).toBe('A User');
-    expect(restoredProfile.accountEmail).toBe('user@example.com');
-    expect(getInitialProfileRoute(restoredProfile)).toBe('Home');
-  });
-
-  test('selects Home or Login from profile status', () => {
-    expect(
-      getInitialProfileRoute({
-        pregnancyQuestionnaireCompleted: true,
-        pregnancyQuestionnaireDraft: {
-          answers: {},
-          questionIndex: 0,
-        },
-      }),
-    ).toBe('Home');
-    expect(
-      getInitialProfileRoute({
-        pregnancyQuestionnaireCompleted: false,
-        pregnancyQuestionnaireDraft: {
-          answers: {},
-          questionIndex: 4,
-        },
-      }),
-    ).toBe('Login');
-  });
-
   test('preserves health tracker records and validates optional targets', () => {
     const trackerProfiles = createProfileStore({
       pregnant: {
@@ -271,5 +194,32 @@ describe('profile health data', () => {
     expect(() => migrateStoredHealthData('{invalid')).toThrow(
       'Saved health data has an invalid format.',
     );
+  });
+});
+
+describe('date recovery from the questionnaire draft', () => {
+  test('fills a missing date of birth and due date from the draft', () => {
+    const profile = normalizeProfileData({
+      dateOfBirth: '',
+      pregnancyDueDate: '',
+      pregnancyQuestionnaireDraft: {
+        answers: {dateOfBirth: '15/04/1996', dueDate: '2027-06-08'},
+        questionIndex: 5,
+      },
+    });
+    expect(profile.dateOfBirth).toBe('1996-04-15');
+    expect(profile.pregnancyDueDate).toBe('2027-06-08');
+  });
+
+  test('keeps dates that are already saved', () => {
+    const profile = normalizeProfileData({
+      dateOfBirth: '1990-01-02',
+      pregnancyDueDate: '2027-01-01',
+      pregnancyQuestionnaireDraft: {
+        answers: {dateOfBirth: '1996-04-15', dueDate: '2027-06-08'},
+      },
+    });
+    expect(profile.dateOfBirth).toBe('1990-01-02');
+    expect(profile.pregnancyDueDate).toBe('2027-01-01');
   });
 });

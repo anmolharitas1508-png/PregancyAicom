@@ -2,57 +2,67 @@ import React, {useEffect, useMemo, useState} from 'react';
 import {ActivityIndicator, Text, View} from 'react-native';
 import HealthEmptyState from '../../components/health/HealthEmptyState';
 import HealthTrackerLayout from '../../components/health/HealthTrackerLayout';
-import {healthStyles as styles} from '../../components/health/healthStyles';
+import {useHealthStyles} from '../../components/health/healthStyles';
 import MedicalQuickAction from '../../components/medical/MedicalQuickAction';
 import MedicalRecordCard from '../../components/medical/MedicalRecordCard';
 import {useHealthData} from '../../state/HealthDataContext';
+import {useAppTheme} from '../../state/ThemeContext';
 import {formatDate, formatDisplayDate, parseDate} from '../../utils/healthDates';
 import {
   getAppointmentCountdown,
   getUpcomingAppointments,
 } from '../../services/medical/appointmentService';
 import {sortRecordsNewestFirst} from '../../services/health/recordService';
+import {careIcons} from '../../assets/icons/careIcons';
 
 const QUICK_ACTIONS = [
   {
     title: 'Appointments',
     subtitle: 'Visits and questions',
     icon: 'appointment',
+    svgIcon: careIcons.appointments,
     route: 'Appointment',
   },
   {
     title: 'Ultrasound history',
     subtitle: 'Scans and files',
     icon: 'baby',
+    svgIcon: careIcons.ultrasound,
     route: 'UltrasoundHistory',
   },
   {
     title: 'Test reports',
     subtitle: 'PDF and image records',
     icon: 'document',
+    svgIcon: careIcons.testReports,
     route: 'TestReports',
   },
   {
     title: 'Medicine reminders',
     subtitle: 'User-entered schedules',
     icon: 'tools',
+    svgIcon: careIcons.medicineReminders,
     route: 'Medicines',
   },
   {
     title: 'Vaccination tracker',
     subtitle: 'Doctor-confirmed dates',
     icon: 'heart',
+    svgIcon: careIcons.vaccination,
     route: 'Vaccinations',
   },
   {
     title: 'Medical notes',
     subtitle: 'Pinned instructions',
     icon: 'notes',
+    svgIcon: careIcons.medicalNotes,
     route: 'MedicalNotes',
   },
 ];
 
 const MedicalDashboardScreen = ({navigation}) => {
+  const styles = useHealthStyles();
+  const {colors: theme} = useAppTheme();
   const {healthData, hydrated} = useHealthData();
   const [now, setNow] = useState(new Date());
   const today = formatDate(now);
@@ -96,7 +106,7 @@ const MedicalDashboardScreen = ({navigation}) => {
         navigation={navigation}
         title="Medical dashboard"
         subtitle="Loading your saved records…">
-        <ActivityIndicator color="#D85A7F" />
+        <ActivityIndicator color={theme.pink} />
       </HealthTrackerLayout>
     );
   }
@@ -114,6 +124,7 @@ const MedicalDashboardScreen = ({navigation}) => {
             title={action.title}
             subtitle={action.subtitle}
             icon={action.icon}
+            svgIcon={action.svgIcon}
             onPress={() => navigation.navigate(action.route)}
           />
         ))}

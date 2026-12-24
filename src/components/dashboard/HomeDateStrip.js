@@ -2,8 +2,8 @@ import React, {useMemo, useState} from 'react';
 import {Text, TouchableOpacity, View} from 'react-native';
 import {ChevronLeft, ChevronRight} from 'lucide-react-native';
 import {formatDate} from '../../utils/healthDates';
-import {colors} from '../../theme/colors';
 import {dashboardStyles as styles} from './dashboardStyles';
+import {useAppTheme} from '../../state/ThemeContext';
 
 const startOfWeek = date => {
   const start = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12);
@@ -33,6 +33,7 @@ const getWeekLabel = (start, end) => {
 };
 
 const HomeDateStrip = () => {
+  const {colors} = useAppTheme();
   const [selectedDate, setSelectedDate] = useState(() => new Date());
   const [weekStart, setWeekStart] = useState(() => startOfWeek(new Date()));
   const todayKey = formatDate(new Date());
@@ -54,17 +55,30 @@ const HomeDateStrip = () => {
   };
 
   return (
-    <View style={styles.dateStripCard}>
+    <View
+      style={[
+        styles.dateStripCard,
+        {backgroundColor: colors.surface, borderColor: colors.border},
+      ]}>
       <View style={styles.dateStripHeader}>
         <View>
-          <Text style={styles.dateStripTitle}>Your calendar</Text>
-          <Text style={styles.dateStripRange}>{weekLabel}</Text>
+          <Text style={[styles.dateStripTitle, {color: colors.ink}]}>
+            Your calendar
+          </Text>
+          <Text style={[styles.dateStripRange, {color: colors.muted}]}>
+            {weekLabel}
+          </Text>
         </View>
         <TouchableOpacity
           accessibilityRole="button"
           onPress={selectToday}
-          style={styles.dateStripTodayButton}>
-          <Text style={styles.dateStripTodayText}>Today</Text>
+          style={[
+            styles.dateStripTodayButton,
+            {backgroundColor: colors.palePink},
+          ]}>
+          <Text style={[styles.dateStripTodayText, {color: colors.pink}]}>
+            Today
+          </Text>
         </TouchableOpacity>
       </View>
       <View style={styles.dateStripDays}>
@@ -86,11 +100,13 @@ const HomeDateStrip = () => {
               onPress={() => setSelectedDate(date)}
               style={[
                 styles.dateStripDay,
+                {backgroundColor: selected ? colors.pink : colors.background},
                 selected && styles.dateStripDaySelected,
               ]}>
               <Text
                 style={[
                   styles.dateStripWeekday,
+                  {color: selected ? colors.surface : colors.muted},
                   selected && styles.dateStripDayTextSelected,
                 ]}>
                 {date.toLocaleDateString(undefined, {weekday: 'short'})}
@@ -98,6 +114,7 @@ const HomeDateStrip = () => {
               <Text
                 style={[
                   styles.dateStripNumber,
+                  {color: selected ? colors.surface : colors.ink},
                   selected && styles.dateStripDayTextSelected,
                 ]}>
                 {date.getDate()}
@@ -117,10 +134,10 @@ const HomeDateStrip = () => {
           accessibilityRole="button"
           accessibilityLabel="Previous week"
           onPress={() => moveWeek(-1)}
-          style={styles.dateStripArrow}>
-          <ChevronLeft size={17} color={colors.ink} />
+          style={[styles.dateStripArrow, {backgroundColor: colors.palePink}]}>
+          <ChevronLeft size={17} color={colors.pink} />
         </TouchableOpacity>
-        <Text style={styles.dateStripSelectedLabel}>
+        <Text style={[styles.dateStripSelectedLabel, {color: colors.ink}]}>
           {selectedDate.toLocaleDateString(undefined, {
             weekday: 'long',
             month: 'long',
@@ -132,8 +149,8 @@ const HomeDateStrip = () => {
           accessibilityRole="button"
           accessibilityLabel="Next week"
           onPress={() => moveWeek(1)}
-          style={styles.dateStripArrow}>
-          <ChevronRight size={17} color={colors.ink} />
+          style={[styles.dateStripArrow, {backgroundColor: colors.palePink}]}>
+          <ChevronRight size={17} color={colors.pink} />
         </TouchableOpacity>
       </View>
     </View>

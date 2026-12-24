@@ -9,7 +9,7 @@ export const TEST_REPORT_CATEGORIES = [
   'Other pregnancy investigation',
 ];
 
-const allowedExtensions = ['pdf', 'jpg', 'jpeg', 'png'];
+const allowedExtensions = ['pdf', 'jpg', 'jpeg', 'png', 'heic', 'heif'];
 
 export const validateMedicalAttachment = file => {
   const extension = file?.name?.split('.').pop()?.toLowerCase();
@@ -17,11 +17,11 @@ export const validateMedicalAttachment = file => {
   if (
     !file?.uri ||
     (!allowedExtensions.includes(extension) &&
-      !['application/pdf', 'image/jpeg', 'image/png'].includes(mimeType))
+      !['application/pdf', 'image/jpeg', 'image/png', 'image/heic', 'image/heif'].includes(mimeType))
   ) {
     return {
       valid: false,
-      error: 'Choose a PDF, JPG, JPEG, or PNG file.',
+      error: 'Choose a PDF, JPG, PNG, or HEIC file.',
     };
   }
   return {valid: true};

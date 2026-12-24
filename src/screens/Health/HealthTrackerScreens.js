@@ -6,8 +6,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import {Plus} from 'lucide-react-native';
-import HealthBottomSheet from '../../components/health/HealthBottomSheet';
 import HealthDateTimeFields from '../../components/health/HealthDateTimeFields';
 import HealthEmptyState from '../../components/health/HealthEmptyState';
 import HealthEntryCard from '../../components/health/HealthEntryCard';
@@ -15,6 +13,9 @@ import HealthInput from '../../components/health/HealthInput';
 import HealthTrackerLayout from '../../components/health/HealthTrackerLayout';
 import HealthTrendChart from '../../components/health/HealthTrendChart';
 import {useHealthData} from '../../state/HealthDataContext';
+import SafetyAlertModal from '../../components/safety/SafetyAlertModal';
+import {useSafetyEvents} from '../../hooks/useSafetyEvents';
+import {triageSymptomLog} from '../../utils/triage';
 import {
   addDays,
   formatDate,
@@ -59,12 +60,6 @@ import {
   validateSymptomRecord,
 } from '../../services/health/symptomsService';
 import {
-  getWeightGainKg,
-  removeWeightRecord,
-  saveWeightRecord,
-  validateWeightKg,
-} from '../../services/health/weightService';
-import {
   getWaterTotal,
   removeWaterRecord,
   saveWaterRecord,
@@ -78,7 +73,8 @@ import {
   SLEEP_QUALITIES,
   validateSleepRecord,
 } from '../../services/health/sleepService';
-import {healthStyles as styles} from '../../components/health/healthStyles';
+import {useHealthStyles} from '../../components/health/healthStyles';
+import {useAppTheme} from '../../state/ThemeContext';
 
 const todayDisplayDate = () =>
   formatDisplayDate(parseDate(formatDate(new Date())));
@@ -95,60 +91,90 @@ const useTrackerRecords = key => {
   };
 };
 
-const Section = ({title, children}) => (
-  <View style={styles.card}>
-    {title ? <Text style={styles.sectionTitle}>{title}</Text> : null}
-    {children}
-  </View>
-);
-
-const PrimaryButton = ({title, onPress}) => (
-  <TouchableOpacity
-    accessibilityRole="button"
-    onPress={onPress}
-    style={styles.button}>
-    <Text style={styles.buttonText}>{title}</Text>
-  </TouchableOpacity>
-);
-
-const ChoiceChips = ({options, selected, onSelect, getLabel}) => (
-  <View style={styles.chipWrap}>
-    {options.map(option => {
-      const isSelected = selected === option;
-      return (
-        <TouchableOpacity
-          key={option}
-          accessibilityRole="button"
-          accessibilityState={{selected: isSelected}}
-          onPress={() => onSelect(option)}
-          style={[styles.chip, isSelected && styles.selectedChip]}>
-          <Text
-            style={[
-              styles.chipText,
-              isSelected && styles.selectedChipText,
-            ]}>
-            {getLabel ? getLabel(option) : option}
-          </Text>
-        </TouchableOpacity>
-      );
-    })}
-  </View>
-);
-
-const WarningBox = ({title, children, urgent = false}) => (
-  <View style={[styles.warningCard, urgent && styles.urgentCard]}>
-    <Text style={[styles.warningTitle, urgent && styles.urgentTitle]}>
-      {title}
-    </Text>
-    <Text style={[styles.warningText, urgent && styles.urgentText]}>
+const Section = ({title, children}) => {
+  const styles = useHealthStyles();
+  const {colors} = useAppTheme();
+  return (
+    <View
+      style={[
+        styles.card,
+        {backgroundColor: colors.surface, borderColor: colors.border},
+      ]}>
+      {title ? (
+        <Text style={[styles.sectionTitle, {color: colors.ink}]}>{title}</Text>
+      ) : null}
       {children}
-    </Text>
-  </View>
-);
+    </View>
+  );
+};
 
-const EmptyHistory = ({message}) => (
-  <HealthEmptyState title="No entries yet" message={message} />
-);
+const PrimaryButton = ({title, onPress}) => {
+  const styles = useHealthStyles();
+  const {colors} = useAppTheme();
+  return (
+    <TouchableOpacity
+      accessibilityRole="button"
+      onPress={onPress}
+      style={[styles.button, {backgroundColor: colors.pink}]}>
+      <Text style={styles.buttonText}>{title}</Text>
+    </TouchableOpacity>
+  );
+};
+
+const ChoiceChips = ({options, selected, onSelect, getLabel}) => {
+  const styles = useHealthStyles();
+  const {colors} = useAppTheme();
+  return (
+    <View style={styles.chipWrap}>
+      {options.map(option => {
+        const isSelected = selected === option;
+        return (
+          <TouchableOpacity
+            key={option}
+            accessibilityRole="button"
+            accessibilityState={{selected: isSelected}}
+            onPress={() => onSelect(option)}
+            style={[
+              styles.chip,
+              {
+                backgroundColor: isSelected
+                  ? colors.palePink
+                  : colors.surface,
+                borderColor: isSelected ? colors.pink : colors.border,
+              },
+            ]}>
+            <Text
+              style={[
+                styles.chipText,
+                {color: isSelected ? colors.pink : colors.muted},
+                isSelected && styles.selectedChipText,
+              ]}>
+              {getLabel ? getLabel(option) : option}
+            </Text>
+          </TouchableOpacity>
+        );
+      })}
+    </View>
+  );
+};
+
+const WarningBox = ({title, children, urgent = false}) => {
+  const styles = useHealthStyles();
+  return (
+    <View style={[styles.warningCard, urgent && styles.urgentCard]}>
+      <Text style={[styles.warningTitle, urgent && styles.urgentTitle]}>
+        {title}
+      </Text>
+      <Text style={[styles.warningText, urgent && styles.urgentText]}>
+        {children}
+      </Text>
+    </View>
+  );
+};
+
+const EmptyHistory = ({message}) => {
+  return <HealthEmptyState title="No entries yet" message={message} />;
+};
 
 const confirmDelete = (onConfirm, title = 'Delete this entry?') =>
   Alert.alert(title, 'This cannot be undone.', [
@@ -156,252 +182,8 @@ const confirmDelete = (onConfirm, title = 'Delete this entry?') =>
     {text: 'Delete', style: 'destructive', onPress: onConfirm},
   ]);
 
-const WeightTrackerScreen = ({navigation}) => {
-  const {healthData, updateHealthData, hydrated, records} =
-    useTrackerRecords('weightLogs');
-  const [weight, setWeight] = useState('');
-  const [date, setDate] = useState(todayDisplayDate);
-  const [notes, setNotes] = useState('');
-  const [editingId, setEditingId] = useState(null);
-  const [entrySheetVisible, setEntrySheetVisible] = useState(false);
-  const [baseline, setBaseline] = useState(
-    healthData.prePregnancyWeightKg == null
-      ? ''
-      : String(healthData.prePregnancyWeightKg),
-  );
-  const currentWeight = records[0]?.weightKg ?? healthData.weightKg;
-  const weightGain = getWeightGainKg(
-    healthData.prePregnancyWeightKg,
-    currentWeight,
-  );
-  const weeklyRecords = getRecordsForLastDays(records, 7);
-  const monthlyRecords = getRecordsForLastDays(records, 30);
-
-  useEffect(() => {
-    setBaseline(
-      healthData.prePregnancyWeightKg == null
-        ? ''
-        : String(healthData.prePregnancyWeightKg),
-    );
-  }, [healthData.prePregnancyWeightKg]);
-
-  const resetForm = () => {
-    setWeight('');
-    setDate(todayDisplayDate());
-    setNotes('');
-    setEditingId(null);
-  };
-
-  const editRecord = record => {
-    setEditingId(record.id);
-    setWeight(String(record.weightKg));
-    setDate(formatDisplayDate(parseDate(record.date)));
-    setNotes(record.notes || '');
-    setEntrySheetVisible(true);
-  };
-
-  const openAddSheet = () => {
-    resetForm();
-    setEntrySheetVisible(true);
-  };
-
-  const closeEntrySheet = () => setEntrySheetVisible(false);
-
-  const saveBaseline = () => {
-    const result = validateWeightKg(baseline);
-    if (!result.valid) {
-      Alert.alert('Check the weight', 'Enter a pre-pregnancy weight in kg.');
-      return;
-    }
-    updateHealthData('prePregnancyWeightKg', result.value);
-  };
-
-  const saveEntry = () => {
-    const result = validateWeightKg(weight);
-    const dateIso = toStorageDate(date);
-    if (!result.valid || !dateIso) {
-      Alert.alert('Check the entry', 'Enter a valid weight in kg and date.');
-      return;
-    }
-    const duplicate = records.some(
-      record =>
-        record.id !== editingId &&
-        record.date === dateIso &&
-        record.weightKg === result.value,
-    );
-    if (duplicate) {
-      Alert.alert(
-        'Entry already recorded',
-        'An identical weight is already saved for this date.',
-      );
-      return;
-    }
-    const record = {
-      id: editingId || createRecordId(),
-      weightKg: result.value,
-      date: dateIso,
-      notes: notes.trim(),
-      createdAt: new Date().toISOString(),
-    };
-    updateHealthData('weightLogs', current =>
-      saveWeightRecord(current, record),
-    );
-    updateHealthData('weightKg', result.value);
-    resetForm();
-    setEntrySheetVisible(false);
-  };
-
-  const deleteEntry = id => {
-    confirmDelete(() => {
-      const remaining = removeWeightRecord(records, id);
-      updateHealthData('weightLogs', remaining);
-      updateHealthData('weightKg', remaining[0]?.weightKg ?? null);
-      if (editingId === id) {
-        resetForm();
-      }
-    });
-  };
-
-  if (!hydrated) {
-    return (
-      <HealthTrackerLayout
-        navigation={navigation}
-        title="Weight tracker"
-        subtitle="Loading saved entries…">
-        <ActivityIndicator color="#D85A7F" />
-      </HealthTrackerLayout>
-    );
-  }
-
-  const chartPoints = list =>
-    list
-      .slice()
-      .reverse()
-      .map(record => ({
-        label: record.date.slice(5),
-        value: record.weightKg,
-        displayValue: `${record.weightKg}`,
-      }));
-
-  return (
-    <HealthTrackerLayout
-      navigation={navigation}
-      title="Weight tracker"
-      subtitle="Record your weight and review changes over time."
-      headerRight={
-        <TouchableOpacity
-          accessibilityLabel="Add weight"
-          accessibilityRole="button"
-          activeOpacity={0.85}
-          onPress={openAddSheet}
-          style={styles.headerActionButton}>
-          <Plus color="#FFFFFF" size={18} strokeWidth={2.6} />
-          <Text style={styles.headerActionText}>Add Weight</Text>
-        </TouchableOpacity>
-      }>
-      <Section title="Current weight">
-        <Text style={styles.summaryValue}>
-          {Number.isFinite(currentWeight) ? `${currentWeight} kg` : 'Not recorded'}
-        </Text>
-        <Text style={styles.infoText}>
-          {records[1]
-            ? `Previous entry: ${records[1].weightKg} kg`
-            : 'A previous weight will appear after another entry.'}
-        </Text>
-        <Text style={styles.infoText}>
-          {weightGain == null
-            ? 'Add your pre-pregnancy weight to calculate change from that baseline.'
-            : `Change from your saved pre-pregnancy weight: ${weightGain >= 0 ? '+' : ''}${weightGain} kg`}
-        </Text>
-      </Section>
-
-      <Section title="Pre-pregnancy baseline (optional)">
-        <HealthInput
-          label="Weight in kg"
-          keyboardType="decimal-pad"
-          onChangeText={setBaseline}
-          placeholder="For example, 62.5"
-          value={baseline}
-        />
-        <TouchableOpacity
-          accessibilityRole="button"
-          onPress={saveBaseline}
-          style={styles.secondaryButton}>
-          <Text style={styles.secondaryButtonText}>Save baseline</Text>
-        </TouchableOpacity>
-      </Section>
-
-      <HealthBottomSheet
-        visible={entrySheetVisible}
-        onClose={closeEntrySheet}
-        title={editingId ? 'Edit weight entry' : 'Add weight entry'}
-        subtitle="Your entry updates your current weight and history.">
-        <View style={styles.card}>
-          <HealthInput
-            label="Current weight (kg)"
-            keyboardType="decimal-pad"
-            onChangeText={setWeight}
-            placeholder="Enter weight in kg"
-            value={weight}
-          />
-          <HealthDateTimeFields
-            date={date}
-            setDate={setDate}
-            includeTime={false}
-          />
-          <HealthInput
-            label="Notes (optional)"
-            onChangeText={setNotes}
-            placeholder="Add a note"
-            value={notes}
-          />
-        </View>
-        <PrimaryButton
-          title={editingId ? 'Update entry' : 'Save weight'}
-          onPress={saveEntry}
-        />
-      </HealthBottomSheet>
-
-      <Text style={styles.sectionTitle}>Weekly trend</Text>
-      <HealthTrendChart
-        title="Weight entries · last 7 days (kg)"
-        points={chartPoints(weeklyRecords)}
-        suffix=" kg"
-      />
-      <Text style={styles.sectionTitle}>Monthly trend</Text>
-      <HealthTrendChart
-        title="Weight entries · last 30 days (kg)"
-        points={chartPoints(monthlyRecords)}
-        suffix=" kg"
-      />
-
-      <Text style={styles.sectionTitle}>Weight history</Text>
-      {records.length ? (
-        records.map(record => (
-          <HealthEntryCard
-            key={record.id}
-            title={`${record.weightKg} kg`}
-            details={record.notes}
-            dateLabel={formatDisplayDate(parseDate(record.date))}
-            onEdit={() => editRecord(record)}
-            onDelete={() => deleteEntry(record.id)}
-          />
-        ))
-      ) : (
-        <EmptyHistory message="Your saved weight measurements will appear here." />
-      )}
-      <Section>
-        <Text style={styles.infoText}>
-          Healthy weight change during pregnancy varies with pre-pregnancy BMI
-          and individual health. This tracker does not set a target or assess
-          whether weight change is appropriate; follow your clinician’s advice.
-        </Text>
-      </Section>
-    </HealthTrackerLayout>
-  );
-};
-
 const BloodPressureScreen = ({navigation}) => {
+  const styles = useHealthStyles();
   const {updateHealthData, hydrated, records} =
     useTrackerRecords('bloodPressureLogs');
   const [systolic, setSystolic] = useState('');
@@ -614,6 +396,7 @@ const BloodPressureScreen = ({navigation}) => {
 };
 
 const BloodSugarScreen = ({navigation}) => {
+  const styles = useHealthStyles();
   const {healthData, updateHealthData, hydrated, records} =
     useTrackerRecords('bloodSugarLogs');
   const [value, setValue] = useState('');
@@ -818,6 +601,7 @@ const BloodSugarScreen = ({navigation}) => {
 };
 
 const SymptomsTrackerScreen = ({navigation}) => {
+  const styles = useHealthStyles();
   const {updateHealthData, hydrated, records} =
     useTrackerRecords('symptomLogs');
   const [selectedSymptoms, setSelectedSymptoms] = useState([]);
@@ -827,6 +611,9 @@ const SymptomsTrackerScreen = ({navigation}) => {
   const [time, setTime] = useState(currentTime);
   const [notes, setNotes] = useState('');
   const [editingId, setEditingId] = useState(null);
+  // Red-flag safety: ticking a red symptom shows the red alert card.
+  const {logSafetyEvent, recordAction} = useSafetyEvents();
+  const [safetyAlert, setSafetyAlert] = useState(null);
 
   const toggleSymptom = symptom =>
     setSelectedSymptoms(current =>
@@ -909,6 +696,15 @@ const SymptomsTrackerScreen = ({navigation}) => {
       urgentSymptoms.length > 0 ||
       shouldEscalateSevereHeadache(symptoms, severity);
     resetForm();
+    const triage = triageSymptomLog({symptoms});
+    if (triage.level === 'red') {
+      const eventId = logSafetyEvent(triage, {
+        source: 'symptom_log',
+        message: symptoms.join(', '),
+      });
+      setSafetyAlert({result: triage, eventId});
+      return;
+    }
     if (urgent) {
       Alert.alert(
         'Please contact maternity care urgently',
@@ -1054,11 +850,26 @@ const SymptomsTrackerScreen = ({navigation}) => {
       ) : (
         <EmptyHistory message="Your saved symptom entries will appear here." />
       )}
+      <SafetyAlertModal
+        alert={safetyAlert}
+        onAction={action => recordAction(safetyAlert?.eventId, action)}
+        onAddContacts={() => {
+          setSafetyAlert(null);
+          navigation.navigate('Profile');
+        }}
+        onClose={() => {
+          if (safetyAlert) {
+            recordAction(safetyAlert.eventId, 'dismissed');
+          }
+          setSafetyAlert(null);
+        }}
+      />
     </HealthTrackerLayout>
   );
 };
 
 const MoodTrackerScreen = ({navigation}) => {
+  const styles = useHealthStyles();
   const {updateHealthData, hydrated, records} = useTrackerRecords('moodLogs');
   const [mood, setMood] = useState('');
   const [date, setDate] = useState(todayDisplayDate);
@@ -1242,6 +1053,7 @@ const MoodTrackerScreen = ({navigation}) => {
 };
 
 const WaterIntakeScreen = ({navigation}) => {
+  const styles = useHealthStyles();
   const {healthData, updateHealthData, hydrated, records} =
     useTrackerRecords('waterEntries');
   const [now, setNow] = useState(new Date());
@@ -1455,6 +1267,7 @@ const WaterIntakeScreen = ({navigation}) => {
 };
 
 const SleepTrackerScreen = ({navigation}) => {
+  const styles = useHealthStyles();
   const {updateHealthData, hydrated, records} = useTrackerRecords('sleepLogs');
   const [date, setDate] = useState(todayDisplayDate);
   const [startTime, setStartTime] = useState('');
@@ -1667,7 +1480,6 @@ const SleepTrackerScreen = ({navigation}) => {
 };
 
 export {
-  WeightTrackerScreen,
   BloodPressureScreen,
   BloodSugarScreen,
   SymptomsTrackerScreen,
@@ -1675,3 +1487,5 @@ export {
   WaterIntakeScreen,
   SleepTrackerScreen,
 };
+
+export {default as WeightTrackerScreen} from './WeightTrackerScreen';

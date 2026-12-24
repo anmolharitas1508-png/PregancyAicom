@@ -1,12 +1,13 @@
 import React, {useMemo, useState} from 'react';
 import {ActivityIndicator, Alert, Text, TextInput, TouchableOpacity, View} from 'react-native';
-import CalendarDatePicker from '../../components/CalendarDatePicker';
+import DateWheelField from '../../components/DateWheelField';
 import HealthEmptyState from '../../components/health/HealthEmptyState';
 import HealthInput from '../../components/health/HealthInput';
 import HealthTrackerLayout from '../../components/health/HealthTrackerLayout';
-import {healthStyles as styles} from '../../components/health/healthStyles';
+import {useHealthStyles} from '../../components/health/healthStyles';
 import MedicalRecordCard from '../../components/medical/MedicalRecordCard';
 import {useHealthData} from '../../state/HealthDataContext';
+import {useAppTheme} from '../../state/ThemeContext';
 import {formatDate, formatDisplayDate, parseDate, toStorageDate} from '../../utils/healthDates';
 import {
   filterMedicalNotes,
@@ -28,6 +29,8 @@ const emptyForm = () => ({
 });
 
 const MedicalNotesScreen = ({navigation}) => {
+  const styles = useHealthStyles();
+  const {colors: theme, isDark} = useAppTheme();
   const {healthData, updateHealthData, hydrated} = useHealthData();
   const [form, setForm] = useState(emptyForm());
   const [editingId, setEditingId] = useState(null);
@@ -104,7 +107,7 @@ const MedicalNotesScreen = ({navigation}) => {
         navigation={navigation}
         title="Medical notes"
         subtitle="Loading saved notes…">
-        <ActivityIndicator color="#D85A7F" />
+        <ActivityIndicator color={theme.pink} />
       </HealthTrackerLayout>
     );
   }
@@ -147,7 +150,8 @@ const MedicalNotesScreen = ({navigation}) => {
           })}
         </View>
         <Text style={styles.label}>Date</Text>
-        <CalendarDatePicker
+        <DateWheelField
+          variant="general"
           accessibilityLabel="Medical note date"
           maxDate={null}
           onChangeText={value => updateForm('date', value)}
@@ -197,7 +201,8 @@ const MedicalNotesScreen = ({navigation}) => {
         accessibilityLabel="Search medical notes"
         onChangeText={setQuery}
         placeholder="Search title, details, or category"
-        placeholderTextColor="#817783"
+        keyboardAppearance={isDark ? 'dark' : 'light'}
+        placeholderTextColor={theme.muted}
         style={styles.input}
         value={query}
       />

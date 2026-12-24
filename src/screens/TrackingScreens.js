@@ -2,6 +2,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import {
   Alert,
   Image,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
   SafeAreaView,
@@ -12,9 +13,22 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import {Check, ChevronLeft, ChevronRight} from 'lucide-react-native';
-import CalendarDatePicker from '../components/CalendarDatePicker';
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Info,
+  Send,
+  Sparkles,
+} from 'lucide-react-native';
+import DateWheelField from '../components/DateWheelField';
 import {useHealthData} from '../state/HealthDataContext';
+import AlertCard from '../components/safety/AlertCard';
+import {ALERT_TEXT} from '../config/redFlags';
+import {useSafetyEvents} from '../hooks/useSafetyEvents';
+import {useAppTheme} from '../state/ThemeContext';
+import {triageMessage} from '../utils/triage';
+import {getChatReply} from '../utils/chatFaq';
 import {
   addDays,
   daysBetween,
@@ -31,9 +45,15 @@ import {
   parseDate,
   toStorageDate,
 } from '../utils/healthDates';
+import {getTimeParts} from '../utils/reminders';
 import {
-  scheduleDailyReminder,
-} from '../utils/reminders';
+  MAX_WATER_TIMES,
+  normalizeNotificationPreferences,
+} from '../notifications/notificationPreferences';
+import {
+  calculatePregnancyProgress,
+  getPregnancyDueDate,
+} from '../utils/pregnancyCalculator';
 import AppointmentsScreen from './Medical/AppointmentsScreen';
 import MedicineReminderScreen from './Medical/MedicineReminderScreen';
 
@@ -66,48 +86,78 @@ const Page = ({
   contentStyle,
   keyboardAware = false,
   footer,
+  fixedHeader = false,
 }) => {
+  const {colors: theme} = useAppTheme();
+  const header = (
+    <>
+      {showBack ? (
+        <TouchableOpacity
+          accessibilityLabel="Go back"
+          accessibilityRole="button"
+          onPress={() => navigation.goBack()}
+          style={[
+            styles.pageBackButton,
+            {backgroundColor: theme.surface},
+          ]}>
+          <ChevronLeft size={22} color={theme.ink} />
+        </TouchableOpacity>
+      ) : null}
+      <Text
+        style={[
+          styles.pageTitle,
+          {color: theme.ink},
+          compactHeader && styles.logPeriodPageTitle,
+        ]}>
+        {title}
+      </Text>
+      <Text
+        style={[
+          styles.pageSubtitle,
+          {color: theme.muted},
+          compactHeader && styles.logPeriodPageSubtitle,
+          fixedHeader && styles.fixedPageSubtitle,
+        ]}>
+        {subtitle}
+      </Text>
+    </>
+  );
   const pageScroll = (
     <ScrollView
-      style={keyboardAware && styles.keyboardPageScroll}
-      contentContainerStyle={[styles.pageContent, contentStyle]}
+      style={[
+        keyboardAware && styles.keyboardPageScroll,
+        {backgroundColor: theme.background},
+      ]}
+      contentContainerStyle={[
+        styles.pageContent,
+        {backgroundColor: theme.background},
+        fixedHeader && styles.pageContentBelowHeader,
+        contentStyle,
+      ]}
+      keyboardDismissMode="on-drag"
+      keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}>
-      {!hideHeader ? (
-        <>
-          {showBack ? (
-            <TouchableOpacity
-              accessibilityLabel="Go back"
-              accessibilityRole="button"
-              onPress={() => navigation.goBack()}
-              style={styles.pageBackButton}>
-              <ChevronLeft size={22} color={colors.ink} />
-            </TouchableOpacity>
-          ) : null}
-          <Text
-            style={[
-              styles.pageTitle,
-              compactHeader && styles.logPeriodPageTitle,
-            ]}>
-            {title}
-          </Text>
-          <Text
-            style={[
-              styles.pageSubtitle,
-              compactHeader && styles.logPeriodPageSubtitle,
-            ]}>
-            {subtitle}
-          </Text>
-        </>
-      ) : null}
+      {!hideHeader && !fixedHeader ? header : null}
       {children}
     </ScrollView>
   );
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView
+      style={[styles.container, {backgroundColor: theme.background}]}>
+      {!hideHeader && fixedHeader ? (
+        <View
+          style={[
+            styles.fixedPageHeader,
+            {backgroundColor: theme.background, borderBottomColor: theme.border},
+          ]}>
+          {header}
+        </View>
+      ) : null}
       {keyboardAware ? (
         <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          keyboardVerticalOffset={Platform.OS === 'ios' ? 8 : 0}
           style={styles.keyboardPage}>
           {pageScroll}
           {footer}
@@ -119,33 +169,55 @@ const Page = ({
   );
 };
 
-const SectionTitle = ({children}) => (
-  <Text style={styles.sectionTitle}>{children}</Text>
-);
+const SectionTitle = ({children}) => {
+  const {colors: theme} = useAppTheme();
+  return <Text style={[styles.sectionTitle, {color: theme.ink}]}>{children}</Text>;
+};
 
-const PrimaryButton = ({title, onPress, disabled = false}) => (
-  <TouchableOpacity
-    accessibilityRole="button"
-    disabled={disabled}
-    onPress={onPress}
-    style={[styles.primaryButton, disabled && styles.disabledButton]}>
-    <Text style={styles.primaryButtonText}>{title}</Text>
-  </TouchableOpacity>
-);
+const PrimaryButton = ({title, onPress, disabled = false}) => {
+  const {colors: theme} = useAppTheme();
+  return (
+    <TouchableOpacity
+      accessibilityRole="button"
+      disabled={disabled}
+      onPress={onPress}
+      style={[
+        styles.primaryButton,
+        {backgroundColor: theme.pink},
+        disabled && styles.disabledButton,
+      ]}>
+      <Text style={styles.primaryButtonText}>{title}</Text>
+    </TouchableOpacity>
+  );
+};
 
-const Choice = ({label, selected, onPress}) => (
-  <TouchableOpacity
-    accessibilityRole="button"
-    accessibilityState={{selected}}
-    onPress={onPress}
-    style={[styles.choice, selected && styles.selectedChoice]}>
-    <Text style={[styles.choiceText, selected && styles.selectedChoiceText]}>
-      {label}
-    </Text>
-  </TouchableOpacity>
-);
+const Choice = ({label, selected, onPress}) => {
+  const {colors: theme} = useAppTheme();
+  return (
+    <TouchableOpacity
+      accessibilityRole="button"
+      accessibilityState={{selected}}
+      onPress={onPress}
+      style={[
+        styles.choice,
+        {
+          backgroundColor: selected ? theme.palePink : theme.surface,
+          borderColor: selected ? theme.pink : theme.border,
+        },
+      ]}>
+      <Text
+        style={[
+          styles.choiceText,
+          {color: selected ? theme.pink : theme.ink},
+        ]}>
+        {label}
+      </Text>
+    </TouchableOpacity>
+  );
+};
 
 const CycleScreenContent = ({navigation, route, calendarOnly = false}) => {
+  const {colors: theme, isDark} = useAppTheme();
   const {healthData, updateHealthData} = useHealthData();
   const isTtcTracker = healthData.userType === 'ttc';
   const isCalendarOnly = calendarOnly || route?.name === 'LogPeriod';
@@ -322,7 +394,7 @@ const CycleScreenContent = ({navigation, route, calendarOnly = false}) => {
     if (lastPeriodDate && (!lastPeriodIso || lastPeriodIso > today)) {
       Alert.alert(
         'Check last period date',
-        'Enter a valid date in DD/MM/YYYY format that is not in the future.',
+        'Enter a valid date in YYYY-MM-DD format that is not in the future.',
       );
       return;
     }
@@ -359,18 +431,24 @@ const CycleScreenContent = ({navigation, route, calendarOnly = false}) => {
   };
 
   const cycleSummaryCard = (
-    <View style={styles.cycleCard}>
-      <Text style={styles.cardEyebrow}>CURRENT CYCLE</Text>
-      <Text style={styles.cycleDay}>
+    <View
+      style={[
+        styles.cycleCard,
+        {backgroundColor: theme.surface, borderColor: theme.border},
+      ]}>
+      <Text style={[styles.cardEyebrow, {color: theme.pink}]}>
+        CURRENT CYCLE
+      </Text>
+      <Text style={[styles.cycleDay, {color: theme.ink}]}>
         {summary.cycleDay ? `Day ${summary.cycleDay}` : 'No period logged yet'}
       </Text>
-      <Text style={styles.cardSupporting}>
+      <Text style={[styles.cardSupporting, {color: theme.muted}]}>
         {summary.nextPeriod
           ? `Estimated next period: ${formatDisplayDate(summary.nextPeriod)}`
           : 'Log a period to start seeing cycle estimates.'}
       </Text>
       {summary.nextPeriod ? (
-        <Text style={styles.cardSupporting}>
+        <Text style={[styles.cardSupporting, {color: theme.muted}]}>
           {summary.delayedDays
             ? `${summary.delayedDays} days past estimate`
             : summary.daysUntilPeriod
@@ -379,11 +457,11 @@ const CycleScreenContent = ({navigation, route, calendarOnly = false}) => {
         </Text>
       ) : null}
       {summary.cycleDay && !isTtcTracker ? (
-        <Text style={styles.cardSupporting}>
+        <Text style={[styles.cardSupporting, {color: theme.muted}]}>
           Current cycle day: {summary.cycleDay}
         </Text>
       ) : null}
-      <Text style={styles.estimateNote}>
+      <Text style={[styles.estimateNote, {color: theme.muted}]}>
         Predictions are estimates, not guaranteed dates.
       </Text>
     </View>
@@ -391,34 +469,63 @@ const CycleScreenContent = ({navigation, route, calendarOnly = false}) => {
   const cycleSetupForm = (
     <>
       <SectionTitle>Cycle setup</SectionTitle>
-      <Text style={styles.inputLabel}>Last period start date</Text>
-      <CalendarDatePicker
+      <Text style={[styles.inputLabel, {color: theme.ink}]}>
+        Last period start date
+      </Text>
+      <DateWheelField
+        variant="past_recent"
         accessibilityLabel="Last period start date"
         onChangeText={setLastPeriodDate}
-        style={styles.input}
+        style={[
+          styles.input,
+          {
+            backgroundColor: theme.surface,
+            borderColor: theme.border,
+          },
+        ]}
         value={lastPeriodDate}
         maxDate={formatDate(new Date())}
       />
       <View style={styles.inputRow}>
         <View style={styles.inputColumn}>
-          <Text style={styles.inputLabel}>Cycle length (days)</Text>
+          <Text style={[styles.inputLabel, {color: theme.ink}]}>
+            Cycle length (days)
+          </Text>
           <TextInput
             keyboardType="number-pad"
+            keyboardAppearance={isDark ? 'dark' : 'light'}
             onChangeText={setCycleLength}
             placeholder="28"
-            placeholderTextColor={colors.muted}
-            style={styles.input}
+            placeholderTextColor={theme.muted}
+            style={[
+              styles.input,
+              {
+                backgroundColor: theme.surface,
+                borderColor: theme.border,
+                color: theme.ink,
+              },
+            ]}
             value={cycleLength}
           />
         </View>
         <View style={styles.inputColumn}>
-          <Text style={styles.inputLabel}>Bleeding (days)</Text>
+          <Text style={[styles.inputLabel, {color: theme.ink}]}>
+            Bleeding (days)
+          </Text>
           <TextInput
             keyboardType="number-pad"
+            keyboardAppearance={isDark ? 'dark' : 'light'}
             onChangeText={setPeriodDurationDays}
             placeholder="5"
-            placeholderTextColor={colors.muted}
-            style={styles.input}
+            placeholderTextColor={theme.muted}
+            style={[
+              styles.input,
+              {
+                backgroundColor: theme.surface,
+                borderColor: theme.border,
+                color: theme.ink,
+              },
+            ]}
             value={periodDurationDays}
           />
         </View>
@@ -452,6 +559,7 @@ const CycleScreenContent = ({navigation, route, calendarOnly = false}) => {
       <View
         style={[
           styles.calendarCard,
+          {backgroundColor: theme.surface, borderColor: theme.border},
           isCalendarOnly
             ? styles.logPeriodCalendarCard
             : useCycleCalendar
@@ -488,6 +596,7 @@ const CycleScreenContent = ({navigation, route, calendarOnly = false}) => {
           <Text
             style={[
               styles.calendarMonth,
+              {color: theme.ink},
               isCalendarOnly
                 ? styles.logPeriodCalendarMonth
                 : useCycleCalendar
@@ -529,6 +638,7 @@ const CycleScreenContent = ({navigation, route, calendarOnly = false}) => {
               key={day}
               style={[
                 styles.calendarWeekday,
+                {color: theme.muted},
                 isCalendarOnly
                   ? styles.logPeriodCalendarWeekday
                   : useCycleCalendar
@@ -680,6 +790,7 @@ const CycleScreenContent = ({navigation, route, calendarOnly = false}) => {
                           <Text
                             style={[
                               styles.calendarDayTextTtc,
+                              {color: theme.ink},
                               !inMonth && styles.calendarAdjacentDayTextTtc,
                               isFertileDay && styles.fertileCalendarDayTextTtc,
                               isExpectedPeriodDay &&
@@ -697,6 +808,7 @@ const CycleScreenContent = ({navigation, route, calendarOnly = false}) => {
                           <Text
                             style={[
                               styles.calendarDayText,
+                              {color: theme.ink},
                               styles.periodCalendarDayText,
                             ]}>
                             {day}
@@ -706,6 +818,7 @@ const CycleScreenContent = ({navigation, route, calendarOnly = false}) => {
                         <Text
                           style={[
                             styles.calendarDayText,
+                            {color: theme.ink},
                             isExpectedPeriodDay &&
                               styles.predictedCalendarDayText,
                           ]}>
@@ -1084,7 +1197,8 @@ export const PregnancyTestScreen = ({navigation}) => {
       />
       <SectionTitle>Log a test</SectionTitle>
       <Text style={styles.inputLabel}>Test date</Text>
-      <CalendarDatePicker
+      <DateWheelField
+        variant="general"
         accessibilityLabel="Pregnancy test date"
         onChangeText={setTestDate}
         style={styles.input}
@@ -1419,7 +1533,8 @@ export const PeriodEntryScreen = ({navigation, route}) => {
       }>
       <View style={styles.dateCard}>
         <Text style={styles.cardEyebrow}>PERIOD START DATE</Text>
-        <CalendarDatePicker
+        <DateWheelField
+          variant="general"
           accessibilityLabel="Period start date"
           onChangeText={value => {
             setStartDate(value);
@@ -1432,7 +1547,8 @@ export const PeriodEntryScreen = ({navigation, route}) => {
       </View>
 
       <Text style={styles.inputLabel}>End date (optional)</Text>
-      <CalendarDatePicker
+      <DateWheelField
+        variant="general"
         accessibilityLabel="Period end date"
         onChangeText={value => {
           setEndDate(value);
@@ -1532,14 +1648,14 @@ const hospitalBagItems = [
 ];
 
 export const PregnancyScreen = ({navigation}) => {
+  const {colors: theme} = useAppTheme();
   const {healthData, updateHealthData} = useHealthData();
-  const [dueDate, setDueDate] = useState(
-    formatDisplayDate(parseDate(healthData.pregnancyDueDate)),
-  );
+  const savedDueDate = formatDisplayDate(getPregnancyDueDate(healthData));
+  const [dueDate, setDueDate] = useState(savedDueDate);
   const [contractionStartedAt, setContractionStartedAt] = useState(null);
   const [contractionElapsed, setContractionElapsed] = useState(0);
   const contractionStartRef = useRef(null);
-  const progress = getPregnancyProgress(healthData.pregnancyDueDate);
+  const progress = calculatePregnancyProgress(healthData);
   const currentDate = new Date();
   const today = formatDate(currentDate);
   const todayUtc = new Date(
@@ -1561,6 +1677,10 @@ export const PregnancyScreen = ({navigation}) => {
   const packedItems = healthData.dailyTasks.hospitalBag || [];
 
   useEffect(() => {
+    setDueDate(savedDueDate);
+  }, [savedDueDate]);
+
+  useEffect(() => {
     if (!contractionStartedAt) {
       return undefined;
     }
@@ -1577,7 +1697,7 @@ export const PregnancyScreen = ({navigation}) => {
     if (!dueDateIso || !getPregnancyProgress(dueDateIso)) {
       Alert.alert(
         'Check the due date',
-        'Enter a valid estimated due date in DD/MM/YYYY format.',
+        'Enter a valid estimated due date in YYYY-MM-DD format.',
       );
       return;
     }
@@ -1654,22 +1774,24 @@ export const PregnancyScreen = ({navigation}) => {
       navigation={navigation}
       title="Baby development"
       subtitle="Follow weekly baby growth and pregnancy care tasks.">
-      <View style={styles.cycleCard}>
-        <Text style={styles.cardEyebrow}>YOUR PREGNANCY</Text>
-        <Text style={styles.cycleDay}>
+      <View style={[styles.cycleCard, {backgroundColor: theme.palePink}]}>
+        <Text style={[styles.cardEyebrow, {color: theme.pink}]}>
+          YOUR PREGNANCY
+        </Text>
+        <Text style={[styles.cycleDay, {color: theme.ink}]}>
           {progress ? `Week ${progress.week} · Day ${progress.day}` : 'Add your due date'}
         </Text>
-        <Text style={styles.cardSupporting}>
+        <Text style={[styles.cardSupporting, {color: theme.muted}]}>
           {progress
-            ? `${progress.trimester} trimester · Estimated due date ${formatDisplayDate(parseDate(healthData.pregnancyDueDate))}`
+            ? `${progress.trimester} trimester · Estimated due date ${formatDisplayDate(progress.dueDate)}`
             : 'Your due date helps estimate pregnancy week and trimester.'}
         </Text>
         {progress ? (
           <>
-            <Text style={styles.cardSupporting}>
+            <Text style={[styles.cardSupporting, {color: theme.muted}]}>
               Baby size: about the size of {babySize}. Comparison is approximate.
             </Text>
-            <Text style={styles.cardSupporting}>
+            <Text style={[styles.cardSupporting, {color: theme.muted}]}>
               {daysUntilDue >= 0
                 ? `${daysUntilDue} days until your due date`
                 : `${Math.abs(daysUntilDue)} days past your estimated due date`}
@@ -1677,11 +1799,17 @@ export const PregnancyScreen = ({navigation}) => {
             <View
               accessibilityLabel={`${Math.round(trimesterProgress * 100)} percent through the ${progress.trimester} trimester`}
               accessibilityRole="progressbar"
-              style={styles.trimesterProgressTrack}>
+              style={[
+                styles.trimesterProgressTrack,
+                {backgroundColor: theme.border},
+              ]}>
               <View
                 style={[
                   styles.trimesterProgressFill,
-                  {width: `${trimesterProgress * 100}%`},
+                  {
+                    width: `${trimesterProgress * 100}%`,
+                    backgroundColor: theme.pink,
+                  },
                 ]}
               />
             </View>
@@ -1690,28 +1818,32 @@ export const PregnancyScreen = ({navigation}) => {
       </View>
 
       <SectionTitle>Estimated due date</SectionTitle>
-      <CalendarDatePicker
+      <DateWheelField
+        variant="future"
         accessibilityLabel="Estimated pregnancy due date"
         onChangeText={setDueDate}
-        style={styles.input}
+        style={[
+          styles.input,
+          {backgroundColor: theme.surface, borderColor: theme.border},
+        ]}
         value={dueDate}
         maxDate={null}
       />
       <PrimaryButton title="Save due date" onPress={saveDueDate} />
-      <View style={styles.infoCard}>
-        <Text style={styles.infoText}>
+      <View style={[styles.infoCard, {backgroundColor: theme.surface}]}>
+        <Text style={[styles.infoText, {color: theme.muted}]}>
           Pregnancy dates are estimates. Confirm your dates and care plan with your healthcare professional.
         </Text>
       </View>
 
       <SectionTitle>This week</SectionTitle>
-      <View style={styles.listCard}>
-        <Text style={styles.listTitle}>
+      <View style={[styles.listCard, {backgroundColor: theme.surface}]}>
+        <Text style={[styles.listTitle, {color: theme.ink}]}>
           {progress
             ? `Week ${progress.week} · ${progress.trimester} trimester`
             : 'Your weekly update will appear here'}
         </Text>
-        <Text style={styles.listSubtitle}>
+        <Text style={[styles.listSubtitle, {color: theme.muted}]}>
           {progress
             ? weeklyTips[Math.floor((progress.week - 1) / 4) % weeklyTips.length]
             : 'Add a due date to see your week and trimester.'}
@@ -1732,16 +1864,26 @@ export const PregnancyScreen = ({navigation}) => {
             accessibilityState={{checked}}
             onPress={() => toggleTask(task.id)}
             style={styles.checkRow}>
-            <View style={[styles.checkbox, checked && styles.checkboxSelected]}>
+            <View
+              style={[
+                styles.checkbox,
+                {borderColor: theme.border},
+                checked && {
+                  backgroundColor: theme.green,
+                  borderColor: theme.green,
+                },
+              ]}>
               {checked && <Check size={14} color={colors.surface} strokeWidth={3} />}
             </View>
-            <Text style={styles.checkLabel}>{task.title}</Text>
+            <Text style={[styles.checkLabel, {color: theme.ink}]}>
+              {task.title}
+            </Text>
           </TouchableOpacity>
         );
       })}
 
       <SectionTitle>Hospital bag checklist</SectionTitle>
-      <Text style={styles.cardSupporting}>
+      <Text style={[styles.cardSupporting, {color: theme.muted}]}>
         A preparation checklist only; choose items that suit your care plan.
       </Text>
       {hospitalBagItems.map(item => {
@@ -1753,48 +1895,64 @@ export const PregnancyScreen = ({navigation}) => {
             accessibilityState={{checked}}
             onPress={() => toggleHospitalBagItem(item)}
             style={styles.checkRow}>
-            <View style={[styles.checkbox, checked && styles.checkboxSelected]}>
+            <View
+              style={[
+                styles.checkbox,
+                {borderColor: theme.border},
+                checked && {
+                  backgroundColor: theme.green,
+                  borderColor: theme.green,
+                },
+              ]}>
               {checked && <Check size={14} color={colors.surface} strokeWidth={3} />}
             </View>
-            <Text style={styles.checkLabel}>{item}</Text>
+            <Text style={[styles.checkLabel, {color: theme.ink}]}>
+              {item}
+            </Text>
           </TouchableOpacity>
         );
       })}
 
       <SectionTitle>Contraction timer</SectionTitle>
-      <View style={styles.infoCard}>
-        <Text style={styles.infoText}>
+      <View style={[styles.infoCard, {backgroundColor: theme.surface}]}>
+        <Text style={[styles.infoText, {color: theme.muted}]}>
           This is a personal timing log, not a way to assess labour or decide
           when to seek care. Follow your clinician’s guidance and contact them
           with concerns.
         </Text>
       </View>
       <View style={styles.statsRow}>
-        <View style={styles.statCard}>
-          <Text style={styles.statValue}>
+        <View style={[styles.statCard, {backgroundColor: theme.surface}]}>
+          <Text style={[styles.statValue, {color: theme.ink}]}>
             {Math.floor(contractionElapsed / 60)
               .toString()
               .padStart(2, '0')}
             :{(contractionElapsed % 60).toString().padStart(2, '0')}
           </Text>
-          <Text style={styles.statLabel}>
+          <Text style={[styles.statLabel, {color: theme.muted}]}>
             {contractionStartedAt ? 'Current duration' : 'Timer stopped'}
           </Text>
         </View>
-        <TouchableOpacity style={styles.statCard} onPress={toggleContractionTimer}>
-          <Text style={styles.statValue}>
+        <TouchableOpacity
+          style={[styles.statCard, {backgroundColor: theme.surface}]}
+          onPress={toggleContractionTimer}>
+          <Text style={[styles.statValue, {color: theme.ink}]}>
             {contractionStartedAt ? '■ Stop' : '▶ Start'}
           </Text>
-          <Text style={styles.statLabel}>Contraction timer</Text>
+          <Text style={[styles.statLabel, {color: theme.muted}]}>
+            Contraction timer
+          </Text>
         </TouchableOpacity>
       </View>
       {(healthData.dailyLogs[today]?.contractions || []).slice(-5).reverse().map(
         (contraction, index) => (
-          <View key={`${contraction.startedAt}-${index}`} style={styles.listCard}>
-            <Text style={styles.listTitle}>
+          <View
+            key={`${contraction.startedAt}-${index}`}
+            style={[styles.listCard, {backgroundColor: theme.surface}]}>
+            <Text style={[styles.listTitle, {color: theme.ink}]}>
               {formatDisplayDate(parseDate(today))} · {contraction.durationSeconds}s
             </Text>
-            <Text style={styles.listSubtitle}>
+            <Text style={[styles.listSubtitle, {color: theme.muted}]}>
               {contraction.intervalMinutes
                 ? `${contraction.intervalMinutes} min since previous start`
                 : 'First contraction logged today'}
@@ -1806,25 +1964,33 @@ export const PregnancyScreen = ({navigation}) => {
       <SectionTitle>Baby movement</SectionTitle>
       {progress?.week >= 28 ? (
         <>
-          <View style={styles.infoCard}>
-            <Text style={styles.infoText}>
+          <View style={[styles.infoCard, {backgroundColor: theme.surface}]}>
+            <Text style={[styles.infoText, {color: theme.muted}]}>
               Ask your clinician whether movement tracking is right for you and what method to use. This counter is only a personal log and does not assess your baby’s health.
             </Text>
           </View>
           <View style={styles.statsRow}>
-            <View style={styles.statCard}>
-              <Text style={styles.statValue}>{kicks}</Text>
-              <Text style={styles.statLabel}>Movements logged today</Text>
+            <View style={[styles.statCard, {backgroundColor: theme.surface}]}>
+              <Text style={[styles.statValue, {color: theme.ink}]}>
+                {kicks}
+              </Text>
+              <Text style={[styles.statLabel, {color: theme.muted}]}>
+                Movements logged today
+              </Text>
             </View>
-            <TouchableOpacity style={styles.statCard} onPress={addKick}>
-              <Text style={styles.statValue}>＋ Add</Text>
-              <Text style={styles.statLabel}>Log movement</Text>
+            <TouchableOpacity
+              style={[styles.statCard, {backgroundColor: theme.surface}]}
+              onPress={addKick}>
+              <Text style={[styles.statValue, {color: theme.ink}]}>＋ Add</Text>
+              <Text style={[styles.statLabel, {color: theme.muted}]}>
+                Log movement
+              </Text>
             </TouchableOpacity>
           </View>
         </>
       ) : (
-        <View style={styles.infoCard}>
-          <Text style={styles.infoText}>
+        <View style={[styles.infoCard, {backgroundColor: theme.surface}]}>
+          <Text style={[styles.infoText, {color: theme.muted}]}>
             Movement logging is not enabled yet. Ask your clinician when tracking is appropriate for your pregnancy.
           </Text>
         </View>
@@ -1864,7 +2030,7 @@ export const RecoveryScreen = ({navigation}) => {
     if (!deliveryDateIso || deliveryDateIso > today) {
       Alert.alert(
         'Check the delivery date',
-        'Enter a valid date in DD/MM/YYYY format that is today or earlier.',
+        'Enter a valid date in YYYY-MM-DD format that is today or earlier.',
       );
       return;
     }
@@ -1901,7 +2067,8 @@ export const RecoveryScreen = ({navigation}) => {
       </View>
 
       <SectionTitle>Delivery date</SectionTitle>
-      <CalendarDatePicker
+      <DateWheelField
+        variant="general"
         accessibilityLabel="Delivery date"
         onChangeText={setDeliveryDate}
         style={styles.input}
@@ -1979,6 +2146,7 @@ const dailyTasks = [
 ];
 
 export const RemindersScreen = ({navigation}) => {
+  const {colors: theme, isDark} = useAppTheme();
   const {healthData, updateHealthData} = useHealthData();
   const today = formatDate(new Date());
   const dailyLog = healthData.dailyLogs[today] || {};
@@ -2016,21 +2184,30 @@ export const RemindersScreen = ({navigation}) => {
     Alert.alert('Saved', 'Your daily wellness log has been saved on this device.');
   };
 
-  const setWaterReminder = async () => {
-    try {
-      await scheduleDailyReminder(
-        'water-reminder',
-        'Hydration check-in',
-        'Take a moment to drink water if you need it.',
-        waterTime,
-      );
-      Alert.alert('Reminder set', `A daily reminder is scheduled for ${waterTime}.`);
-    } catch (error) {
-      Alert.alert(
-        'Reminder unavailable',
-        error instanceof Error ? error.message : 'Could not schedule the reminder.',
-      );
+  const setWaterReminder = () => {
+    const parts = getTimeParts(waterTime);
+    if (!parts) {
+      Alert.alert('Reminder unavailable', 'Enter a valid reminder time, such as 10:00 AM.');
+      return;
     }
+    const hours12 = parts.hours % 12 || 12;
+    const time = `${`${hours12}`.padStart(2, '0')}:${`${parts.minutes}`.padStart(2, '0')} ${parts.hours < 12 ? 'AM' : 'PM'}`;
+    const current = normalizeNotificationPreferences(healthData.notificationPreferences);
+    if (!current.waterTimes.includes(time) && current.waterTimes.length >= MAX_WATER_TIMES) {
+      Alert.alert('Up to four a day', 'Remove a water reminder time in Notification settings first.');
+      return;
+    }
+    updateHealthData('notificationPreferences', saved => {
+      const prefs = normalizeNotificationPreferences(saved);
+      return {
+        ...prefs,
+        enabled: true,
+        waterTimes: prefs.waterTimes.includes(time) ? prefs.waterTimes : [...prefs.waterTimes, time],
+        categories: {...prefs.categories, water: true},
+        updatedAt: new Date().toISOString(),
+      };
+    });
+    Alert.alert('Reminder set', `A daily water reminder is set for ${time.replace(/^0/, '')}. Change it any time in Notification settings.`);
   };
 
   const addWater = () => {
@@ -2058,78 +2235,164 @@ export const RemindersScreen = ({navigation}) => {
             accessibilityState={{checked}}
             onPress={() => toggleTask(task.id)}
             style={styles.checkRow}>
-            <View style={[styles.checkbox, checked && styles.checkboxSelected]}>
-              {checked && <Check size={14} color={colors.surface} strokeWidth={3} />}
+            <View
+              style={[
+                styles.checkbox,
+                {borderColor: theme.border},
+                checked && {
+                  backgroundColor: theme.green,
+                  borderColor: theme.green,
+                },
+              ]}>
+              {checked && <Check size={14} color="#FFFFFF" strokeWidth={3} />}
             </View>
-            <Text style={styles.checkLabel}>{task.title}</Text>
+            <Text style={[styles.checkLabel, {color: theme.ink}]}>
+              {task.title}
+            </Text>
           </TouchableOpacity>
         );
       })}
 
       <SectionTitle>Water check-in</SectionTitle>
-      <View style={styles.statsRow}>
-        <View style={styles.statCard}>
-          <Text style={styles.statValue}>{dailyLog.waterGlasses || 0}</Text>
-          <Text style={styles.statLabel}>Glasses logged today</Text>
+      <View
+        testID="water-check-in-card"
+        style={[
+          styles.waterCheckInCard,
+          {backgroundColor: theme.surface, borderColor: theme.border},
+        ]}>
+        <View style={styles.statsRow}>
+          <View
+            style={[
+              styles.statCard,
+              {
+                backgroundColor: theme.background,
+                borderColor: theme.border,
+              },
+              styles.waterCheckInStatCard,
+            ]}>
+            <Text style={[styles.statValue, {color: theme.ink}]}>
+              {dailyLog.waterGlasses || 0}
+            </Text>
+            <Text style={[styles.statLabel, {color: theme.muted}]}>
+              Glasses logged today
+            </Text>
+          </View>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Log a glass of water"
+            style={[
+              styles.statCard,
+              {
+                backgroundColor: theme.background,
+                borderColor: theme.border,
+              },
+              styles.waterCheckInStatCard,
+            ]}
+            onPress={addWater}>
+            <Text style={[styles.statValue, {color: theme.ink}]}>＋ Add</Text>
+            <Text style={[styles.statLabel, {color: theme.muted}]}>
+              Log a glass
+            </Text>
+          </TouchableOpacity>
         </View>
-        <TouchableOpacity style={styles.statCard} onPress={addWater}>
-          <Text style={styles.statValue}>＋ Add</Text>
-          <Text style={styles.statLabel}>Log a glass</Text>
-        </TouchableOpacity>
+        <TextInput
+          accessibilityLabel="Water reminder time"
+          keyboardAppearance={isDark ? 'dark' : 'light'}
+          onChangeText={setWaterTime}
+          placeholder="Reminder time (e.g. 10:00 AM)"
+          placeholderTextColor={theme.muted}
+          style={[
+            styles.input,
+            styles.stackedInput,
+            {
+              backgroundColor: theme.background,
+              borderColor: theme.border,
+              color: theme.ink,
+            },
+          ]}
+          value={waterTime}
+        />
+        <PrimaryButton
+          title="Set daily water reminder"
+          onPress={setWaterReminder}
+        />
       </View>
-      <TextInput
-        onChangeText={setWaterTime}
-        placeholder="Reminder time (e.g. 10:00 AM)"
-        placeholderTextColor={colors.muted}
-        style={[styles.input, styles.stackedInput]}
-        value={waterTime}
-      />
-      <PrimaryButton title="Set daily water reminder" onPress={setWaterReminder} />
 
       <SectionTitle>Sleep & movement</SectionTitle>
-      <Text style={styles.inputLabel}>Hours slept</Text>
+      <Text style={[styles.inputLabel, {color: theme.ink}]}>Hours slept</Text>
       <TextInput
+        keyboardAppearance={isDark ? 'dark' : 'light'}
         keyboardType="decimal-pad"
         onChangeText={setSleepHours}
         placeholder="e.g. 7.5"
-        placeholderTextColor={colors.muted}
-        style={styles.input}
+        placeholderTextColor={theme.muted}
+        style={[
+          styles.input,
+          {
+            backgroundColor: theme.surface,
+            borderColor: theme.border,
+            color: theme.ink,
+          },
+        ]}
         value={sleepHours}
       />
-      <Text style={[styles.inputLabel, styles.stackedLabel]}>Movement minutes</Text>
+      <Text
+        style={[
+          styles.inputLabel,
+          styles.stackedLabel,
+          {color: theme.ink},
+        ]}>
+        Movement minutes
+      </Text>
       <TextInput
+        keyboardAppearance={isDark ? 'dark' : 'light'}
         keyboardType="number-pad"
         onChangeText={setExerciseMinutes}
         placeholder="e.g. 20"
-        placeholderTextColor={colors.muted}
-        style={styles.input}
+        placeholderTextColor={theme.muted}
+        style={[
+          styles.input,
+          {
+            backgroundColor: theme.surface,
+            borderColor: theme.border,
+            color: theme.ink,
+          },
+        ]}
         value={exerciseMinutes}
       />
       <PrimaryButton title="Save daily log" onPress={saveWellness} />
 
       <SectionTitle>Care reminders</SectionTitle>
       <TouchableOpacity
-        style={styles.listCard}
+        style={[
+          styles.listCard,
+          {backgroundColor: theme.surface, borderColor: theme.border},
+        ]}
         onPress={() => navigation.navigate('Appointment')}>
-        <Text style={styles.listTitle}>Appointments</Text>
-        <Text style={styles.listSubtitle}>
+        <Text style={[styles.listTitle, {color: theme.ink}]}>Appointments</Text>
+        <Text style={[styles.listSubtitle, {color: theme.muted}]}>
           {healthData.appointments.length
             ? `${healthData.appointments.length} appointment(s) saved · reminders can be scheduled when adding a date and time`
             : 'Add an appointment to schedule a reminder'}
         </Text>
       </TouchableOpacity>
       <TouchableOpacity
-        style={styles.listCard}
+        style={[
+          styles.listCard,
+          {backgroundColor: theme.surface, borderColor: theme.border},
+        ]}
         onPress={() => navigation.navigate('Medicines')}>
-        <Text style={styles.listTitle}>Doctor-approved supplements</Text>
-        <Text style={styles.listSubtitle}>
+        <Text style={[styles.listTitle, {color: theme.ink}]}>
+          Doctor-approved supplements
+        </Text>
+        <Text style={[styles.listSubtitle, {color: theme.muted}]}>
           {healthData.medicines.length
             ? `${healthData.medicines.length} schedule(s) saved`
             : 'Add a supplement and time to set a daily reminder'}
         </Text>
       </TouchableOpacity>
-      <View style={styles.infoCard}>
-        <Text style={styles.infoText}>
+      <View style={[styles.infoCard, {backgroundColor: theme.surface}]}>
+        <Text style={[styles.infoText, {color: theme.muted}]}>
           Reminders are stored on this device. Follow your care team’s advice for supplements, exercise, and hydration.
         </Text>
       </View>
@@ -2137,133 +2400,312 @@ export const RemindersScreen = ({navigation}) => {
   );
 };
 
-const faqResponses = {
-  pregnancy: {
-    en: 'Pregnancy timelines and symptoms vary. Your clinician can give advice based on your pregnancy and confirm dates. Contact them if you have questions or notice a concerning change.',
-    hi: 'Pregnancy ka timeline aur symptoms har vyakti mein alag ho sakte hain. Aapke clinician aapki pregnancy ke hisaab se salah aur dates confirm kar sakte hain. Koi chinta ya badlav ho to unse sampark karein.',
+const CHAT_COPY = {
+  en: {
+    title: 'AI Pregnancy Assistant',
+    status: 'Online · Pregnancy education',
+    statusWithWeek: week => `Online · Week ${week} guidance`,
+    welcomeTitle: 'Hi! How can I help today?',
+    welcomeText:
+      'Ask about pregnancy, baby development, symptoms or nutrition. I share education, not diagnosis or prescriptions.',
+    suggestionHeading: 'Try asking',
+    suggestions: [
+      'How is my baby developing this week?',
+      'What foods are good during pregnancy?',
+      'Is mild back pain normal in pregnancy?',
+      'How can I sleep better while pregnant?',
+    ],
+    placeholder: 'Type your question…',
+    send: 'Send question',
+    disclaimer:
+      'Educational only, not a medical service. For severe pain, heavy bleeding, trouble breathing, fainting or any emergency, get urgent local medical help.',
   },
-  nutrition: {
-    en: 'Nutrition needs vary by person and life stage. Choose guidance from a qualified healthcare professional, especially during pregnancy or while breastfeeding. I cannot recommend supplements or prescribe treatment.',
-    hi: 'Nutrition ki zaroorat har vyakti aur life stage mein alag hoti hai. Pregnancy ya breastfeeding ke dauran qualified healthcare professional se salah lein. Main supplement ya treatment prescribe nahi kar sakta/sakti.',
+  hi: {
+    title: 'गर्भावस्था सहायक',
+    status: 'Online · Pregnancy jaankari',
+    statusWithWeek: week => `Online · Week ${week} ki jaankari`,
+    welcomeTitle: 'Namaste! Aaj kya jaanna chahengi?',
+    welcomeText:
+      'Pregnancy, baby development, symptoms ya nutrition ke baare mein poochhein. Yeh sirf jaankari hai, diagnosis ya dawa nahi.',
+    suggestionHeading: 'Yeh pooch sakti hain',
+    suggestions: [
+      'Is hafte baby ka vikas kaisa hota hai?',
+      'Pregnancy mein kya khana accha hai?',
+      'Kya pregnancy mein halka kamar dard normal hai?',
+      'Pregnancy mein acchi neend kaise lein?',
+    ],
+    placeholder: 'Apna sawaal likhein…',
+    send: 'Sawaal bhejein',
+    disclaimer:
+      'Yeh sirf jaankari ke liye hai, medical service nahi. Tez dard, bahut bleeding, saans ki dikkat, behoshi ya emergency mein turant local medical madad lein.',
   },
-  emergency: {
-    en: 'This may need urgent medical attention. Contact your local emergency service or healthcare team now. Do not rely on this chat for urgent care.',
-    hi: 'Is situation mein turant medical madad ki zaroorat ho sakti hai. Abhi local emergency service ya healthcare team se sampark karein. Emergency mein is chat par bharosa na karein.',
-  },
-  general: {
-    en: 'I can share general pregnancy and wellness education. I cannot diagnose symptoms or prescribe medicine. If you have a personal health concern, please contact your healthcare professional.',
-    hi: 'Main pregnancy aur wellness se judi saamanya jaankari de sakta/sakti hoon. Main diagnosis ya dawa prescribe nahi kar sakta/sakti. Personal health concern ke liye apne healthcare professional se sampark karein.',
-  },
-};
-
-const getFaqTopic = question => {
-  const text = question.toLowerCase();
-  if (
-    /severe pain|heavy bleeding|trouble breathing|can't breathe|faint|seene mein dard|saans nahi|bahut zyada bleeding|behosh|tez dard|तेज दर्द|बहुत खून|सांस लेने में|बेहोश/.test(text)
-  ) {
-    return 'emergency';
-  }
-  if (/pregnan|pregnancy|baby|pregnancy week|garbh|गर्भ|बच्चे/.test(text)) {
-    return 'pregnancy';
-  }
-  if (/nutrition|food|diet|vitamin|supplement|खाना|पोषण|विटामिन/.test(text)) {
-    return 'nutrition';
-  }
-  return 'general';
 };
 
 export const HealthChatScreen = ({navigation}) => {
+  const {colors: theme, isDark} = useAppTheme();
   const [language, setLanguage] = useState('en');
   const [question, setQuestion] = useState('');
   const [messages, setMessages] = useState([]);
+  const chatScrollRef = useRef(null);
+  const chatBodyRef = useRef(null);
+  const [keyboardInset, setKeyboardInset] = useState(0);
 
-  const sendMessage = () => {
-    const text = question.trim();
+  useEffect(() => {
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+    const showSub = Keyboard.addListener(showEvent, event => {
+      const keyboardTop = event.endCoordinates.screenY;
+      chatBodyRef.current?.measureInWindow((_x, y, _width, height) => {
+        setKeyboardInset(Math.max(0, Math.round(y + height - keyboardTop)));
+        requestAnimationFrame(() =>
+          chatScrollRef.current?.scrollToEnd({animated: true}),
+        );
+      });
+    });
+    const hideSub = Keyboard.addListener(hideEvent, () => setKeyboardInset(0));
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+  const {healthData} = useHealthData();
+  const {logSafetyEvent, recordAction} = useSafetyEvents();
+
+  const pendingRedEvent = useRef(null);
+  const week = getPregnancyProgress(healthData.pregnancyDueDate)?.week ?? null;
+
+  const sendMessage = override => {
+    const text = (typeof override === 'string' ? override : question).trim();
     if (!text) {
       return;
     }
-    const topic = getFaqTopic(text);
-    setMessages(current => [
-      ...current,
-      {id: `${Date.now()}-user`, sender: 'user', text},
-      {id: `${Date.now()}-faq`, sender: 'assistant', text: faqResponses[topic][language]},
-    ]);
+    const stamp = Date.now();
+    const result = triageMessage({message: text, pregnancyWeek: week, language});
+    const added = [{id: `${stamp}-user`, sender: 'user', text}];
+
+    if (result.level !== 'green') {
+      const eventId = logSafetyEvent(result, {message: text, source: 'chat', week});
+      added.push({id: `${stamp}-alert`, sender: 'alert', result, eventId});
+      if (result.level === 'red') {
+        pendingRedEvent.current = eventId;
+      }
+    }
+    if (result.level !== 'red') {
+      const reply =
+        result.level === 'amber'
+          ? ALERT_TEXT.amber.reply[language]
+          : getChatReply({question: text, language, week});
+      const reminder = pendingRedEvent.current
+        ? `${ALERT_TEXT.red.reminder[language]}\n\n`
+        : '';
+      added.push({id: `${stamp}-faq`, sender: 'assistant', text: reminder + reply});
+    }
+
+    setMessages(current => [...current, ...added]);
     setQuestion('');
   };
 
+  const handleAlertAction = (eventId, action) => {
+    recordAction(eventId, action);
+    if (pendingRedEvent.current === eventId) {
+      pendingRedEvent.current = null;
+    }
+  };
+
+  const copy = CHAT_COPY[language];
+
   return (
-    <Page
-      navigation={navigation}
-      title={language === 'en' ? 'AI Pregnancy Assistant' : 'गर्भावस्था सहायक'}
-      subtitle={
-        language === 'en'
-          ? 'Pregnancy education in English and Hindi. No diagnosis or prescriptions.'
-          : 'Hindi aur English mein pregnancy se judi jaankari. Diagnosis ya dawa nahi.'
-      }
-      keyboardAware
-      footer={
-        <View style={styles.chatComposer}>
-          <TextInput
-            multiline
-            onChangeText={setQuestion}
-            onSubmitEditing={sendMessage}
-            placeholder={language === 'en' ? 'Type your question' : 'Apna sawaal likhein'}
-            placeholderTextColor={colors.muted}
-            style={[styles.input, styles.multilineInput]}
-            value={question}
-          />
-          <PrimaryButton
-            title={language === 'en' ? 'Ask' : 'Poochhein'}
-            disabled={!question.trim()}
-            onPress={sendMessage}
-          />
+    <SafeAreaView style={[styles.container, {backgroundColor: theme.background}]}>
+      <View
+        style={[
+          styles.chatHeader,
+          {backgroundColor: theme.background, borderBottomColor: theme.border},
+        ]}>
+        <View style={[styles.chatAvatarLarge, {backgroundColor: theme.iconTile}]}>
+          <Sparkles color={theme.iconTileInk} size={22} strokeWidth={2} />
         </View>
-      }>
-      <Image
-        accessibilityLabel="AI health assistant and chat illustration"
-        source={healthChatIcon}
-        style={styles.screenIllustration}
-      />
-      <View style={styles.choiceWrap}>
-        <Choice
-          label="English"
-          selected={language === 'en'}
-          onPress={() => setLanguage('en')}
-        />
-        <Choice
-          label="हिन्दी"
-          selected={language === 'hi'}
-          onPress={() => setLanguage('hi')}
-        />
-      </View>
-      <View style={styles.chatCard}>
-        {messages.length === 0 ? (
-          <Text style={styles.listSubtitle}>
-            {language === 'en'
-              ? 'Ask about pregnancy, baby development, symptoms, or nutrition.'
-              : 'Pregnancy, baby development, symptoms ya nutrition ke baare mein poochhein.'}
+        <View style={styles.chatHeaderCopy}>
+          <Text numberOfLines={1} style={[styles.chatHeaderTitle, {color: theme.ink}]}>
+            {copy.title}
           </Text>
-        ) : (
-          messages.map(message => (
-            <View
-              key={message.id}
-              style={[
-                styles.chatBubble,
-                message.sender === 'user' && styles.userChatBubble,
-              ]}>
-              <Text style={styles.chatText}>{message.text}</Text>
+          <View style={styles.chatStatusRow}>
+            <View style={[styles.chatStatusDot, {backgroundColor: theme.green}]} />
+            <Text numberOfLines={1} style={[styles.chatHeaderSubtitle, {color: theme.muted}]}>
+              {week ? copy.statusWithWeek(week) : copy.status}
+            </Text>
+          </View>
+        </View>
+        <View style={[styles.chatLanguageToggle, {backgroundColor: theme.surface, borderColor: theme.border}]}>
+          {[
+            {value: 'en', label: 'EN'},
+            {value: 'hi', label: 'हि'},
+          ].map(option => {
+            const selected = language === option.value;
+            return (
+              <TouchableOpacity
+                key={option.value}
+                accessibilityRole="button"
+                accessibilityLabel={option.value === 'en' ? 'English' : 'Hindi'}
+                accessibilityState={{selected}}
+                onPress={() => setLanguage(option.value)}
+                style={[
+                  styles.chatLanguageOption,
+                  selected && {backgroundColor: theme.pink},
+                ]}>
+                <Text
+                  style={[
+                    styles.chatLanguageText,
+                    {color: selected ? '#FFFFFF' : theme.muted},
+                  ]}>
+                  {option.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </View>
+
+      <View
+        ref={chatBodyRef}
+        style={[styles.keyboardPage, {paddingBottom: keyboardInset}]}>
+        <ScrollView
+          ref={chatScrollRef}
+          style={styles.keyboardPageScroll}
+          contentContainerStyle={styles.chatList}
+          keyboardDismissMode="on-drag"
+          keyboardShouldPersistTaps="handled"
+          onContentSizeChange={() => {
+            if (messages.length > 0) {
+              chatScrollRef.current?.scrollToEnd({animated: true});
+            }
+          }}
+          showsVerticalScrollIndicator={false}>
+          {messages.length === 0 ? (
+            <View style={styles.chatWelcome}>
+              <Image
+                accessibilityLabel="AI health assistant and chat illustration"
+                source={healthChatIcon}
+                style={styles.chatWelcomeImage}
+              />
+              <Text style={[styles.chatWelcomeTitle, {color: theme.ink}]}>
+                {copy.welcomeTitle}
+              </Text>
+              <Text style={[styles.chatWelcomeText, {color: theme.muted}]}>
+                {copy.welcomeText}
+              </Text>
+              <Text style={[styles.chatSuggestionHeading, {color: theme.ink}]}>
+                {copy.suggestionHeading}
+              </Text>
+              <View style={styles.chatSuggestions}>
+                {copy.suggestions.map(suggestion => (
+                  <TouchableOpacity
+                    key={suggestion}
+                    accessibilityRole="button"
+                    onPress={() => sendMessage(suggestion)}
+                    style={[
+                      styles.chatSuggestion,
+                      {backgroundColor: theme.surface, borderColor: theme.border},
+                    ]}>
+                    <Text style={[styles.chatSuggestionText, {color: theme.ink}]}>
+                      {suggestion}
+                    </Text>
+                    <ChevronRight color={theme.pink} size={16} />
+                  </TouchableOpacity>
+                ))}
+              </View>
             </View>
-          ))
-        )}
+          ) : (
+            messages.map(message => {
+              if (message.sender === 'alert') {
+                return (
+                  <View key={message.id} style={styles.chatAlertWrap}>
+                    <AlertCard
+                      result={message.result}
+                      language={language}
+                      vibrateOnShow
+                      onAction={action => handleAlertAction(message.eventId, action)}
+                      onAddContacts={() => navigation.navigate('Profile')}
+                      onLogBp={() => navigation.navigate('BloodPressure')}
+                    />
+                  </View>
+                );
+              }
+              const fromUser = message.sender === 'user';
+              return (
+                <View
+                  key={message.id}
+                  style={[styles.chatMessageRow, fromUser && styles.chatMessageRowUser]}>
+                  {!fromUser ? (
+                    <View style={[styles.chatAvatarSmall, {backgroundColor: theme.iconTile}]}>
+                      <Sparkles color={theme.iconTileInk} size={14} strokeWidth={2.2} />
+                    </View>
+                  ) : null}
+                  <View
+                    style={[
+                      styles.chatMessageBubble,
+                      fromUser
+                        ? [styles.chatMessageBubbleUser, {backgroundColor: theme.pink}]
+                        : [
+                            styles.chatMessageBubbleAssistant,
+                            {backgroundColor: theme.surface, borderColor: theme.border},
+                          ],
+                    ]}>
+                    <Text
+                      style={[
+                        styles.chatMessageText,
+                        {color: fromUser ? '#FFFFFF' : theme.ink},
+                      ]}>
+                      {message.text}
+                    </Text>
+                  </View>
+                </View>
+              );
+            })
+          )}
+          <View style={[styles.chatDisclaimer, {backgroundColor: theme.palePink}]}>
+            <Info color={theme.pink} size={15} strokeWidth={2} />
+            <Text style={[styles.chatDisclaimerText, {color: theme.muted}]}>
+              {copy.disclaimer}
+            </Text>
+          </View>
+        </ScrollView>
+
+        <View
+          style={[
+            styles.chatComposerBar,
+            {backgroundColor: theme.background, borderTopColor: theme.border},
+          ]}>
+          <View
+            style={[
+              styles.chatInputPill,
+              {backgroundColor: theme.surface, borderColor: theme.border},
+            ]}>
+            <TextInput
+              accessibilityLabel={copy.placeholder}
+              keyboardAppearance={isDark ? 'dark' : 'light'}
+              multiline
+              maxLength={1000}
+              onChangeText={setQuestion}
+              placeholder={copy.placeholder}
+              placeholderTextColor={theme.muted}
+              style={[styles.chatInputField, {color: theme.ink}]}
+              value={question}
+            />
+          </View>
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={copy.send}
+            disabled={!question.trim()}
+            onPress={() => sendMessage()}
+            style={[
+              styles.chatSendButton,
+              {backgroundColor: question.trim() ? theme.pink : theme.border},
+            ]}>
+            <Send color="#FFFFFF" size={19} strokeWidth={2.2} />
+          </TouchableOpacity>
+        </View>
       </View>
-      <View style={styles.infoCard}>
-        <Text style={styles.infoText}>
-          {language === 'en'
-            ? 'This offline FAQ is educational, not a medical service. For severe pain, heavy bleeding, trouble breathing, fainting, or another emergency, seek urgent local medical help.'
-            : 'Yeh offline FAQ sirf jaankari ke liye hai, medical service nahi. Tez dard, bahut bleeding, saans ki dikkat, behoshi ya emergency mein turant local medical madad lein.'}
-        </Text>
-      </View>
-    </Page>
+    </SafeAreaView>
   );
 };
 
@@ -2278,18 +2720,24 @@ const styles = StyleSheet.create({
   keyboardPageScroll: {
     flex: 1,
   },
-  chatComposer: {
-    backgroundColor: colors.background,
-    borderTopColor: colors.border,
-    borderTopWidth: 1,
-    paddingHorizontal: 18,
-    paddingVertical: 10,
-  },
   pageContent: {
     flexGrow: 1,
     paddingHorizontal: 18,
     paddingTop: 26,
     paddingBottom: 36,
+  },
+  pageContentBelowHeader: {
+    paddingTop: 16,
+  },
+  fixedPageHeader: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingBottom: 12,
+    paddingHorizontal: 18,
+    paddingTop: 16,
+    zIndex: 1,
+  },
+  fixedPageSubtitle: {
+    marginBottom: 0,
   },
   logPeriodPageContent: {
     backgroundColor: colors.background,
@@ -2419,6 +2867,14 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 16,
   },
+  waterCheckInCard: {
+    borderRadius: 20,
+    borderWidth: 1,
+    padding: 16,
+  },
+  waterCheckInStatCard: {
+    borderWidth: 1,
+  },
   statValue: {
     color: colors.ink,
     fontSize: 17,
@@ -2501,8 +2957,10 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   multilineInput: {
-    minHeight: 104,
-    paddingTop: 13,
+    minHeight: 48,
+    maxHeight: 96,
+    paddingBottom: 11,
+    paddingTop: 11,
   },
   choiceWrap: {
     flexDirection: 'row',
@@ -3077,29 +3535,200 @@ const styles = StyleSheet.create({
   stackedLabel: {
     marginTop: 16,
   },
-  chatCard: {
-    backgroundColor: colors.surface,
-    borderRadius: 18,
-    padding: 14,
-    marginTop: 18,
-    minHeight: 150,
-    gap: 10,
+  chatHeader: {
+    alignItems: 'center',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    zIndex: 1,
   },
-  chatBubble: {
-    alignSelf: 'flex-start',
-    backgroundColor: colors.palePink,
+  chatAvatarLarge: {
+    alignItems: 'center',
     borderRadius: 14,
-    padding: 12,
-    maxWidth: '92%',
+    height: 44,
+    justifyContent: 'center',
+    width: 44,
   },
-  userChatBubble: {
-    alignSelf: 'flex-end',
-    backgroundColor: '#EFE3F7',
+  chatHeaderCopy: {
+    flex: 1,
+    marginHorizontal: 12,
   },
-  chatText: {
-    color: colors.ink,
+  chatHeaderTitle: {
+    fontSize: 17,
+    fontWeight: '800',
+  },
+  chatStatusRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    marginTop: 3,
+  },
+  chatStatusDot: {
+    borderRadius: 4,
+    height: 8,
+    marginRight: 6,
+    width: 8,
+  },
+  chatHeaderSubtitle: {
+    flexShrink: 1,
+    fontSize: 12,
+  },
+  chatLanguageToggle: {
+    borderRadius: 18,
+    borderWidth: 1,
+    flexDirection: 'row',
+    padding: 3,
+  },
+  chatLanguageOption: {
+    alignItems: 'center',
+    borderRadius: 15,
+    justifyContent: 'center',
+    minWidth: 36,
+    paddingHorizontal: 8,
+    paddingVertical: 5,
+  },
+  chatLanguageText: {
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  chatList: {
+    flexGrow: 1,
+    gap: 12,
+    paddingHorizontal: 16,
+    paddingBottom: 16,
+    paddingTop: 16,
+  },
+  chatWelcome: {
+    alignItems: 'center',
+    paddingTop: 4,
+  },
+  chatWelcomeImage: {
+    borderRadius: 28,
+    height: 110,
+    overflow: 'hidden',
+    resizeMode: 'contain',
+    width: 110,
+  },
+  chatWelcomeTitle: {
+    fontSize: 20,
+    fontWeight: '800',
+    marginTop: 10,
+    textAlign: 'center',
+  },
+  chatWelcomeText: {
     fontSize: 13,
     lineHeight: 19,
+    marginTop: 6,
+    paddingHorizontal: 12,
+    textAlign: 'center',
+  },
+  chatSuggestionHeading: {
+    alignSelf: 'flex-start',
+    fontSize: 14,
+    fontWeight: '800',
+    marginBottom: 10,
+    marginTop: 22,
+  },
+  chatSuggestions: {
+    alignSelf: 'stretch',
+    gap: 10,
+  },
+  chatSuggestion: {
+    alignItems: 'center',
+    borderRadius: 16,
+    borderWidth: 1,
+    flexDirection: 'row',
+    paddingHorizontal: 14,
+    paddingVertical: 13,
+  },
+  chatSuggestionText: {
+    flex: 1,
+    fontSize: 14,
+    fontWeight: '600',
+    marginRight: 8,
+  },
+  chatAlertWrap: {
+    alignSelf: 'stretch',
+  },
+  chatMessageRow: {
+    alignItems: 'flex-end',
+    flexDirection: 'row',
+    maxWidth: '88%',
+  },
+  chatMessageRowUser: {
+    alignSelf: 'flex-end',
+  },
+  chatAvatarSmall: {
+    alignItems: 'center',
+    borderRadius: 9,
+    height: 28,
+    justifyContent: 'center',
+    marginRight: 8,
+    width: 28,
+  },
+  chatMessageBubble: {
+    flexShrink: 1,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  chatMessageBubbleUser: {
+    borderBottomLeftRadius: 18,
+    borderBottomRightRadius: 6,
+    borderTopLeftRadius: 18,
+    borderTopRightRadius: 18,
+  },
+  chatMessageBubbleAssistant: {
+    borderBottomLeftRadius: 6,
+    borderBottomRightRadius: 18,
+    borderTopLeftRadius: 18,
+    borderTopRightRadius: 18,
+    borderWidth: 1,
+  },
+  chatMessageText: {
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  chatDisclaimer: {
+    alignItems: 'flex-start',
+    borderRadius: 14,
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 8,
+    padding: 12,
+  },
+  chatDisclaimerText: {
+    flex: 1,
+    fontSize: 11.5,
+    lineHeight: 17,
+  },
+  chatComposerBar: {
+    alignItems: 'flex-end',
+    borderTopWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
+    gap: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  chatInputPill: {
+    borderRadius: 24,
+    borderWidth: 1,
+    flex: 1,
+    justifyContent: 'center',
+    minHeight: 48,
+    paddingHorizontal: 16,
+  },
+  chatInputField: {
+    fontSize: 14,
+    maxHeight: 110,
+    paddingBottom: 12,
+    paddingTop: 12,
+  },
+  chatSendButton: {
+    alignItems: 'center',
+    borderRadius: 24,
+    height: 48,
+    justifyContent: 'center',
+    width: 48,
   },
   checkRow: {
     flexDirection: 'row',

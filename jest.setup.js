@@ -8,6 +8,16 @@ jest.mock('@react-native-firebase/app', () => ({
   initializeApp: jest.fn(() => ({})),
 }));
 
+jest.mock('@react-native-firebase/messaging', () => ({
+  __esModule: true,
+  default: () => ({
+    isDeviceRegisteredForRemoteMessages: true,
+    getToken: jest.fn(() => Promise.resolve('test-fcm-token')),
+    onTokenRefresh: jest.fn(() => jest.fn()),
+    registerDeviceForRemoteMessages: jest.fn(() => Promise.resolve()),
+  }),
+}));
+
 jest.mock('@react-native-documents/picker', () => ({
   pick: jest.fn(),
   isKnownType: jest.fn(() => true),
@@ -84,4 +94,35 @@ jest.mock('@react-native-firebase/auth', () => ({
   getAdditionalUserInfo: jest.fn(() => null),
   updateProfile: jest.fn(() => Promise.resolve()),
   signOut: jest.fn(() => Promise.resolve()),
+  onAuthStateChanged: jest.fn((_auth, listener) => {
+    listener(null);
+    return () => {};
+  }),
+  createUserWithEmailAndPassword: jest.fn(() =>
+    Promise.reject(new Error('Firebase email auth is unavailable in Jest.')),
+  ),
+  signInWithEmailAndPassword: jest.fn(() =>
+    Promise.reject(new Error('Firebase email auth is unavailable in Jest.')),
+  ),
+  sendPasswordResetEmail: jest.fn(() => Promise.resolve()),
+  signInWithCredential: jest.fn(() =>
+    Promise.reject(new Error('Firebase Google auth is unavailable in Jest.')),
+  ),
+  GoogleAuthProvider: {credential: jest.fn(idToken => ({idToken}))},
+}));
+
+jest.mock('@react-native-google-signin/google-signin', () => ({
+  GoogleSignin: {
+    configure: jest.fn(),
+    hasPlayServices: jest.fn(() => Promise.resolve(true)),
+    signIn: jest.fn(() => Promise.resolve({type: 'cancelled', data: null})),
+    signOut: jest.fn(() => Promise.resolve(null)),
+  },
+  isErrorWithCode: jest.fn(error => Boolean(error?.code)),
+  isSuccessResponse: jest.fn(response => response?.type === 'success'),
+  statusCodes: {
+    SIGN_IN_CANCELLED: 'SIGN_IN_CANCELLED',
+    IN_PROGRESS: 'IN_PROGRESS',
+    PLAY_SERVICES_NOT_AVAILABLE: 'PLAY_SERVICES_NOT_AVAILABLE',
+  },
 }));

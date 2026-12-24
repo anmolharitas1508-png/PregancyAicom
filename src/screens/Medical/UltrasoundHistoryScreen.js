@@ -1,12 +1,13 @@
 import React, {useState} from 'react';
 import {ActivityIndicator, Alert, Text, TouchableOpacity, View} from 'react-native';
-import CalendarDatePicker from '../../components/CalendarDatePicker';
+import DateWheelField from '../../components/DateWheelField';
 import HealthEmptyState from '../../components/health/HealthEmptyState';
 import HealthInput from '../../components/health/HealthInput';
 import HealthTrackerLayout from '../../components/health/HealthTrackerLayout';
-import {healthStyles as styles} from '../../components/health/healthStyles';
+import {useHealthStyles} from '../../components/health/healthStyles';
 import MedicalRecordCard from '../../components/medical/MedicalRecordCard';
 import {useHealthData} from '../../state/HealthDataContext';
+import {useAppTheme} from '../../state/ThemeContext';
 import {formatDate, formatDisplayDate, parseDate, toStorageDate} from '../../utils/healthDates';
 import {
   isMedicalDocumentPickerCancelled,
@@ -17,6 +18,10 @@ import {
   saveUltrasoundRecord,
   validateUltrasoundRecord,
 } from '../../services/medical/ultrasoundService';
+import {
+  MEDIA_CATEGORIES,
+  uploadPendingAttachments,
+} from '../../services/api/mediaService';
 
 const todayDisplayDate = () =>
   formatDisplayDate(parseDate(formatDate(new Date())));
@@ -33,9 +38,12 @@ const emptyForm = () => ({
 });
 
 const UltrasoundHistoryScreen = ({navigation}) => {
+  const styles = useHealthStyles();
+  const {colors: theme} = useAppTheme();
   const {healthData, updateHealthData, hydrated} = useHealthData();
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState(null);
+  const [saving, setSaving] = useState(false);
   const records = [...(healthData.ultrasoundRecords || [])].sort((a, b) =>
     b.date.localeCompare(a.date),
   );
@@ -79,7 +87,10 @@ const UltrasoundHistoryScreen = ({navigation}) => {
     }
   };
 
-  const saveRecord = () => {
+  const saveRecord = async () => {
+    if (saving) {
+      return;
+    }
     const candidate = {
       ...form,
       date: toStorageDate(form.date),
@@ -92,6 +103,23 @@ const UltrasoundHistoryScreen = ({navigation}) => {
       );
       return;
     }
+
+    // Upload new files (images as ultrasound_scan, PDFs as medical_report).
+    // The record is saved on the phone even if an upload fails; files
+    // without a mediaId are retried the next time the record is saved.
+    setSaving(true);
+    let attachments = form.attachments;
+    let failed = [];
+    try {
+      ({attachments, failed} = await uploadPendingAttachments(
+        form.attachments,
+        MEDIA_CATEGORIES.ULTRASOUND_SCAN,
+        {pregnancyId: healthData.backendPregnancy?.id},
+      ));
+    } finally {
+      setSaving(false);
+    }
+
     const record = {
       ...validation.value,
       id: editingId || `${Date.now()}`,
@@ -99,13 +127,19 @@ const UltrasoundHistoryScreen = ({navigation}) => {
       measurements: form.measurements.trim(),
       doctorFindings: form.doctorFindings.trim(),
       notes: form.notes.trim(),
-      attachments: form.attachments,
+      attachments,
       createdAt: new Date().toISOString(),
     };
     updateHealthData('ultrasoundRecords', current =>
       saveUltrasoundRecord(current, record),
     );
     resetForm();
+    if (failed.length) {
+      Alert.alert(
+        'Saved on this phone only',
+        `Some files could not be uploaded. Edit and save the record again to retry.\n\n${failed.join('\n')}`,
+      );
+    }
   };
 
   const deleteRecord = record =>
@@ -127,7 +161,7 @@ const UltrasoundHistoryScreen = ({navigation}) => {
         navigation={navigation}
         title="Ultrasound history"
         subtitle="Loading saved scans…">
-        <ActivityIndicator color="#D85A7F" />
+        <ActivityIndicator color={theme.pink} />
       </HealthTrackerLayout>
     );
   }
@@ -149,7 +183,8 @@ const UltrasoundHistoryScreen = ({navigation}) => {
           {editingId ? 'Edit scan record' : 'Add ultrasound record'}
         </Text>
         <Text style={styles.label}>Scan date</Text>
-        <CalendarDatePicker
+        <DateWheelField
+          variant="general"
           accessibilityLabel="Ultrasound scan date"
           maxDate={null}
           onChangeText={value => updateForm('date', value)}
@@ -227,10 +262,15 @@ const UltrasoundHistoryScreen = ({navigation}) => {
         ) : null}
         <TouchableOpacity
           accessibilityRole="button"
+          disabled={saving}
           onPress={saveRecord}
-          style={styles.button}>
+          style={[styles.button, saving && styles.buttonDisabled]}>
           <Text style={styles.buttonText}>
-            {editingId ? 'Update scan record' : 'Save scan record'}
+            {saving
+              ? 'Uploading files…'
+              : editingId
+              ? 'Update scan record'
+              : 'Save scan record'}
           </Text>
         </TouchableOpacity>
         {editingId ? (

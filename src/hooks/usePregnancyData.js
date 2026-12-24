@@ -1,6 +1,6 @@
 import {useMemo} from 'react';
 import {getBabyDevelopmentForWeek} from '../data/babyDevelopmentData';
-import {getDailyPregnancyTip} from '../data/pregnancyTips';
+import {getRotatingPregnancyTip} from '../data/pregnancyTips';
 import {useHealthData} from '../state/HealthDataContext';
 import {daysBetween, getTrimesterProgress} from '../utils/healthDates';
 import {
@@ -23,7 +23,7 @@ export const getPregnancyDashboardData = (
       progressPercent: null,
       trimesterProgress: null,
       babyDevelopment: null,
-      dailyTip: getDailyPregnancyTip(null, today),
+      dailyTip: getRotatingPregnancyTip(null, today),
     };
   }
 
@@ -43,7 +43,7 @@ export const getPregnancyDashboardData = (
     ),
     trimesterProgress: getTrimesterProgress(progress.week, progress.day),
     babyDevelopment: getBabyDevelopmentForWeek(progress.week),
-    dailyTip: getDailyPregnancyTip(progress.week, today),
+    dailyTip: getRotatingPregnancyTip(progress.week, today),
   };
 };
 

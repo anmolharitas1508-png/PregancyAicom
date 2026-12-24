@@ -8,7 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import CalendarDatePicker from '../components/CalendarDatePicker';
+import DateWheelField from '../components/DateWheelField';
 import BabyIllustration from '../components/baby/BabyIllustration';
 import BabyProgressCard from '../components/baby/BabyProgressCard';
 import BabySizeCard from '../components/baby/BabySizeCard';
@@ -278,7 +278,8 @@ const BabyDevelopmentScreen = ({navigation}) => {
               );
             })}
           </View>
-          <CalendarDatePicker
+          <DateWheelField
+            variant={selectedMethod === 'lmp' ? 'past_recent' : 'future'}
             accessibilityLabel={
               selectedMethod === 'lmp'
                 ? 'Last menstrual period date'

@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "124217721289",
+    "project_id": "pregnancy-ai-platform",
+    "storage_bucket": "pregnancy-ai-platform.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:124217721289:android:b271f4dd4d5de91145a818",
+        "android_client_info": {
+          "package_name": "com.pregancyaicompany"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "124217721289-seipmvab77600me1bn495mg2squdsco3.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.pregancyaicompany",
+            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
+          }
+        },
+        {
+          "client_id": "124217721289-d3tt1na3ge86jgfcrpms697bkne5kns8.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDcTbwFzEP8-m-LDGaeC1zixThg90kMeNk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "124217721289-d3tt1na3ge86jgfcrpms697bkne5kns8.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "124217721289-oclgh2q4f4f0v5dg0obufi8m22hvdo5o.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.ibcmobile.PregnancyTrackerAI"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

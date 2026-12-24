@@ -8,11 +8,11 @@ import React, {
 } from 'react';
 import {Alert} from 'react-native';
 import {getCycleSummary} from '../utils/healthDates';
+import {useAuth} from './AuthContext';
 import {
   createProfileStore,
   DEFAULT_USER_TYPE,
   migrateStoredHealthData,
-  mergePregnancyQuestionnaire,
   updateProfileStore,
 } from '../utils/profileHealthData';
 import {
@@ -20,51 +20,109 @@ import {
   schedulePeriodReminders,
 } from '../utils/reminders';
 
-const STORAGE_KEY = '@pregnancy_aico/health_data';
+// Health data is kept per signed-in account, so a new account on the same
+// phone starts empty (and goes through onboarding) instead of seeing the
+// previous user's data. Older builds used one shared key: LEGACY_STORAGE_KEY.
+const LEGACY_STORAGE_KEY = '@pregnancy_aico/health_data';
+export const healthDataKeyFor = uid => `${LEGACY_STORAGE_KEY}/${uid}`;
+
+// The shared data from older builds belongs to whoever filled it in. Hand it
+// to this account only if the email saved with it matches; otherwise leave
+// it for its owner.
+const legacyDataBelongsTo = (savedValue, email) => {
+  if (!email) {
+    return false;
+  }
+  try {
+    const {profiles} = migrateStoredHealthData(savedValue);
+    return Object.values(profiles).some(
+      profile =>
+        profile.accountEmail &&
+        profile.accountEmail.toLowerCase() === email.toLowerCase(),
+    );
+  } catch {
+    return false;
+  }
+};
+
+const loadSavedHealthData = async (uid, email) => {
+  const saved = await AsyncStorage.getItem(healthDataKeyFor(uid));
+  if (saved) {
+    return saved;
+  }
+  const legacy = await AsyncStorage.getItem(LEGACY_STORAGE_KEY);
+  if (legacy && legacyDataBelongsTo(legacy, email)) {
+    await AsyncStorage.setItem(healthDataKeyFor(uid), legacy);
+    await AsyncStorage.removeItem(LEGACY_STORAGE_KEY);
+    return legacy;
+  }
+  return null;
+};
 
 const HealthDataContext = createContext(null);
 
 export const HealthDataProvider = ({children}) => {
+  const {user} = useAuth();
+  const uid = user?.uid || null;
+  const email = user?.email || '';
   const [activeUserType, setActiveUserType] = useState(DEFAULT_USER_TYPE);
   const [profiles, setProfiles] = useState(() => createProfileStore());
-  const [hydrated, setHydrated] = useState(false);
+  // Whose data is in state: undefined until the first load, null when
+  // signed out. Data is "hydrated" only when it belongs to the current user.
+  const [loadedUid, setLoadedUid] = useState(undefined);
+  const hydrated = loadedUid === uid;
   const [persistenceAvailable, setPersistenceAvailable] = useState(true);
   const saveQueue = useRef(Promise.resolve());
   const clearingData = useRef(false);
 
   useEffect(() => {
+    let cancelled = false;
     const loadHealthData = async () => {
+      let nextProfiles = createProfileStore();
       try {
-        const savedData = await AsyncStorage.getItem(STORAGE_KEY);
+        const savedData = uid ? await loadSavedHealthData(uid, email) : null;
         if (savedData) {
-          const storedProfiles = migrateStoredHealthData(savedData);
-          setActiveUserType(DEFAULT_USER_TYPE);
-          setProfiles(storedProfiles.profiles);
+          nextProfiles = migrateStoredHealthData(savedData).profiles;
+        }
+        if (!cancelled) {
+          setPersistenceAvailable(true);
         }
       } catch (error) {
-        setPersistenceAvailable(false);
-        Alert.alert(
-          'Could not load saved data',
-          error instanceof Error
-            ? error.message
-            : 'Please restart the app and try again.',
-        );
-      } finally {
-        setHydrated(true);
+        if (!cancelled) {
+          setPersistenceAvailable(false);
+          Alert.alert(
+            'Could not load saved data',
+            error instanceof Error
+              ? error.message
+              : 'Please restart the app and try again.',
+          );
+        }
+      }
+      if (!cancelled) {
+        clearingData.current = false;
+        setActiveUserType(DEFAULT_USER_TYPE);
+        setProfiles(nextProfiles);
+        setLoadedUid(uid);
       }
     };
 
     loadHealthData();
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+    // Reload only when the signed-in account changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [uid]);
 
   useEffect(() => {
-    if (!hydrated || !persistenceAvailable || clearingData.current) {
+    if (!hydrated || !uid || !persistenceAvailable || clearingData.current) {
       return;
     }
 
+    const storageKey = healthDataKeyFor(uid);
     const savedData = JSON.stringify({activeUserType, profiles});
     saveQueue.current = saveQueue.current
-      .then(() => AsyncStorage.setItem(STORAGE_KEY, savedData))
+      .then(() => AsyncStorage.setItem(storageKey, savedData))
       .catch(error => {
         setPersistenceAvailable(false);
         Alert.alert(
@@ -74,7 +132,7 @@ export const HealthDataProvider = ({children}) => {
             : 'Please check your device storage.',
         );
       });
-  }, [activeUserType, hydrated, persistenceAvailable, profiles]);
+  }, [activeUserType, hydrated, persistenceAvailable, profiles, uid]);
 
   const activeProfile = profiles[activeUserType];
 
@@ -125,77 +183,13 @@ export const HealthDataProvider = ({children}) => {
     );
   };
 
-  const persistProfiles = async updatedProfiles => {
-    const serializedData = JSON.stringify({
-      activeUserType,
-      profiles: updatedProfiles,
-    });
-    const queuedSave = saveQueue.current
-      .catch(() => undefined)
-      .then(() => AsyncStorage.setItem(STORAGE_KEY, serializedData));
-    saveQueue.current = queuedSave.catch(() => {
-      setPersistenceAvailable(false);
-    });
-    await queuedSave;
-    setProfiles(updatedProfiles);
-    setPersistenceAvailable(true);
-  };
-
-  const savePregnancyQuestionnaireDraft = async (
-    answers,
-    questionIndex,
-    account = {},
-  ) => {
-    if (!hydrated) {
-      throw new Error('Profile data is still loading. Please try again.');
-    }
-
-    const currentProfile = profiles[activeUserType];
-    if (currentProfile.pregnancyQuestionnaireCompleted) {
-      return;
-    }
-    const updatedProfiles = {
-      ...profiles,
-      [activeUserType]: {
-        ...currentProfile,
-        pregnancyQuestionnaireDraft: {
-          answers,
-          questionIndex,
-          account: {
-            name: account.name || currentProfile.displayName,
-            email: account.email || currentProfile.accountEmail,
-          },
-          updatedAt: new Date().toISOString(),
-        },
-      },
-    };
-    clearingData.current = false;
-    await persistProfiles(updatedProfiles);
-  };
-
-  const savePregnancyQuestionnaire = async (answers, account) => {
-    if (!hydrated) {
-      throw new Error('Profile data is still loading. Please try again.');
-    }
-
-    clearingData.current = false;
-    const updatedProfile = mergePregnancyQuestionnaire(
-      profiles[activeUserType],
-      answers,
-      account,
-    );
-    const updatedProfiles = {
-      ...profiles,
-      [activeUserType]: updatedProfile,
-    };
-    await persistProfiles(updatedProfiles);
-  };
-
   const clearHealthData = async () => {
     clearingData.current = true;
     setPersistenceAvailable(false);
     await saveQueue.current;
-    await AsyncStorage.removeItem(STORAGE_KEY);
+    if (uid) {
+      await AsyncStorage.removeItem(healthDataKeyFor(uid));
+    }
     setActiveUserType(DEFAULT_USER_TYPE);
     setProfiles(createProfileStore());
   };
@@ -205,8 +199,6 @@ export const HealthDataProvider = ({children}) => {
       value={{
         healthData,
         updateHealthData,
-        savePregnancyQuestionnaireDraft,
-        savePregnancyQuestionnaire,
         clearHealthData,
         hydrated,
       }}>

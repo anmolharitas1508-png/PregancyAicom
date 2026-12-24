@@ -11,68 +11,118 @@ import {
   View,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import {getAuth, updateProfile} from '@react-native-firebase/auth';
 import AppIcon from '../components/AppIcon';
+import {getAuthErrorMessage, updateDisplayName} from '../services/authService';
+import {ApiError, fieldErrorsOf} from '../services/api/apiClient';
+import {
+  splitFullName,
+  validateFullName,
+} from '../services/api/sessionService';
+import {useAuth} from '../state/AuthContext';
+import {useAppTheme} from '../state/ThemeContext';
+
+// Message for a failed save: the field problem for a 422, the backend's own
+// message for other API errors, or the Firebase message.
+const saveErrorMessage = error => {
+  if (error instanceof ApiError) {
+    const fields = fieldErrorsOf(error);
+    return (
+      fields.first_name ||
+      fields.last_name ||
+      fields.phone_number ||
+      error.message
+    );
+  }
+  return getAuthErrorMessage(
+    error,
+    'Could not save your profile. Please try again.',
+  );
+};
 
 const PhoneProfileSetupScreen = ({navigation}) => {
+  const {colors, isDark} = useAppTheme();
+  const {user, refreshUser, updateBackendUser} = useAuth();
   const [name, setName] = useState('');
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
   const handleContinue = async () => {
-    const displayName = name.trim();
-    if (!displayName) {
-      setError('Enter your name to continue.');
-      return;
-    }
-
-    const user = getAuth().currentUser;
-    if (!user) {
-      setError('Your verified session has expired. Please sign in again.');
+    const displayName = name.trim().replace(/\s+/g, ' ');
+    const nameError = validateFullName(displayName);
+    if (nameError) {
+      setError(
+        nameError === 'Enter your name.'
+          ? 'Enter your name to continue.'
+          : nameError,
+      );
       return;
     }
 
     setSaving(true);
     setError('');
     try {
-      await updateProfile(user, {displayName});
-      navigation.navigate('AppExperience', {
-        userType: 'pregnant',
-        phoneAuthenticated: true,
+      // Backend first, so a rejected name never reaches Firebase.
+      await updateBackendUser({
+        ...splitFullName(displayName),
+        // Firebase phone numbers are already international (+91…).
+        ...(user?.phoneNumber ? {phone_number: user.phoneNumber} : {}),
+      });
+      await updateDisplayName(displayName);
+      await refreshUser();
+      // Phone verification is a login flow, so it must not start signup onboarding.
+      navigation.reset({
+        index: 0,
+        routes: [{name: 'Home'}],
       });
     } catch (profileError) {
-      setError(
-        profileError instanceof Error
-          ? profileError.message
-          : 'Could not save your profile. Please try again.',
-      );
+      setError(saveErrorMessage(profileError));
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView
+      style={[styles.container, {backgroundColor: colors.background}]}>
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled">
-          <View style={styles.card}>
-            <View style={styles.iconBadge}>
-              <AppIcon name="flower" size={28} color="#D85A7F" />
+          <View
+            style={[
+              styles.card,
+              {backgroundColor: colors.surface, borderColor: colors.border},
+            ]}>
+            <View
+              style={[
+                styles.iconBadge,
+                {backgroundColor: colors.palePink},
+              ]}>
+              <AppIcon name="flower" size={28} color={colors.pink} />
             </View>
-            <Text style={styles.title}>Complete your profile</Text>
-            <Text style={styles.subtitle}>
+            <Text style={[styles.title, {color: colors.pink}]}>
+              Complete your profile
+            </Text>
+            <Text style={[styles.subtitle, {color: colors.muted}]}>
               Your mobile number is verified. What should we call you?
             </Text>
-            <Text style={styles.label}>Your Name</Text>
+            <Text style={[styles.label, {color: colors.ink}]}>Your Name</Text>
             <TextInput
-              style={[styles.input, error && styles.inputError]}
+              keyboardAppearance={isDark ? 'dark' : 'light'}
+              style={[
+                styles.input,
+                {
+                  backgroundColor: colors.background,
+                  borderColor: error ? colors.error : colors.border,
+                  color: colors.ink,
+                },
+              ]}
               placeholder="Enter your name"
-              placeholderTextColor="#999"
+              placeholderTextColor={colors.muted}
               autoCapitalize="words"
+              maxLength={101}
               returnKeyType="done"
               value={name}
               onChangeText={value => {
@@ -82,14 +132,20 @@ const PhoneProfileSetupScreen = ({navigation}) => {
               onSubmitEditing={handleContinue}
             />
             {error ? (
-              <Text accessibilityRole="alert" style={styles.errorText}>
+              <Text
+                accessibilityRole="alert"
+                style={[styles.errorText, {color: colors.error}]}>
                 {error}
               </Text>
             ) : null}
             <TouchableOpacity
               accessibilityRole="button"
               disabled={saving}
-              style={[styles.button, saving && styles.disabledButton]}
+              style={[
+                styles.button,
+                {backgroundColor: colors.pink},
+                saving && styles.disabledButton,
+              ]}
               onPress={handleContinue}>
               {saving ? (
                 <ActivityIndicator color="#FFFFFF" />

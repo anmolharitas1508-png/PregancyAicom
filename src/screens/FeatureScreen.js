@@ -1,13 +1,49 @@
-import React from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import {
+  ActivityIndicator,
   Image,
   ScrollView,
   StyleSheet,
   Text,
+  TouchableOpacity,
   View,
 } from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
+import {SvgXml} from 'react-native-svg';
 import AppIcon from '../components/AppIcon';
+import {featureIcons} from '../assets/icons/featureIcons';
+import {useAuth} from '../state/AuthContext';
+import {useAppTheme} from '../state/ThemeContext';
+import {
+  acceptLegalDocument,
+  getLegalAcceptances,
+  getLegalDocument,
+} from '../services/api/legalService';
+
+const legalStatusLabel = acceptance => {
+  if (!acceptance) {
+    return 'Status unavailable';
+  }
+  if (acceptance.up_to_date) {
+    return 'Up to date';
+  }
+  return acceptance.accepted_version
+    ? 'A newer version is available'
+    : 'Not accepted';
+};
+
+const acceptedAtLabel = value => {
+  if (!value) {
+    return 'Not accepted';
+  }
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? value
+    : new Intl.DateTimeFormat(undefined, {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      }).format(date);
+};
 
 const screenContent = {
   Cycle: {
@@ -136,100 +172,191 @@ const screenContent = {
   },
 };
 
-const FeatureScreen = ({route}) => {
+// Screens without a featureIcons SVG keep their picture.
+const pictureIcons = {
+  Symptoms: {
+    label: 'Symptom check-in',
+    source: require('../assets/images/symptom-checkin.png'),
+  },
+  Mood: {label: 'Mood check-in', source: require('../assets/images/mood.png')},
+  Appointment: {
+    label: 'Doctor appointment',
+    source: require('../assets/images/doctor-appointment.png'),
+  },
+  Medicines: {
+    label: 'Medicine reminder',
+    source: require('../assets/images/medicine-reminder.png'),
+  },
+};
+
+const FeatureScreen = ({navigation, route}) => {
+  const {colors} = useAppTheme();
+  const {isAuthenticated} = useAuth();
+  const legalDocument =
+    route.name === 'PrivacyPolicy'
+      ? 'privacy'
+      : route.name === 'TermsOfService'
+      ? 'terms'
+      : null;
+  const [legalContent, setLegalContent] = useState(null);
+  const [legalContentLoading, setLegalContentLoading] = useState(false);
+  const [legalContentError, setLegalContentError] = useState('');
+  const [legalAcceptances, setLegalAcceptances] = useState([]);
+  const [legalLoading, setLegalLoading] = useState(false);
+  const [legalError, setLegalError] = useState('');
+  const [legalAccepting, setLegalAccepting] = useState(false);
+  const [legalAcceptError, setLegalAcceptError] = useState('');
+  const loadLegalContent = useCallback(async docId => {
+    setLegalContentLoading(true);
+    setLegalContentError('');
+    setLegalContent(null);
+    try {
+      const response = await getLegalDocument(docId);
+      if (
+        !response ||
+        typeof response.title !== 'string' ||
+        typeof response.version !== 'string' ||
+        !Array.isArray(response.sections) ||
+        !response.sections.every(
+          section =>
+            typeof section?.heading === 'string' &&
+            typeof section?.body === 'string',
+        )
+      ) {
+        throw new Error('The legal document is unavailable right now.');
+      }
+      setLegalContent(response);
+    } catch (error) {
+      setLegalContentError(
+        error instanceof Error
+          ? error.message
+          : 'Could not load this document. Please try again.',
+      );
+    } finally {
+      setLegalContentLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (legalDocument) {
+      loadLegalContent(legalDocument);
+    } else {
+      setLegalContent(null);
+      setLegalContentError('');
+    }
+  }, [legalDocument, loadLegalContent]);
+
+  const loadLegalAcceptances = useCallback(async () => {
+    setLegalLoading(true);
+    setLegalError('');
+    try {
+      const response = await getLegalAcceptances();
+      if (!Array.isArray(response)) {
+        throw new Error('Legal acceptance status is unavailable.');
+      }
+      setLegalAcceptances(response);
+    } catch (error) {
+      setLegalError(
+        error instanceof Error
+          ? error.message
+          : 'Could not load acceptance status. Please try again.',
+      );
+    } finally {
+      setLegalLoading(false);
+    }
+  }, []);
+  const acceptCurrentLegalDocument = useCallback(async () => {
+    if (!legalDocument || typeof legalContent?.version !== 'string') {
+      return;
+    }
+    setLegalAccepting(true);
+    setLegalAcceptError('');
+    try {
+      const response = await acceptLegalDocument(
+        legalDocument,
+        legalContent.version,
+      );
+      if (!Array.isArray(response)) {
+        throw new Error('Legal acceptance status is unavailable.');
+      }
+      setLegalAcceptances(response);
+    } catch (error) {
+      setLegalAcceptError(
+        error instanceof Error
+          ? error.message
+          : 'Could not accept this document. Please try again.',
+      );
+    } finally {
+      setLegalAccepting(false);
+    }
+  }, [legalContent, legalDocument]);
+  useEffect(() => {
+    if (legalDocument && isAuthenticated) {
+      loadLegalAcceptances();
+    }
+  }, [isAuthenticated, legalDocument, loadLegalAcceptances]);
+
   const content = screenContent[route.name] || screenContent.Tools;
+  const featureIcon = featureIcons[route.name];
+  const pictureIcon = pictureIcons[route.name];
+  const acceptance = isAuthenticated
+    ? legalAcceptances.find(item => item.document === legalDocument)
+    : null;
+  const title = legalContent?.title || content.title;
+  const description = legalDocument
+    ? legalContent
+      ? `Version ${legalContent.version}${
+          legalContent.updated_at ? ` · Updated ${legalContent.updated_at}` : ''
+        }`
+      : legalContentLoading
+      ? 'Loading document…'
+      : ''
+    : content.description;
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={[styles.container, {backgroundColor: colors.background}]}>
       <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.iconContainer}>
-          {route.name === 'PubertyEducation' ? (
-            <Image
-              accessibilityLabel="Puberty information guide"
-              source={require('../assets/images/puberty-guide.png')}
-              style={styles.helpCenterIcon}
-            />
-          ) : route.name === 'Symptoms' ? (
-            <Image
-              accessibilityLabel="Symptom check-in"
-              source={require('../assets/images/symptom-checkin.png')}
-              style={styles.helpCenterIcon}
-            />
-          ) : route.name === 'Cycle' ? (
-            <Image
-              accessibilityLabel="Period tracker"
-              source={require('../assets/images/period-tracker.png')}
-              style={styles.helpCenterIcon}
-            />
-          ) : route.name === 'Mood' ? (
-            <Image
-              accessibilityLabel="Mood check-in"
-              source={require('../assets/images/mood.png')}
-              style={styles.helpCenterIcon}
-            />
-          ) : route.name === 'LogPeriod' ? (
-            <Image
-              accessibilityLabel="Period tracking"
-              source={require('../assets/images/log-period.png')}
-              style={styles.helpCenterIcon}
-            />
-          ) : route.name === 'Appointment' ? (
-            <Image
-              accessibilityLabel="Doctor appointment"
-              source={require('../assets/images/doctor-appointment.png')}
-              style={styles.helpCenterIcon}
-            />
-          ) : route.name === 'Medicines' ? (
-            <Image
-              accessibilityLabel="Medicine reminder"
-              source={require('../assets/images/medicine-reminder.png')}
-              style={styles.helpCenterIcon}
-            />
-          ) : route.name === 'Pregnancy' ? (
-            <Image
-              accessibilityLabel="Baby and pregnancy"
-              source={require('../assets/images/baby-pregnancy.png')}
-              style={styles.helpCenterIcon}
-            />
-          ) : route.name === 'Recovery' ? (
-            <Image
-              accessibilityLabel="Postpartum mother and baby"
-              source={require('../assets/images/baby-care.png')}
-              style={styles.helpCenterIcon}
-            />
-          ) : route.name === 'PrivacyPolicy' ? (
-            <Image
-              accessibilityLabel="Privacy Policy shield and lock"
-              source={require('../assets/images/privacy-policy.png')}
-              style={styles.helpCenterIcon}
-            />
-          ) : route.name === 'TermsOfService' ? (
-            <Image
-              accessibilityLabel="Terms of Service document and check mark"
-              source={require('../assets/images/terms-of-service.png')}
-              style={styles.helpCenterIcon}
-            />
-          ) : route.name === 'Insight' ? (
-            <Image
-              accessibilityLabel="Learn more illustration"
-              source={require('../assets/images/learn-more.jpg')}
-              style={[styles.helpCenterIcon, styles.roundedIconImage]}
-            />
-          ) : route.name === 'HelpCenter' ? (
-            <Image
+        {legalDocument && navigation?.canGoBack?.() ? (
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Back to account registration"
+            onPress={() => navigation.goBack()}
+            style={styles.legalBack}>
+            <Text style={[styles.legalBackText, {color: colors.pink}]}>
+              Back
+            </Text>
+          </TouchableOpacity>
+        ) : null}
+        <View
+          style={[
+            styles.iconContainer,
+            {backgroundColor: colors.iconTile},
+          ]}>
+          {featureIcon ? (
+            <SvgXml
               accessibilityLabel={`${content.title} icon`}
-              source={require('../assets/images/help-center.png')}
+              testID="feature-icon"
+              xml={featureIcon}
+              width={48}
+              height={48}
+            />
+          ) : pictureIcon ? (
+            <Image
+              accessibilityLabel={pictureIcon.label}
+              source={pictureIcon.source}
               style={styles.helpCenterIcon}
             />
           ) : (
-            <AppIcon name={content.icon} size={34} color="#D85A7F" />
+            <AppIcon name={content.icon} size={34} color={colors.iconTileInk} />
           )}
         </View>
 
-        <Text style={styles.title}>{content.title}</Text>
-        <Text style={styles.description}>{content.description}</Text>
+        <Text style={[styles.title, {color: colors.ink}]}>{title}</Text>
+        <Text style={[styles.description, {color: colors.muted}]}>
+          {description}
+        </Text>
 
-        {route.name === 'PeriodEducation' && (
+        {!legalDocument && route.name === 'PeriodEducation' && (
           <Image
             accessibilityLabel="Healthcare professional illustration"
             source={require('../assets/images/period-education.png')}
@@ -237,14 +364,175 @@ const FeatureScreen = ({route}) => {
           />
         )}
 
-        <View style={styles.detailCard}>
-          <Text style={styles.detailTitle}>{content.detail}</Text>
-          <Text style={styles.detailText}>{content.supportingText}</Text>
-        </View>
+        {legalDocument ? (
+          legalContentLoading ? (
+            <ActivityIndicator
+              accessibilityLabel="Loading legal document"
+              color={colors.pink}
+              style={styles.legalDocumentLoading}
+            />
+          ) : legalContentError ? (
+            <View style={[styles.detailCard, {backgroundColor: colors.surface}]}>
+              <Text accessibilityRole="alert" style={[styles.detailText, {color: colors.error}]}>
+                {legalContentError}
+              </Text>
+              <TouchableOpacity
+                accessibilityRole="button"
+                onPress={() => loadLegalContent(legalDocument)}
+                style={styles.legalRetry}>
+                <Text style={{color: colors.pink, fontWeight: '700'}}>
+                  Try again
+                </Text>
+              </TouchableOpacity>
+            </View>
+          ) : legalContent ? (
+            <>
+              {legalContent.sections.map((section, index) => (
+                <View
+                  key={section.id || `${legalDocument}-${index}`}
+                  style={[
+                    styles.detailCard,
+                    {backgroundColor: colors.surface},
+                  ]}>
+                  <Text style={[styles.detailTitle, {color: colors.ink}]}>
+                    {section.heading}
+                  </Text>
+                  <Text style={[styles.detailText, {color: colors.muted}]}>
+                    {section.body}
+                  </Text>
+                </View>
+              ))}
+              {legalDocument === 'privacy' &&
+              legalContent.grievance_contact ? (
+                <View
+                  style={[
+                    styles.detailCard,
+                    {backgroundColor: colors.surface},
+                  ]}>
+                  <Text style={[styles.detailTitle, {color: colors.ink}]}>
+                    Grievance contact
+                  </Text>
+                  {legalContent.grievance_contact.name ? (
+                    <Text style={[styles.detailText, {color: colors.muted}]}>
+                      {legalContent.grievance_contact.name}
+                    </Text>
+                  ) : null}
+                  {legalContent.grievance_contact.email ? (
+                    <Text style={[styles.detailText, {color: colors.muted}]}>
+                      {legalContent.grievance_contact.email}
+                    </Text>
+                  ) : null}
+                </View>
+              ) : null}
+            </>
+          ) : null
+        ) : (
+          <View style={[styles.detailCard, {backgroundColor: colors.surface}]}>
+            <Text style={[styles.detailTitle, {color: colors.ink}]}>
+              {content.detail}
+            </Text>
+            <Text style={[styles.detailText, {color: colors.muted}]}>
+              {content.supportingText}
+            </Text>
+          </View>
+        )}
+        {isAuthenticated && legalDocument ? (
+          <View
+            accessibilityLabel="Document acceptance status"
+            style={[
+              styles.legalCard,
+              {backgroundColor: colors.surface, borderColor: colors.border},
+            ]}>
+            <Text style={[styles.legalTitle, {color: colors.ink}]}>
+              Document acceptance
+            </Text>
+            {legalLoading ? (
+              <ActivityIndicator
+                accessibilityLabel="Loading acceptance status"
+                color={colors.pink}
+                style={styles.legalLoading}
+              />
+            ) : legalError ? (
+              <View>
+                <Text accessibilityRole="alert" style={[styles.legalError, {color: colors.error}]}>
+                  {legalError}
+                </Text>
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  onPress={loadLegalAcceptances}
+                  style={styles.legalRetry}>
+                  <Text style={{color: colors.pink, fontWeight: '700'}}>
+                    Try again
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            ) : acceptance ? (
+              <>
+                <LegalStatusRow
+                  label="Current version"
+                  value={acceptance.current_version || 'Unavailable'}
+                  colors={colors}
+                />
+                <LegalStatusRow
+                  label="Accepted version"
+                  value={acceptance.accepted_version || 'Not accepted'}
+                  colors={colors}
+                />
+                <LegalStatusRow
+                  label="Accepted on"
+                  value={acceptedAtLabel(acceptance.accepted_at)}
+                  colors={colors}
+                />
+                <LegalStatusRow
+                  label="Status"
+                  value={legalStatusLabel(acceptance)}
+                  colors={colors}
+                />
+              </>
+            ) : (
+              <Text style={[styles.legalValue, {color: colors.muted}]}>
+                No acceptance record was found for this document.
+              </Text>
+            )}
+            {            !legalLoading &&
+            legalContent &&
+            !acceptance?.up_to_date ? (
+              <>
+                {legalAcceptError ? (
+                  <Text
+                    accessibilityRole="alert"
+                    style={[styles.legalError, {color: colors.error}]}>
+                    {legalAcceptError}
+                  </Text>
+                ) : null}
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityLabel="Accept current version"
+                  accessibilityState={{disabled: legalAccepting}}
+                  disabled={legalAccepting}
+                  onPress={acceptCurrentLegalDocument}
+                  style={styles.legalRetry}>
+                  <Text style={{color: colors.pink, fontWeight: '700'}}>
+                    {legalAccepting
+                      ? 'Accepting…'
+                      : 'Accept current version'}
+                  </Text>
+                </TouchableOpacity>
+              </>
+            ) : null}
+          </View>
+        ) : null}
       </ScrollView>
     </SafeAreaView>
   );
 };
+
+const LegalStatusRow = ({label, value, colors}) => (
+  <View style={[styles.legalRow, {borderBottomColor: colors.border}]}>
+    <Text style={[styles.legalLabel, {color: colors.muted}]}>{label}</Text>
+    <Text style={[styles.legalValue, {color: colors.ink}]}>{value}</Text>
+  </View>
+);
 
 const styles = StyleSheet.create({
   container: {
@@ -269,10 +557,6 @@ const styles = StyleSheet.create({
   helpCenterIcon: {
     width: 48,
     height: 48,
-  },
-  roundedIconImage: {
-    borderRadius: 10,
-    overflow: 'hidden',
   },
   title: {
     color: '#17131A',
@@ -309,6 +593,58 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     marginTop: 8,
+  },
+  legalCard: {
+    borderRadius: 18,
+    borderWidth: 1,
+    marginTop: 16,
+    paddingHorizontal: 20,
+  },
+  legalTitle: {
+    fontSize: 17,
+    fontWeight: '700',
+    paddingTop: 18,
+    paddingBottom: 4,
+  },
+  legalRow: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 13,
+  },
+  legalLabel: {
+    fontSize: 13,
+    fontWeight: '600',
+    marginRight: 12,
+  },
+  legalValue: {
+    flex: 1,
+    fontSize: 14,
+    fontWeight: '600',
+    textAlign: 'right',
+  },
+  legalLoading: {
+    paddingVertical: 20,
+  },
+  legalError: {
+    fontSize: 14,
+    paddingVertical: 12,
+  },
+  legalRetry: {
+    alignSelf: 'flex-start',
+    marginBottom: 16,
+    marginTop: 2,
+  },
+  legalDocumentLoading: {
+    paddingVertical: 28,
+  },
+  legalBack: {
+    alignSelf: 'flex-start',
+    marginBottom: 16,
+  },
+  legalBackText: {
+    fontSize: 15,
+    fontWeight: '700',
   },
 });
 

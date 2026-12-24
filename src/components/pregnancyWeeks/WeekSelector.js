@@ -6,11 +6,13 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { weekStyles } from './pregnancyWeekStyles';
+import {useAppTheme} from '../../state/ThemeContext';
 
 const CHIP_WIDTH = 48;
 const CHIP_STEP = 56;
 
 const WeekSelector = ({ week, onSelectWeek }) => {
+  const {colors} = useAppTheme();
   const scrollRef = useRef(null);
   const { width } = useWindowDimensions();
   const sidePadding = Math.max(12, (width - CHIP_WIDTH) / 2);
@@ -42,11 +44,21 @@ const WeekSelector = ({ week, onSelectWeek }) => {
             accessibilityRole="button"
             accessibilityState={{ selected }}
             onPress={() => onSelectWeek(chipWeek)}
-            style={[weekStyles.chip, selected && weekStyles.chipActive]}
+            style={[
+              weekStyles.chip,
+              {
+                backgroundColor: selected
+                  ? colors.pink
+                  : colors.surface,
+                borderColor: colors.border,
+              },
+              selected && weekStyles.chipActive,
+            ]}
           >
             <Text
               style={[
                 weekStyles.chipText,
+                {color: selected ? colors.surface : colors.muted},
                 selected && weekStyles.chipTextActive,
               ]}
             >

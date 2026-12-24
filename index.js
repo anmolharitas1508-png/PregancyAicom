@@ -6,8 +6,9 @@ import { AppRegistry } from 'react-native';
 import notifee from '@notifee/react-native';
 import App from './App';
 import { name as appName } from './app.json';
-import { handleMedicineReminderExpiryEvent } from './src/utils/reminders';
+import { handleNotificationEvent } from './src/notifications/notificationNavigation';
 
-notifee.onBackgroundEvent(handleMedicineReminderExpiryEvent);
+// Medicine-period expiry, delivery history and taps while in the background.
+notifee.onBackgroundEvent(handleNotificationEvent);
 
 AppRegistry.registerComponent(appName, () => App);

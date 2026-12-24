@@ -14,14 +14,7 @@ export const formatUtcDate = date => {
   return `${year}-${month}-${day}`;
 };
 
-export const formatDisplayDate = date => {
-  if (!date) {
-    return '';
-  }
-  const day = `${date.getUTCDate()}`.padStart(2, '0');
-  const month = `${date.getUTCMonth() + 1}`.padStart(2, '0');
-  return `${day}/${month}/${date.getUTCFullYear()}`;
-};
+export const formatDisplayDate = date => (date ? formatUtcDate(date) : '');
 
 export const parseDate = value => {
   if (typeof value !== 'string') {
@@ -50,9 +43,6 @@ export const parseDate = value => {
   return date;
 };
 
-// Age in completed years on `today` (defaults to now), using full
-// day/month/year. Returns null for an empty, invalid or future date.
-// `dateOfBirth` is a parseDate value (UTC midnight); `today` is a local Date.
 export const calculateAge = (dateOfBirth, today = new Date()) => {
   const birth =
     dateOfBirth instanceof Date ? dateOfBirth : parseDate(dateOfBirth);

@@ -17,8 +17,8 @@ const isAllowedMedicalDocument = document => {
   const extension = document.name?.split('.').pop()?.toLowerCase();
   const mimeType = (document.type || '').toLowerCase();
   return (
-    ['pdf', 'jpg', 'jpeg', 'png'].includes(extension) ||
-    ['application/pdf', 'image/jpeg', 'image/png'].includes(mimeType)
+    ['pdf', 'jpg', 'jpeg', 'png', 'heic', 'heif'].includes(extension) ||
+    ['application/pdf', 'image/jpeg', 'image/png', 'image/heic', 'image/heif'].includes(mimeType)
   );
 };
 
@@ -34,7 +34,7 @@ export const pickMedicalDocuments = async ({multiple = false} = {}) => {
   });
   const selectedDocuments = Array.isArray(result) ? result : [result];
   if (selectedDocuments.some(document => !isAllowedMedicalDocument(document))) {
-    throw new Error('Choose a PDF, JPG, JPEG, or PNG file.');
+    throw new Error('Choose a PDF, JPG, PNG, or HEIC file.');
   }
   return selectedDocuments.map(normalizeDocument);
 };

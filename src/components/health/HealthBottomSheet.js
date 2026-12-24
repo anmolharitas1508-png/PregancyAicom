@@ -2,13 +2,15 @@ import React, {useEffect, useRef, useState} from 'react';
 import {
   Animated,
   Easing,
-  KeyboardAvoidingView,
+  Keyboard,
+  LayoutAnimation,
   Modal,
   Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   useWindowDimensions,
   View,
@@ -16,19 +18,87 @@ import {
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {X} from 'lucide-react-native';
 import {colors} from '../../theme/colors';
+import {useAppTheme} from '../../state/ThemeContext';
 
 const OPEN_DURATION = 280;
 const CLOSE_DURATION = 220;
+const IS_IOS = Platform.OS === 'ios';
+
+// How far the keyboard covers the bottom of this full-screen modal. The app
+// draws edge to edge, so Android does not resize the modal for the keyboard
+// (adjustResize has no effect here) and its keyboard height leaves out the
+// navigation bar, which the modal also draws under.
+export const useKeyboardOverlap = bottomInset => {
+  const [overlap, setOverlap] = useState(0);
+  useEffect(() => {
+    const animate = event => {
+      if (IS_IOS) {
+        LayoutAnimation.configureNext({
+          duration: event?.duration || 250,
+          update: {type: LayoutAnimation.Types.keyboard},
+        });
+      }
+    };
+    const show = Keyboard.addListener(
+      IS_IOS ? 'keyboardWillShow' : 'keyboardDidShow',
+      event => {
+        animate(event);
+        const keyboard = event?.endCoordinates?.height || 0;
+        setOverlap(IS_IOS ? keyboard : keyboard + bottomInset);
+      },
+    );
+    const hide = Keyboard.addListener(
+      IS_IOS ? 'keyboardWillHide' : 'keyboardDidHide',
+      event => {
+        animate(event);
+        setOverlap(0);
+      },
+    );
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, [bottomInset]);
+  return overlap;
+};
 
 // Animated bottom sheet: the backdrop fades in while the sheet slides up, and
 // both animate out before the modal unmounts. Tapping the backdrop, the X
 // button or the Android back button calls `onClose`.
 const HealthBottomSheet = ({visible, title, subtitle, onClose, children}) => {
+  const {colors: theme} = useAppTheme();
   const {height} = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [mounted, setMounted] = useState(visible);
   const backdrop = useRef(new Animated.Value(0)).current;
   const translateY = useRef(new Animated.Value(height)).current;
+  const keyboardOverlap = useKeyboardOverlap(insets.bottom);
+  const scrollRef = useRef(null);
+  const contentRef = useRef(null);
+
+  // Keep the field being typed in visible above the keyboard.
+  useEffect(() => {
+    if (!keyboardOverlap) {
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      const input = TextInput.State.currentlyFocusedInput?.();
+      if (!input || !contentRef.current || !scrollRef.current) {
+        return;
+      }
+      try {
+        input.measureLayout(contentRef.current, (_x, y, _w, inputHeight) => {
+          scrollRef.current?.scrollTo({
+            y: Math.max(0, y + inputHeight - 160),
+            animated: true,
+          });
+        });
+      } catch {
+        scrollRef.current?.scrollToEnd({animated: true});
+      }
+    }, 80);
+    return () => clearTimeout(timer);
+  }, [keyboardOverlap]);
 
   useEffect(() => {
     if (visible) {
@@ -79,9 +149,7 @@ const HealthBottomSheet = ({visible, title, subtitle, onClose, children}) => {
       statusBarTranslucent
       transparent
       visible>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        style={styles.root}>
+      <View style={styles.root}>
         <Animated.View style={[styles.backdrop, {opacity: backdrop}]}>
           <Pressable
             accessibilityLabel="Close"
@@ -95,34 +163,46 @@ const HealthBottomSheet = ({visible, title, subtitle, onClose, children}) => {
           style={[
             styles.sheet,
             {
-              maxHeight: height * 0.9,
-              paddingBottom: Math.max(insets.bottom, 16),
+              maxHeight: keyboardOverlap
+                ? height - keyboardOverlap - insets.top - 24
+                : height * 0.9,
+              marginBottom: keyboardOverlap,
+              paddingBottom: keyboardOverlap ? 12 : Math.max(insets.bottom, 16),
               transform: [{translateY}],
+              backgroundColor: theme.surface,
             },
           ]}>
-          <View style={styles.handle} />
+          <View style={[styles.handle, {backgroundColor: theme.border}]} />
           <View style={styles.header}>
             <View style={styles.headerText}>
-              <Text style={styles.title}>{title}</Text>
-              {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+              <Text style={[styles.title, {color: theme.ink}]}>{title}</Text>
+              {subtitle ? (
+                <Text style={[styles.subtitle, {color: theme.muted}]}>
+                  {subtitle}
+                </Text>
+              ) : null}
             </View>
             <TouchableOpacity
               accessibilityLabel="Close"
               accessibilityRole="button"
               hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}
               onPress={onClose}
-              style={styles.closeButton}>
-              <X color={colors.pink} size={20} />
+              style={[styles.closeButton, {backgroundColor: theme.palePink}]}>
+              <X color={theme.pink} size={20} />
             </TouchableOpacity>
           </View>
           <ScrollView
+            ref={scrollRef}
             bounces={false}
+            keyboardDismissMode="on-drag"
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}>
-            {children}
+            <View ref={contentRef} collapsable={false}>
+              {children}
+            </View>
           </ScrollView>
         </Animated.View>
-      </KeyboardAvoidingView>
+      </View>
     </Modal>
   );
 };

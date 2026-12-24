@@ -1,12 +1,13 @@
 import React, {useEffect, useMemo, useState} from 'react';
 import {ActivityIndicator, Alert, Text, TouchableOpacity, View} from 'react-native';
-import CalendarDatePicker from '../../components/CalendarDatePicker';
+import DateWheelField from '../../components/DateWheelField';
 import HealthEmptyState from '../../components/health/HealthEmptyState';
 import HealthInput from '../../components/health/HealthInput';
 import HealthTrackerLayout from '../../components/health/HealthTrackerLayout';
-import {healthStyles as styles} from '../../components/health/healthStyles';
+import {useHealthStyles} from '../../components/health/healthStyles';
 import MedicalRecordCard from '../../components/medical/MedicalRecordCard';
 import {useHealthData} from '../../state/HealthDataContext';
+import {useAppTheme} from '../../state/ThemeContext';
 import {addDays, formatDate, formatDisplayDate, parseDate, toStorageDate} from '../../utils/healthDates';
 import {
   cancelMedicineReminders,
@@ -42,6 +43,8 @@ const emptyForm = () => ({
 });
 
 const MedicineReminderScreen = ({navigation}) => {
+  const styles = useHealthStyles();
+  const {colors: theme} = useAppTheme();
   const {healthData, updateHealthData, hydrated} = useHealthData();
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState(null);
@@ -251,7 +254,7 @@ const MedicineReminderScreen = ({navigation}) => {
         navigation={navigation}
         title="Medicine reminders"
         subtitle="Loading saved schedules…">
-        <ActivityIndicator color="#D85A7F" />
+        <ActivityIndicator color={theme.pink} />
       </HealthTrackerLayout>
     );
   }
@@ -339,14 +342,16 @@ const MedicineReminderScreen = ({navigation}) => {
           </>
         ) : null}
         <Text style={styles.label}>Start date</Text>
-        <CalendarDatePicker
+        <DateWheelField
+          variant="general"
           accessibilityLabel="Medicine schedule start date"
           maxDate={null}
           onChangeText={value => updateForm('startDate', value)}
           value={form.startDate}
         />
         <Text style={[styles.label, {marginTop: 10}]}>End date</Text>
-        <CalendarDatePicker
+        <DateWheelField
+          variant="general"
           accessibilityLabel="Medicine schedule end date"
           maxDate={null}
           onChangeText={value => updateForm('endDate', value)}

@@ -17,13 +17,29 @@ const fixDrive = p =>
 const projectRoot = fixDrive(__dirname);
 const defaultConfig = getDefaultConfig(projectRoot);
 const defaultGetPolyfills = defaultConfig.serializer.getPolyfills;
+const defaultGetModulesRunBeforeMainModule =
+  defaultConfig.serializer.getModulesRunBeforeMainModule;
 
 const config = {
   projectRoot,
   serializer: {
     getPolyfills: options => defaultGetPolyfills(options).map(fixDrive),
+    // React Native's setup module (which defines `window` and registers
+    // HMRClient) must run before the app. Metro matches it by exact path, so
+    // it needs the same drive-letter fix or it is silently skipped.
+    getModulesRunBeforeMainModule: entryFilePath =>
+      defaultGetModulesRunBeforeMainModule(entryFilePath).map(fixDrive),
   },
   resolver: {
+    // Native build output (several GB) makes Metro's file watcher time out
+    // with "Failed to start watch mode". JS never lives there, so skip it.
+    blockList: [
+      /[\\/]android[\\/](app[\\/])?build[\\/].*/,
+      /[\\/]android[\\/]\.gradle[\\/].*/,
+      /[\\/]android[\\/]\.cxx[\\/].*/,
+      /[\\/]android[\\/]app[\\/]\.cxx[\\/].*/,
+      /[\\/]ios[\\/](build|Pods)[\\/].*/,
+    ],
     resolveRequest: (context, moduleName, platform) => {
       const result = context.resolveRequest(
         context,

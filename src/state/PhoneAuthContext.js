@@ -1,27 +1,41 @@
-import React, {createContext, useContext, useRef, useState} from 'react';
-import {getApps} from '@react-native-firebase/app';
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useRef,
+  useState,
+} from 'react';
 import {
-  getAuth,
-  signInWithPhoneNumber,
-} from '@react-native-firebase/auth';
+  confirmPhoneOtp,
+  isFirebaseConfigured,
+  sendPhoneOtp,
+} from '../services/authService';
+
+const OTP_COOLDOWN_MS = 60_000;
 
 const PhoneAuthContext = createContext(null);
 
+// Holds the in-progress phone verification (confirmation object, number and
+// resend cooldown) between the Login and OTP screens. The OTP itself is
+// never stored or logged.
 export const PhoneAuthProvider = ({children}) => {
   const [confirmation, setConfirmation] = useState(null);
   const [phoneNumber, setPhoneNumber] = useState('');
   const [cooldown, setCooldown] = useState({phoneNumber: '', endsAt: 0});
   const requestInProgress = useRef(false);
 
-  const getRemainingCooldown = number => {
-    if (cooldown.phoneNumber !== number) {
-      return 0;
-    }
-    return Math.max(0, Math.ceil((cooldown.endsAt - Date.now()) / 1000));
-  };
+  const getRemainingCooldown = useCallback(
+    number => {
+      if (cooldown.phoneNumber !== number) {
+        return 0;
+      }
+      return Math.max(0, Math.ceil((cooldown.endsAt - Date.now()) / 1000));
+    },
+    [cooldown],
+  );
 
   const requestOtp = async number => {
-    if (getApps().length === 0) {
+    if (!isFirebaseConfigured()) {
       throw Object.assign(
         new Error(
           'Firebase is not configured. Add android/app/google-services.json and rebuild the app.',
@@ -46,10 +60,10 @@ export const PhoneAuthProvider = ({children}) => {
 
     requestInProgress.current = true;
     try {
-      const nextConfirmation = await signInWithPhoneNumber(getAuth(), number);
+      const nextConfirmation = await sendPhoneOtp(number);
       setConfirmation(nextConfirmation);
       setPhoneNumber(number);
-      setCooldown({phoneNumber: number, endsAt: Date.now() + 60_000});
+      setCooldown({phoneNumber: number, endsAt: Date.now() + OTP_COOLDOWN_MS});
       return nextConfirmation;
     } finally {
       requestInProgress.current = false;
@@ -63,7 +77,7 @@ export const PhoneAuthProvider = ({children}) => {
         {code: 'auth/session-expired'},
       );
     }
-    return confirmation.confirm(code);
+    return confirmPhoneOtp(confirmation, code);
   };
 
   const clearConfirmation = () => setConfirmation(null);

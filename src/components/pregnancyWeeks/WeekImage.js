@@ -1,19 +1,44 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import { Animated, Easing, PanResponder, StyleSheet, View } from 'react-native';
+import {
+  Animated,
+  Easing,
+  Image,
+  PanResponder,
+  StyleSheet,
+  View,
+} from 'react-native';
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import BabyWeekIllustration from './BabyWeekIllustration';
-import { colors } from '../../theme/colors';
+import { weekPhotoFor } from './weekPhotos';
+import { useAppTheme } from '../../state/ThemeContext';
 
-// Shows the week illustration "floating" on the page: a soft radial glow
-// behind it (no hard frame), a gentle idle float, and a fade/slide when the
-// week changes.
+
+const GLOW = {
+  light: [
+    { offset: '0', color: '#F4D2D2', opacity: '1' },
+    { offset: '0.6', color: '#F8DDE3', opacity: '0.95' },
+    { offset: '0.82', color: '#FCE8F0', opacity: '0.6' },
+    { offset: '1', color: '#FFF7FC', opacity: '0' },
+  ],
+  dark: [
+    { offset: '0', color: '#4E2431', opacity: '1' },
+    { offset: '0.6', color: '#3A1D30', opacity: '0.9' },
+    { offset: '0.82', color: '#24182F', opacity: '0.55' },
+    { offset: '1', color: '#101225', opacity: '0' },
+  ],
+};
+
+
 const WeekImage = ({ week, onSwipe, illustrationSize = 300 }) => {
   const size = illustrationSize;
+  const { mode } = useAppTheme();
+  const glowStops = GLOW[mode] || GLOW.light;
   const opacity = useRef(new Animated.Value(1)).current;
   const translateX = useRef(new Animated.Value(0)).current;
   const scale = useRef(new Animated.Value(1)).current;
   const float = useRef(new Animated.Value(0)).current;
   const previousRenderedWeek = useRef(week);
+  const photo = weekPhotoFor(week);
 
   const panResponder = useMemo(
     () =>
@@ -32,7 +57,7 @@ const WeekImage = ({ week, onSwipe, illustrationSize = 300 }) => {
     [onSwipe],
   );
 
-  // Gentle "breathing" float, like the baby is resting in the womb.
+
   useEffect(() => {
     const loop = Animated.loop(
       Animated.sequence([
@@ -100,9 +125,14 @@ const WeekImage = ({ week, onSwipe, illustrationSize = 300 }) => {
       <Svg height={size} style={StyleSheet.absoluteFill} width={size}>
         <Defs>
           <RadialGradient id="weekGlow" cx="50%" cy="50%" r="50%">
-            <Stop offset="0" stopColor={colors.surface} stopOpacity="1" />
-            <Stop offset="0.6" stopColor={colors.palePink} stopOpacity="0.85" />
-            <Stop offset="1" stopColor={colors.palePink} stopOpacity="0" />
+            {glowStops.map(stop => (
+              <Stop
+                key={stop.offset}
+                offset={stop.offset}
+                stopColor={stop.color}
+                stopOpacity={stop.opacity}
+              />
+            ))}
           </RadialGradient>
         </Defs>
         <Circle cx={size / 2} cy={size / 2} fill="url(#weekGlow)" r={size / 2} />
@@ -114,7 +144,16 @@ const WeekImage = ({ week, onSwipe, illustrationSize = 300 }) => {
           transform: [{ translateX }, { translateY }, { scale }],
         }}
       >
-        <BabyWeekIllustration size={size * 0.92} week={week} />
+        {photo ? (
+          <Image
+            source={photo}
+            resizeMode="contain"
+            style={{ width: size * 0.92, height: size * 0.92 }}
+            accessibilityIgnoresInvertColors
+          />
+        ) : (
+          <BabyWeekIllustration size={size * 0.92} week={week} />
+        )}
       </Animated.View>
     </View>
   );

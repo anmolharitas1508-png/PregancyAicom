@@ -1,36 +1,48 @@
 
-import React, {useEffect} from 'react';
+import React from 'react';
 import {StatusBar} from 'react-native';
-import notifee from '@notifee/react-native';
 import {
   SafeAreaProvider,
 } from 'react-native-safe-area-context';
 import MainNavigation from './src/navigation/mainnavigation';
+import {AuthProvider} from './src/state/AuthContext';
 import {HealthDataProvider} from './src/state/HealthDataContext';
 import {PhoneAuthProvider} from './src/state/PhoneAuthContext';
-import {handleMedicineReminderExpiryEvent} from './src/utils/reminders';
+import {ThemeProvider, useAppTheme} from './src/state/ThemeContext';
+import PregnancySync from './src/state/PregnancySync';
+import HealthDataRestore from './src/state/HealthDataRestore';
+import {NotificationProvider} from './src/notifications/NotificationProvider';
 
-function App() {
-  useEffect(
-    () => notifee.onForegroundEvent(handleMedicineReminderExpiryEvent),
-    [],
-  );
+function AppContent() {
+  const {colors, isDark} = useAppTheme();
 
   return (
-    <SafeAreaProvider>
+    <AuthProvider>
       <HealthDataProvider>
-        <PhoneAuthProvider>
-          <StatusBar
-            backgroundColor="#F8E3EC"
-            barStyle="dark-content"
-          />
-          <MainNavigation />
-        </PhoneAuthProvider>
+        <NotificationProvider>
+          <PhoneAuthProvider>
+            <StatusBar
+              backgroundColor={colors.background}
+              barStyle={isDark ? 'light-content' : 'dark-content'}
+            />
+            <MainNavigation />
+            <HealthDataRestore />
+            <PregnancySync />
+          </PhoneAuthProvider>
+        </NotificationProvider>
       </HealthDataProvider>
-    </SafeAreaProvider>
+    </AuthProvider>
   );
 }
 
-
+function App() {
+  return (
+    <SafeAreaProvider>
+      <ThemeProvider>
+        <AppContent />
+      </ThemeProvider>
+    </SafeAreaProvider>
+  );
+}
 
 export default App;

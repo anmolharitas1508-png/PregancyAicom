@@ -1,4 +1,5 @@
 import React, {useRef, useState} from 'react';
+import SosButton from '../components/safety/SosButton';
 
 import {
   Alert,
@@ -14,10 +15,16 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import {getApps} from '@react-native-firebase/app';
 import Video from 'react-native-video';
 import AppIcon from '../components/AppIcon';
+import SvgIcon from '../components/SvgIcon';
+import {careIcons} from '../assets/icons/careIcons';
 import PregnancyDashboard from '../components/dashboard/PregnancyDashboard';
 import PregnancyWeekScreen from './PregnancyWeekScreen';
-import HealthDashboardScreen from './Health/HealthDashboardScreen';
+import HealthDashboardScreen, {
+  HealthDashboardHeader,
+} from './Health/HealthDashboardScreen';
 import {useHealthData} from '../state/HealthDataContext';
+import {useAuth} from '../state/AuthContext';
+import {fullNameOf} from '../services/api/sessionService';
 import ProfileScreen from './ProfileScreen';
 import {
   HealthChatScreen,
@@ -31,6 +38,7 @@ import {
   getTrimesterProgress,
   parseDate,
 } from '../utils/healthDates';
+import {useAppTheme} from '../state/ThemeContext';
 
 const babyPregnancyIcon = require('../assets/images/baby-pregnancy.png');
 const dailyCareReminderIcon = require('../assets/images/daily-care-reminder-new.png');
@@ -70,9 +78,14 @@ const dashboardContent = {
 };
 
 const HomeScreen = ({navigation}) => {
+  const {colors, isDark} = useAppTheme();
   const {healthData} = useHealthData();
+  const {backendUser} = useAuth();
+  // The name from onboarding / Profile wins over the sign-in name.
   const accountName =
-    getApps().length > 0 ? getAuth().currentUser?.displayName || '' : '';
+    fullNameOf(backendUser) ||
+    healthData.displayName ||
+    (getApps().length > 0 ? getAuth().currentUser?.displayName || '' : '');
   const [selectedTab, setSelectedTab] = useState('Home');
   const scrollRef = useRef(null);
   const selectTab = tab => {
@@ -103,6 +116,7 @@ const HomeScreen = ({navigation}) => {
   const timelineItems = [
     ...healthData.appointments.map(appointment => ({
       id: `appointment-${appointment.id}`,
+      svgIcon: careIcons.appointments,
       iconImage: doctorAppointmentIcon,
       date: appointment.date,
       icon: '🩺',
@@ -112,6 +126,7 @@ const HomeScreen = ({navigation}) => {
     ...healthData.pregnancyTests.map(test => ({
       id: `pregnancy-test-${test.id}`,
       date: test.date,
+      svgIcon: careIcons.pregnancyTests,
       iconImage: pregnancyTestIcon,
       title: 'Pregnancy test',
       details: [test.result, test.note].filter(Boolean).join(' · '),
@@ -120,6 +135,7 @@ const HomeScreen = ({navigation}) => {
       ? [{
           id: 'pregnancy-due-date',
           date: healthData.pregnancyDueDate,
+          svgIcon: careIcons.dueDate,
           iconImage: babyPregnancyIcon,
           title: 'Estimated due date',
           details: 'Pregnancy milestone',
@@ -140,6 +156,7 @@ const HomeScreen = ({navigation}) => {
         ? [{
             id: `daily-${date}`,
             date,
+            svgIcon: careIcons.dailyCheckIn,
             iconImage: log.symptoms?.length
               ? symptomCheckinIcon
               : log.mood
@@ -399,16 +416,40 @@ const HomeScreen = ({navigation}) => {
 
     if (selectedTab === 'Health') {
       return (
-        <View>
-          <HealthDashboardScreen navigation={navigation} />
-          <Text style={[styles.tabTitle, styles.healthActivityTitle]}>
+        <View style={{backgroundColor: colors.background}}>
+          <HealthDashboardScreen
+            navigation={navigation}
+            onSelectTab={selectTab}
+            showHeader={false}
+          />
+          <Text
+            style={[
+              styles.tabTitle,
+              styles.healthActivityTitle,
+              {color: colors.ink},
+            ]}>
             Recent health activity
           </Text>
           {timelineItems.length ? (
             timelineItems.map(item => (
-              <View key={item.id} style={styles.workspaceCard}>
-                <View style={styles.workspaceIcon}>
-                  {item.iconImage ? (
+              <View
+                key={item.id}
+                style={[
+                  styles.workspaceCard,
+                  {backgroundColor: colors.surface},
+                ]}>
+                <View
+                  style={[
+                    styles.workspaceIcon,
+                    {backgroundColor: colors.iconTile},
+                  ]}>
+                  {item.svgIcon ? (
+                    <SvgIcon
+                      accessibilityLabel={`${item.title} icon`}
+                      xml={item.svgIcon}
+                      size={30}
+                    />
+                  ) : item.iconImage ? (
                     <Image
                       accessibilityLabel={`${item.title} icon`}
                       source={item.iconImage}
@@ -419,8 +460,11 @@ const HomeScreen = ({navigation}) => {
                   )}
                 </View>
                 <View style={styles.workspaceText}>
-                  <Text style={styles.workspaceTitle}>{item.title}</Text>
-                  <Text style={styles.workspaceDetails}>
+                  <Text style={[styles.workspaceTitle, {color: colors.ink}]}>
+                    {item.title}
+                  </Text>
+                  <Text
+                    style={[styles.workspaceDetails, {color: colors.muted}]}>
                     {formatDisplayDate(parseDate(item.date))}
                     {item.details ? ` · ${item.details}` : ''}
                   </Text>
@@ -428,9 +472,15 @@ const HomeScreen = ({navigation}) => {
               </View>
             ))
           ) : (
-            <View style={styles.emptyCard}>
-              <Text style={styles.workspaceTitle}>No health activity yet</Text>
-              <Text style={styles.workspaceDetails}>
+            <View
+              style={[
+                styles.emptyCard,
+                {backgroundColor: colors.surface},
+              ]}>
+              <Text style={[styles.workspaceTitle, {color: colors.ink}]}>
+                No health activity yet
+              </Text>
+              <Text style={[styles.workspaceDetails, {color: colors.muted}]}>
                 Pregnancy milestones, appointments, and daily check-ins will appear here.
               </Text>
             </View>
@@ -438,10 +488,16 @@ const HomeScreen = ({navigation}) => {
           <TouchableOpacity
             accessibilityRole="button"
             onPress={exportHealthReport}
-            style={styles.exportButton}>
-            <Text style={styles.exportButtonText}>📤  Export health report</Text>
+            style={[
+              styles.exportButton,
+              {backgroundColor: colors.palePink},
+            ]}>
+            <SvgIcon xml={careIcons.healthReport} size={24} onDark={isDark} />
+            <Text style={[styles.exportButtonText, {color: colors.pink}]}>
+              Export health report
+            </Text>
           </TouchableOpacity>
-          <Text style={styles.exportNote}>
+          <Text style={[styles.exportNote, {color: colors.muted}]}>
             Your report is shared only after you choose an app in the system
             share sheet.
           </Text>
@@ -469,15 +525,35 @@ const HomeScreen = ({navigation}) => {
       return <HealthChatScreen navigation={navigation} />;
     }
     if (selectedTab === 'Profile') {
-      return <ProfileScreen embedded navigation={navigation} />;
+      return (
+        <ProfileScreen
+          embedded
+          navigation={navigation}
+          onBack={() => selectTab('Home')}
+        />
+      );
     }
 
+    const isHealthTab = selectedTab === 'Health';
+
     return (
+      <>
+      {isHealthTab ? (
+        <HealthDashboardHeader
+          style={[
+            styles.fixedTabHeader,
+            {backgroundColor: colors.background, borderBottomColor: colors.border},
+          ]}
+        />
+      ) : null}
       <ScrollView
         ref={scrollRef}
-        style={styles.scrollView}
+        style={[styles.scrollView, {backgroundColor: colors.background}]}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}>
+        contentContainerStyle={[
+          styles.scrollContent,
+          isHealthTab && styles.scrollContentBelowHeader,
+        ]}>
         {selectedTab !== 'Health' ? (
           <View style={styles.header}>
             <Text style={styles.userName}>
@@ -488,6 +564,7 @@ const HomeScreen = ({navigation}) => {
         {renderSelectedTab()}
         <View style={styles.scrollSpacer} />
       </ScrollView>
+      </>
     );
   };
 
@@ -500,9 +577,21 @@ const HomeScreen = ({navigation}) => {
   ];
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
-      <View style={styles.mainContent}>{renderActiveScreen()}</View>
-      <View style={styles.bottomNav}>
+    <SafeAreaView
+      style={[styles.container, {backgroundColor: colors.background}]}
+      edges={['top', 'bottom']}>
+      <View style={styles.mainContent}>
+        {renderActiveScreen()}
+        {/* Red-flag safety: SOS on Home, just above the nav bar. */}
+        {selectedTab === 'Home' ? (
+          <SosButton />
+        ) : null}
+      </View>
+      <View
+        style={[
+          styles.bottomNav,
+          {backgroundColor: colors.surface, borderTopColor: colors.border},
+        ]}>
         {bottomTabs.map(tab => {
           const isSelected = selectedTab === tab.key;
           return (
@@ -511,22 +600,21 @@ const HomeScreen = ({navigation}) => {
               accessibilityRole="tab"
               accessibilityLabel={tab.key}
               accessibilityState={{selected: isSelected}}
+              activeOpacity={0.8}
               onPress={() => selectTab(tab.key)}
               style={styles.navItem}>
-              <View
-                style={[
-                  styles.navIconContainer,
-                  isSelected && styles.activeNavIconContainer,
-                ]}>
+              <View style={styles.navIconContainer}>
                 <AppIcon
                   name={tab.icon}
                   size={21}
-                  color={isSelected ? '#D85A7F' : '#8D8490'}
+                  color={isSelected ? colors.pink : colors.muted}
                 />
               </View>
-              <Text style={isSelected ? styles.activeNavText : styles.navText}>
-                {tab.key}
-              </Text>
+              {!isSelected ? (
+                <Text style={[styles.navText, {color: colors.muted}]}>
+                  {tab.key}
+                </Text>
+              ) : null}
             </TouchableOpacity>
           );
         })}
@@ -558,6 +646,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 20,
     paddingBottom: 20,
+  },
+
+  scrollContentBelowHeader: {
+    paddingTop: 14,
+  },
+
+  fixedTabHeader: {
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    zIndex: 1,
   },
 
   scrollSpacer: {
@@ -908,6 +1007,8 @@ const styles = StyleSheet.create({
 
   exportButton: {
     minHeight: 50,
+    flexDirection: 'row',
+    gap: 8,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 14,
@@ -1065,21 +1166,9 @@ const styles = StyleSheet.create({
     width: 40,
   },
 
-  activeNavIconContainer: {
-    backgroundColor: '#FDE3EC',
-  },
-
   navText: {
     fontSize: 10,
     color: '#8D8490',
-    textAlign: 'center',
-    includeFontPadding: false,
-  },
-
-  activeNavText: {
-    fontSize: 10,
-    color: '#F68AA8',
-    fontWeight: '700',
     textAlign: 'center',
     includeFontPadding: false,
   },
