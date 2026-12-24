@@ -1,5 +1,6 @@
 import React, {useState} from 'react';
 import {
+  ActivityIndicator,
   Alert,
   Image,
   StyleSheet,
@@ -10,16 +11,18 @@ import {
 import {
   CircleCheckBig,
   Clock,
-  
   Info,
   Play,
 } from 'lucide-react-native';
-import HealthEmptyState from '../../components/health/HealthEmptyState';
+import HealthBottomSheet from '../../components/health/HealthBottomSheet';
 import HealthTrackerLayout from '../../components/health/HealthTrackerLayout';
-import {formatTimer} from '../../components/health/KickSessionRow';
 import {useHealthStyles} from '../../components/health/healthStyles';
 import {useHealthData} from '../../state/HealthDataContext';
 import {useAppTheme} from '../../state/ThemeContext';
+import {
+  sendUnsavedKegelSets,
+  useKegelDashboard,
+} from '../../services/api/kegelService';
 import {calculatePregnancyProgress} from '../../utils/pregnancyCalculator';
 
 const guidance = [
@@ -37,14 +40,17 @@ const guidance = [
   },
 ];
 
-const INTENSITY_METRICS = [
-  {value: '3s', label: 'Hold'},
-  {value: '3s', label: 'Rest'},
-  {value: '10', label: 'Reps'},
-  {value: '3×', label: 'A day'},
-];
-
-const WEEKLY_SESSION_GOAL = 21;
+// Shown until the server's plan has loaded (or when offline).
+const FALLBACK_INTENSITY = {
+  level: 'Standard',
+  hold_seconds: 3,
+  rest_seconds: 3,
+  repetitions: 10,
+  sets_per_day: 3,
+  note: 'Example only: work up to 10–15 repetitions if advised. Hold times can vary, so ask your healthcare provider for a plan that suits you.',
+};
+const FALLBACK_QUICK_REPETITIONS = 5;
+const DAY_LABELS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 const localDayKey = date =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(
@@ -55,8 +61,22 @@ const localDayKey = date =>
 const KegelExerciseScreen = ({navigation}) => {
   const styles = useHealthStyles();
   const {colors} = useAppTheme();
-  const {healthData} = useHealthData();
-  const [showAllSessions, setShowAllSessions] = useState(false);
+  const {healthData, updateHealthData} = useHealthData();
+  const [infoVisible, setInfoVisible] = useState(false);
+  // Sets finished offline are sent first, so the numbers include them.
+  const {dashboard, loading, error, reload} = useKegelDashboard(
+    navigation,
+    async () => {
+      const sent = await sendUnsavedKegelSets(healthData.kegelExerciseSessions);
+      if (sent.length) {
+        updateHealthData('kegelExerciseSessions', current =>
+          (Array.isArray(current) ? current : []).filter(
+            session => !sent.includes(session.id),
+          ),
+        );
+      }
+    },
+  );
 
   const savedSessions = Array.isArray(healthData.kegelExerciseSessions)
     ? healthData.kegelExerciseSessions
@@ -101,33 +121,64 @@ const KegelExerciseScreen = ({navigation}) => {
       ? 2
       : 3
     : null;
-  const sessionsToShow = showAllSessions
-    ? savedSessions
-    : savedSessions.slice(0, 5);
-  const weekDays = Array.from({length: 7}, (_, index) => {
+  const localWeekDays = Array.from({length: 7}, (_, index) => {
     const date = new Date(weekStart);
     date.setDate(date.getDate() + index);
     const key = localDayKey(date);
     return {
-      label: ['M', 'T', 'W', 'T', 'F', 'S', 'S'][index],
+      label: DAY_LABELS[index],
       count: savedSessions.filter(
         session => localDayKey(new Date(session.endedAt)) === key,
       ).length,
     };
   });
-  const startSession = targetRepetitions =>
-    navigation.navigate('KegelSession', {targetRepetitions});
+  // The server's numbers when it answered; this phone's records otherwise.
+  const intensity = dashboard?.intensity || FALLBACK_INTENSITY;
+  const dailyTarget = dashboard?.daily_target || intensity.sets_per_day;
+  const quickRepetitions =
+    dashboard?.quick_set_repetitions || FALLBACK_QUICK_REPETITIONS;
+  const streak = dashboard ? dashboard.streak_days : dayStreak;
+  const weekDays = dashboard
+    ? dashboard.week.map((day, index) => ({
+        label: DAY_LABELS[index % 7],
+        count: day.sessions,
+      }))
+    : localWeekDays;
+  const weekTotal = dashboard
+    ? weekDays.reduce((sum, day) => sum + day.count, 0)
+    : thisWeekSessions.length;
+  const trimester = dashboard ? dashboard.trimester : trimesterNumber;
+  const pregnancyWeek = dashboard
+    ? dashboard.pregnancy_week
+    : pregnancyProgress?.week ?? null;
+  const tips = dashboard?.tips?.length ? dashboard.tips : null;
+  const intensityMetrics = [
+    {value: `${intensity.hold_seconds}s`, label: 'Hold'},
+    {value: `${intensity.rest_seconds}s`, label: 'Rest'},
+    {value: `${intensity.repetitions}`, label: 'Reps'},
+    {value: `${intensity.sets_per_day}×`, label: 'A day'},
+  ];
+
+  const startSession = (kind, targetRepetitions) =>
+    navigation.navigate('KegelSession', {
+      kind,
+      targetRepetitions,
+      holdSeconds: intensity.hold_seconds,
+      restSeconds: intensity.rest_seconds,
+    });
   const showExerciseInfo = () =>
-    Alert.alert(
-      'Kegel exercise guidance',
-      'The intensity shown is an example, not a medical prescription. Ask your healthcare provider what hold time, rest time, and frequency are right for you. Stop if you feel pain or discomfort.',
-    );
+    dashboard?.info
+      ? setInfoVisible(true)
+      : Alert.alert(
+          'Kegel exercise guidance',
+          'The intensity shown is an example, not a medical prescription. Ask your healthcare provider what hold time, rest time, and frequency are right for you. Stop if you feel pain or discomfort.',
+        );
   const quickActions = [
     {
       title: 'Quick set',
-      subtitle: '5 reps, about a minute',
+      subtitle: `${quickRepetitions} reps, about a minute`,
       image: require('../../assets/images/health/kegel-quick-set.png'),
-      onPress: () => startSession(5),
+      onPress: () => startSession('quick', quickRepetitions),
     },
     {
       title: 'Reminders',
@@ -137,9 +188,9 @@ const KegelExerciseScreen = ({navigation}) => {
     },
     {
       title: 'History',
-      subtitle: showAllSessions ? 'Hide session history' : 'Your past sessions',
+      subtitle: 'Your past sessions',
       Icon: Clock,
-      onPress: () => setShowAllSessions(value => !value),
+      onPress: () => navigation.navigate('KegelHistory'),
     },
     {
       title: 'How to do it',
@@ -167,20 +218,35 @@ const KegelExerciseScreen = ({navigation}) => {
           <Info size={20} color={colors.ink} />
         </TouchableOpacity>
       }>
+      {loading && !dashboard ? (
+        <ActivityIndicator color={colors.pink} style={localStyles.loader} />
+      ) : null}
+      {error && !dashboard ? (
+        <View style={styles.warningCard}>
+          <Text style={styles.warningText}>
+            Couldn't load your Kegel progress. You can still practise; sessions
+            are kept on this phone until you're back online.
+          </Text>
+          <TouchableOpacity accessibilityRole="button" onPress={reload}>
+            <Text style={[localStyles.link, {color: colors.pink}]}>
+              Try again
+            </Text>
+          </TouchableOpacity>
+        </View>
+      ) : null}
       <View style={[localStyles.pregnancyCard, {backgroundColor: '#FFE5D8'}]}>
         <View style={localStyles.pregnancyCopy}>
           <Text style={[localStyles.trimester, {color: colors.ink}]}>
-            {pregnancyProgress
-              ? `Trimester ${trimesterNumber}`
-              : 'Your wellbeing'}
+            {trimester ? `Trimester ${trimester}` : 'Your wellbeing'}
           </Text>
           <Text style={[localStyles.week, {color: colors.pink}]}>
-            {pregnancyProgress
-              ? `Week ${pregnancyProgress.week}`
+            {Number.isFinite(pregnancyWeek)
+              ? `Week ${pregnancyWeek}`
               : 'Pelvic floor care'}
           </Text>
           <Text style={[localStyles.pregnancyNote, {color: colors.muted}]}>
-            Gentle, consistent practice can support pelvic floor awareness.
+            {dashboard?.message ||
+              'Gentle, consistent practice can support pelvic floor awareness.'}
           </Text>
         </View>
         <View style={localStyles.pregnancyArt}>
@@ -193,7 +259,7 @@ const KegelExerciseScreen = ({navigation}) => {
           <View style={[localStyles.timerBadge, {backgroundColor: '#F7D8E4'}]}>
             <Clock size={12} color={colors.pink} />
             <Text style={[localStyles.timerBadgeText, {color: colors.pink}]}>
-              3s
+              {`${intensity.hold_seconds}s`}
             </Text>
           </View>
         </View>
@@ -213,10 +279,10 @@ const KegelExerciseScreen = ({navigation}) => {
             </Text>
           </View>
           <Text style={[localStyles.statValue, {color: colors.ink}]}>
-            {dayStreak} {dayStreak === 1 ? 'day' : 'days'}
+            {streak} {streak === 1 ? 'day' : 'days'}
           </Text>
           <Text style={[localStyles.statNote, {color: colors.muted}]}>
-            {dayStreak ? 'Keep it going!' : 'Start your streak today'}
+            {streak ? 'Keep it going!' : 'Start your streak today'}
           </Text>
         </View>
         <View style={[localStyles.statCard, {backgroundColor: '#DDF4EA'}]}>
@@ -227,7 +293,7 @@ const KegelExerciseScreen = ({navigation}) => {
             </Text>
           </View>
           <Text style={[localStyles.statValue, {color: colors.ink}]}>
-            {thisWeekSessions.length} of {WEEKLY_SESSION_GOAL}
+            {weekTotal} of {dailyTarget * 7}
           </Text>
           <Text style={[localStyles.statNote, {color: colors.muted}]}>
             sessions done
@@ -251,12 +317,12 @@ const KegelExerciseScreen = ({navigation}) => {
               {backgroundColor: '#F9E8EF', borderColor: '#E8C6D3'},
             ]}>
             <Text style={[localStyles.intensityBadgeText, {color: colors.ink}]}>
-              Standard
+              {intensity.level}
             </Text>
           </View>
         </View>
         <View style={localStyles.metricsRow}>
-          {INTENSITY_METRICS.map(metric => (
+          {intensityMetrics.map(metric => (
             <View key={metric.label} style={localStyles.metric}>
               <Text style={[localStyles.metricValue, {color: colors.pink}]}>
                 {metric.value}
@@ -267,10 +333,11 @@ const KegelExerciseScreen = ({navigation}) => {
             </View>
           ))}
         </View>
-        <Text style={[localStyles.intensityNote, {color: colors.muted}]}>
-          Example only: work up to 10–15 repetitions if advised. Hold times can
-          vary, so ask your healthcare provider for a plan that suits you.
-        </Text>
+        {intensity.note ? (
+          <Text style={[localStyles.intensityNote, {color: colors.muted}]}>
+            {intensity.note}
+          </Text>
+        ) : null}
       </View>
 
       <View style={[styles.card, localStyles.startCard, {backgroundColor: colors.surface}]}>
@@ -282,7 +349,7 @@ const KegelExerciseScreen = ({navigation}) => {
         </Text>
         <TouchableOpacity
           accessibilityRole="button"
-          onPress={() => startSession(10)}
+          onPress={() => startSession('full', intensity.repetitions)}
           style={[
             localStyles.primarySessionButton,
             {backgroundColor: colors.pink},
@@ -343,66 +410,22 @@ const KegelExerciseScreen = ({navigation}) => {
         ))}
       </View>
 
-      {showAllSessions ? (
-        <>
-          <View style={localStyles.historyHeader}>
-            <Text style={[styles.sectionTitle, {color: colors.ink}]}>
-              Session history
-            </Text>
-            <TouchableOpacity
-              accessibilityRole="button"
-              onPress={() => setShowAllSessions(false)}>
-              <Text style={[localStyles.seeAll, {color: colors.pink}]}>
-                Close
-              </Text>
-            </TouchableOpacity>
-          </View>
-          {sessionsToShow.length ? (
-            sessionsToShow.map(session => (
-              <View
-                key={session.id}
-                style={[
-                  styles.entry,
-                  {backgroundColor: colors.surface, borderColor: colors.border},
-                ]}>
-                <Text style={[styles.entryTitle, {color: colors.ink}]}>
-                  {new Date(session.endedAt).toLocaleString([], {
-                    dateStyle: 'medium',
-                    timeStyle: 'short',
-                  })}
-                </Text>
-                <Text style={[styles.entryDetails, {color: colors.muted}]}>
-                  {`${session.repetitions} ${
-                    session.repetitions === 1 ? 'repetition' : 'repetitions'
-                  } · ${formatTimer(session.durationSeconds)}`}
-                </Text>
-              </View>
-            ))
-          ) : (
-            <HealthEmptyState
-              title="No sessions yet"
-              message="Completed sessions will appear here."
-            />
-          )}
-        </>
-      ) : null}
-
       <View style={[styles.card, localStyles.weeklyCard, {backgroundColor: colors.surface}]}>
         <View style={localStyles.weeklyHeader}>
           <Text style={[localStyles.weeklyTitle, {color: colors.ink}]}>
             Weekly progress
           </Text>
           <Text style={[localStyles.weeklyTarget, {color: colors.muted}]}>
-            Target 3 a day
+            {`Target ${dailyTarget} a day`}
           </Text>
         </View>
         <View
           accessibilityLabel="Weekly Kegel session progress"
           style={localStyles.chartArea}>
           <View style={localStyles.chartYAxis}>
-            {[3, 2, 1, 0].map(value => (
-              <Text key={value} style={[localStyles.chartAxisLabel, {color: colors.muted}]}>
-                {value}
+            {[3, 2, 1, 0].map(step => (
+              <Text key={step} style={[localStyles.chartAxisLabel, {color: colors.muted}]}>
+                {Math.round((dailyTarget * step * 10) / 3) / 10}
               </Text>
             ))}
           </View>
@@ -415,7 +438,7 @@ const KegelExerciseScreen = ({navigation}) => {
                     style={[
                       localStyles.chartBar,
                       {
-                        height: `${Math.min(day.count, 3) * 33.333}%`,
+                        height: `${Math.min(day.count / dailyTarget, 1) * 100}%`,
                         backgroundColor: colors.pink,
                       },
                     ]}
@@ -438,7 +461,13 @@ const KegelExerciseScreen = ({navigation}) => {
           Ask your healthcare provider whether pelvic floor exercises are
           appropriate for you. Follow their plan for pace and repetitions.
         </Text>
-        {guidance.map((step, index) => (
+        {(
+          tips ||
+          guidance.map(step => ({
+            title: step.title.replace(/^\d+\.\s*/, ''),
+            text: step.body,
+          }))
+        ).map((step, index) => (
           <View key={step.title} style={localStyles.trainingTip}>
             <View
               style={[
@@ -451,10 +480,10 @@ const KegelExerciseScreen = ({navigation}) => {
             </View>
             <View style={localStyles.tipCopy}>
               <Text style={[localStyles.tipTitle, {color: colors.ink}]}>
-                {step.title.replace(/^\d+\.\s*/, '')}
+                {step.title}
               </Text>
               <Text style={[localStyles.infoText, {color: colors.muted}]}>
-                {step.body}
+                {step.text}
               </Text>
             </View>
           </View>
@@ -464,6 +493,32 @@ const KegelExerciseScreen = ({navigation}) => {
           discomfort and check in with your healthcare provider.
         </Text>
       </View>
+      {dashboard?.info ? (
+        <HealthBottomSheet
+          visible={infoVisible}
+          title={dashboard.info.title}
+          onClose={() => setInfoVisible(false)}>
+          {dashboard.info.sections.map(section => (
+            <View key={section.title} style={localStyles.infoSection}>
+              <Text style={[localStyles.tipTitle, {color: colors.ink}]}>
+                {section.title}
+              </Text>
+              {section.lines.map(line => (
+                <Text
+                  key={line}
+                  style={[localStyles.infoText, {color: colors.muted}]}>
+                  {line}
+                </Text>
+              ))}
+            </View>
+          ))}
+          {dashboard.info.source ? (
+            <Text style={[localStyles.infoText, {color: colors.muted}]}>
+              {`Source: ${dashboard.info.source}`}
+            </Text>
+          ) : null}
+        </HealthBottomSheet>
+      ) : null}
     </HealthTrackerLayout>
   );
 };
@@ -667,19 +722,15 @@ const localStyles = StyleSheet.create({
   tipCopy: {flex: 1},
   tipTitle: {fontSize: 13, fontWeight: '800', marginBottom: 3},
   infoText: {fontSize: 12, lineHeight: 18},
+  infoSection: {marginBottom: 16},
+  loader: {marginBottom: 14},
+  link: {fontSize: 14, fontWeight: '700', marginTop: 8},
   safetyNote: {
     fontSize: 12,
     lineHeight: 18,
     fontWeight: '600',
     marginTop: 18,
   },
-  historyHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 4,
-  },
-  seeAll: {fontSize: 13, fontWeight: '700', marginBottom: 10},
 });
 
 export default KegelExerciseScreen;

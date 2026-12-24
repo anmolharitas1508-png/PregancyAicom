@@ -1,5 +1,7 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {
+  ActivityIndicator,
+  Alert,
   Image,
   ScrollView,
   StyleSheet,
@@ -12,11 +14,15 @@ import {SafeAreaView, useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useKeyboardOverlap} from '../../components/health/HealthBottomSheet';
 import {useHealthData} from '../../state/HealthDataContext';
 import {useAppTheme} from '../../state/ThemeContext';
-import {parseServerTime} from '../../services/api/kickService';
+import {
+  deleteKickSession,
+  KICK_NOTE_MAX_LENGTH,
+  parseServerTime,
+  updateKickSession,
+  withoutKickSession,
+} from '../../services/api/kickService';
 
 const illustration = require('../../assets/images/health/session-saved.png');
-
-export const NOTE_MAX_LENGTH = 280;
 
 // Light theme stat tints (dark theme uses the surface colour).
 const TINTS = {
@@ -49,8 +55,9 @@ const formatTime = timestamp =>
 
 // Shown after a kick-count session is saved (POST /kicks/sessions): the
 // session's numbers, then "What were you doing?" and a note, both optional.
-// Those two are kept on this phone by session id; they are saved when the
-// user leaves the screen (Done or back).
+// Those two are saved when the user leaves the screen (Done or back): with
+// PATCH /kicks/sessions/{id}, and on this phone by session id, which is what
+// the lists show if the server could not be reached.
 const KickSessionSummaryScreen = ({navigation, route}) => {
   const {colors, isDark} = useAppTheme();
   const {updateHealthData} = useHealthData();
@@ -62,6 +69,8 @@ const KickSessionSummaryScreen = ({navigation, route}) => {
   const contextOptions = route?.params?.contextOptions || [];
   const [contextIds, setContextIds] = useState([]);
   const [note, setNote] = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const deletedRef = useRef(false);
   const latest = useRef({contextIds, note});
   latest.current = {contextIds, note};
 
@@ -70,9 +79,19 @@ const KickSessionSummaryScreen = ({navigation, route}) => {
     () => () => {
       const {contextIds: ids, note: text} = latest.current;
       const trimmed = text.trim();
-      if (!session.id || (!ids.length && !trimmed)) {
+      if (deletedRef.current || !session.id || (!ids.length && !trimmed)) {
         return;
       }
+      updateKickSession(session.id, {
+        ...(ids.length ? {contextIds: ids} : {}),
+        ...(trimmed ? {note: trimmed} : {}),
+      }).catch(error => {
+        if (__DEV__) {
+          console.log(
+            `PATCH /kicks/sessions failed (${error?.status ?? '?'}); kept on this phone.`,
+          );
+        }
+      });
       updateHealthData('dailyTasks', current => ({
         ...current,
         ...(ids.length
@@ -98,6 +117,30 @@ const KickSessionSummaryScreen = ({navigation, route}) => {
         ? current.filter(item => item !== id)
         : [...current, id],
     );
+
+  const removeSession = async () => {
+    setDeleting(true);
+    try {
+      await deleteKickSession(session.id);
+      deletedRef.current = true;
+      updateHealthData('dailyTasks', current =>
+        withoutKickSession(current, session.id),
+      );
+      navigation.goBack();
+    } catch (error) {
+      setDeleting(false);
+      Alert.alert(
+        'Could not delete session',
+        error?.message || 'Please try again.',
+      );
+    }
+  };
+
+  const confirmDelete = () =>
+    Alert.alert('Delete this session?', 'This cannot be undone.', [
+      {text: 'Cancel', style: 'cancel'},
+      {text: 'Delete', style: 'destructive', onPress: removeSession},
+    ]);
 
   const start = parseServerTime(session.start);
   const end = parseServerTime(session.end);
@@ -220,7 +263,7 @@ const KickSessionSummaryScreen = ({navigation, route}) => {
           placeholder="Note (optional)"
           placeholderTextColor={colors.muted}
           multiline
-          maxLength={NOTE_MAX_LENGTH}
+          maxLength={KICK_NOTE_MAX_LENGTH}
           textAlignVertical="top"
           accessibilityLabel="Note (optional)"
           onFocus={() =>
@@ -242,6 +285,22 @@ const KickSessionSummaryScreen = ({navigation, route}) => {
           style={[styles.done, {backgroundColor: colors.pink}]}>
           <Text style={styles.doneText}>Done</Text>
         </TouchableOpacity>
+        {session.id ? (
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="Delete session"
+            disabled={deleting}
+            onPress={confirmDelete}
+            style={styles.delete}>
+            {deleting ? (
+              <ActivityIndicator color={colors.pink} />
+            ) : (
+              <Text style={[styles.deleteText, {color: colors.error}]}>
+                Delete session
+              </Text>
+            )}
+          </TouchableOpacity>
+        ) : null}
       </ScrollView>
     </SafeAreaView>
   );
@@ -314,6 +373,13 @@ const styles = StyleSheet.create({
     marginTop: 20,
   },
   doneText: {color: '#FFFFFF', fontSize: 16, fontWeight: '800'},
+  delete: {
+    minHeight: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 8,
+  },
+  deleteText: {fontSize: 14, fontWeight: '700'},
 });
 
 export default KickSessionSummaryScreen;

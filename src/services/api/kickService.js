@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {apiRequest} from './apiClient';
-export {newIdempotencyKey} from './weightService';
+export {newIdempotencyKey} from './idempotency';
 
 // Most kicks one session may hold (POST /kicks/sessions limit).
 export const MAX_SESSION_KICKS = 500;
@@ -66,6 +66,43 @@ export const saveKickSession = ({start, end, kickTimes}, idempotencyKey) =>
     },
     headers: idempotencyKey ? {'Idempotency-Key': idempotencyKey} : undefined,
   });
+
+export const KICK_NOTE_MAX_LENGTH = 280;
+
+// PATCH /kicks/sessions/{id}: what the user was doing and/or a note. The
+// times and kicks cannot be edited. Response: the updated session.
+export const updateKickSession = (sessionId, {contextIds, note}) =>
+  apiRequest(`/kicks/sessions/${encodeURIComponent(sessionId)}`, {
+    method: 'PATCH',
+    private: true,
+    body: {
+      ...(contextIds !== undefined ? {context_ids: contextIds} : {}),
+      ...(note !== undefined ? {note: note?.trim() || null} : {}),
+    },
+  });
+
+// DELETE /kicks/sessions/{id}: ask the user to confirm first.
+export const deleteKickSession = sessionId =>
+  apiRequest(`/kicks/sessions/${encodeURIComponent(sessionId)}`, {
+    method: 'DELETE',
+    private: true,
+  });
+
+// GET /kicks/today: today's sessions and totals, and every day of the
+// current pregnancy week (including days still to come).
+export const getKickToday = () => apiRequest('/kicks/today', {private: true});
+
+// GET /kicks/best-time: the last 30 days grouped by part of the day.
+export const getKickBestTime = () =>
+  apiRequest('/kicks/best-time', {private: true});
+
+// Removes what this phone kept about a session (see KickSessionSummary).
+export const withoutKickSession = (dailyTasks, sessionId) => {
+  const {[sessionId]: _context, ...kickContexts} =
+    dailyTasks?.kickContexts || {};
+  const {[sessionId]: _note, ...kickNotes} = dailyTasks?.kickNotes || {};
+  return {...dailyTasks, kickContexts, kickNotes};
+};
 
 // Loads the kick dashboard when the screen opens and whenever it regains
 // focus, so changes made elsewhere are reflected immediately.

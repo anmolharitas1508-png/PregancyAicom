@@ -13,13 +13,16 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import {useHealthData} from '../../state/HealthDataContext';
 import {useAppTheme} from '../../state/ThemeContext';
 import {createRecordId} from '../../services/health/recordService';
-import {formatTimer} from '../../components/health/KickSessionRow';
+import {kegelSetPayload, saveKegelSet} from '../../services/api/kegelService';
+import {newIdempotencyKey} from '../../services/api/idempotency';
 
-const HOLD_SECONDS = 3;
-const REST_SECONDS = 3;
+const DEFAULT_HOLD_SECONDS = 3;
+const DEFAULT_REST_SECONDS = 3;
 const GET_READY_SECONDS = 3;
 const DEFAULT_REPETITIONS = 10;
-const MAX_REPETITIONS = 30;
+// The limits of POST /kegels/sets.
+const MAX_REPETITIONS = 100;
+const MAX_PHASE_SECONDS = 60;
 const RING_STROKE = 12;
 
 const phaseContent = {
@@ -41,17 +44,41 @@ const phaseContent = {
   },
 };
 
+const integerBetween = (value, min, max, fallback) =>
+  Number.isInteger(value) && value >= min && value <= max ? value : fallback;
+
+const SAVE_MESSAGES = {
+  saving: 'Saving your session…',
+  saved: 'Session saved.',
+  failed:
+    "Kept on this phone. It will be saved when you're back online and open Kegel exercises.",
+};
+
 const KegelSessionScreen = ({navigation, route}) => {
   const {colors} = useAppTheme();
   const {updateHealthData} = useHealthData();
   const {width} = useWindowDimensions();
-  const requestedRepetitions = route?.params?.targetRepetitions;
-  const targetRepetitions =
-    Number.isInteger(requestedRepetitions) &&
-    requestedRepetitions >= 1 &&
-    requestedRepetitions <= MAX_REPETITIONS
-      ? requestedRepetitions
-      : DEFAULT_REPETITIONS;
+  const params = route?.params || {};
+  const kind = params.kind === 'quick' ? 'quick' : 'full';
+  const targetRepetitions = integerBetween(
+    params.targetRepetitions,
+    1,
+    MAX_REPETITIONS,
+    DEFAULT_REPETITIONS,
+  );
+  const holdSeconds = integerBetween(
+    params.holdSeconds,
+    1,
+    MAX_PHASE_SECONDS,
+    DEFAULT_HOLD_SECONDS,
+  );
+  const restSeconds = integerBetween(
+    params.restSeconds,
+    0,
+    MAX_PHASE_SECONDS,
+    DEFAULT_REST_SECONDS,
+  );
+  const [saveState, setSaveState] = useState(null); // saving | saved | failed
   const [phase, setPhase] = useState('ready');
   const [secondsLeft, setSecondsLeft] = useState(GET_READY_SECONDS);
   const [completedRepetitions, setCompletedRepetitions] = useState(0);
@@ -63,9 +90,11 @@ const KegelSessionScreen = ({navigation, route}) => {
   const ringRadius = (ringSize - RING_STROKE) / 2;
   const ringCircumference = 2 * Math.PI * ringRadius;
   const phaseDuration =
-    phase === 'ready' ? GET_READY_SECONDS : phase === 'squeeze' ? HOLD_SECONDS : REST_SECONDS;
+    phase === 'ready' ? GET_READY_SECONDS : phase === 'squeeze' ? holdSeconds : restSeconds;
   const phaseProgress =
-    phase === 'complete' ? 1 : (phaseDuration - secondsLeft) / phaseDuration;
+    phase === 'complete' || !phaseDuration
+      ? 1
+      : (phaseDuration - secondsLeft) / phaseDuration;
   const ringOffset = ringCircumference * (1 - phaseProgress);
   const content = phaseContent[phase];
   const activeRepetition = Math.min(
@@ -85,10 +114,33 @@ const KegelSessionScreen = ({navigation, route}) => {
       endedAt,
       durationSeconds: Math.floor((endedAt - startedAtRef.current) / 1000),
       repetitions: repetitionCount,
+      kind,
+      payload: kegelSetPayload({
+        kind,
+        startedAt: startedAtRef.current,
+        endedAt,
+        repetitions: repetitionCount,
+        holdSeconds,
+        restSeconds,
+      }),
+      idempotencyKey: newIdempotencyKey(),
     };
+    // Kept on the phone until the server has it, so nothing is lost when
+    // offline or if the app closes.
     updateHealthData('kegelExerciseSessions', current =>
       [session, ...(Array.isArray(current) ? current : [])].slice(0, 100),
     );
+    setSaveState('saving');
+    saveKegelSet(session.payload, session.idempotencyKey)
+      .then(() => {
+        updateHealthData('kegelExerciseSessions', current =>
+          (Array.isArray(current) ? current : []).filter(
+            item => item.id !== session.id,
+          ),
+        );
+        setSaveState('saved');
+      })
+      .catch(() => setSaveState('failed'));
   };
 
   useEffect(() => {
@@ -100,10 +152,10 @@ const KegelSessionScreen = ({navigation, route}) => {
         setSecondsLeft(value => value - 1);
       } else if (phase === 'ready') {
         setPhase('squeeze');
-        setSecondsLeft(HOLD_SECONDS);
-      } else if (phase === 'squeeze') {
+        setSecondsLeft(holdSeconds);
+      } else if (phase === 'squeeze' && restSeconds) {
         setPhase('rest');
-        setSecondsLeft(REST_SECONDS);
+        setSecondsLeft(restSeconds);
       } else {
         const nextCount = completedRepetitions + 1;
         setCompletedRepetitions(nextCount);
@@ -113,7 +165,7 @@ const KegelSessionScreen = ({navigation, route}) => {
           setSecondsLeft(0);
         } else {
           setPhase('squeeze');
-          setSecondsLeft(HOLD_SECONDS);
+          setSecondsLeft(holdSeconds);
         }
       }
     }, 1000);
@@ -263,6 +315,13 @@ const KegelSessionScreen = ({navigation, route}) => {
           <Text style={[localStyles.instruction, {color: colors.muted}]}>
             {content.instruction}
           </Text>
+          {completed && saveState ? (
+            <Text
+              accessibilityLiveRegion="polite"
+              style={[localStyles.saveMessage, {color: colors.muted}]}>
+              {SAVE_MESSAGES[saveState]}
+            </Text>
+          ) : null}
         </View>
 
         <TouchableOpacity
@@ -351,6 +410,7 @@ const localStyles = StyleSheet.create({
     marginTop: 28,
     maxWidth: 360,
   },
+  saveMessage: {fontSize: 13, textAlign: 'center', marginTop: 12},
   pauseButton: {
     minHeight: 56,
     borderRadius: 30,

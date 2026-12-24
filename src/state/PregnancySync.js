@@ -5,6 +5,7 @@ import {
   listPregnancies,
   pregnancyRequestFor,
 } from '../services/api/pregnancyService';
+import {newIdempotencyKey} from '../services/api/idempotency';
 import {useAuth} from './AuthContext';
 import {useHealthData} from './HealthDataContext';
 
@@ -19,6 +20,8 @@ const PregnancySync = () => {
   const {user, backendUser} = useAuth();
   const {healthData, updateHealthData, hydrated} = useHealthData();
   const inFlight = useRef(false);
+  // One key per account and date, so a retry never creates a second one.
+  const attempt = useRef({id: '', key: ''});
 
   const request = pregnancyRequestFor(healthData);
   const requestKey = request ? JSON.stringify(request) : '';
@@ -36,12 +39,17 @@ const PregnancySync = () => {
     inFlight.current = true;
     const uid = user.uid;
     const body = JSON.parse(requestKey);
+    const attemptId = `${uid}:${requestKey}`;
+    if (attempt.current.id !== attemptId) {
+      attempt.current = {id: attemptId, key: newIdempotencyKey()};
+    }
+    const {key} = attempt.current;
     listPregnancies()
       // If the list fails, still create the pregnancy, as before.
       .catch(() => [])
       .then(
         existing =>
-          findMatchingPregnancy(existing, body) || createPregnancy(body),
+          findMatchingPregnancy(existing, body) || createPregnancy(body, key),
       )
       .then(pregnancy => {
         if (pregnancy?.id) {

@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import {
   Activity,
+  ChevronRight,
   CircleHelp,
   Clock,
   Footprints,
@@ -411,6 +412,19 @@ const KickCounterScreen = ({navigation}) => {
         renderCounter()
       )}
 
+      {dashboard && !locked ? (
+        <TouchableOpacity
+          accessibilityRole="button"
+          onPress={() => navigation.navigate('KickInsights', {goal})}
+          style={[styles.card, localStyles.insightsLink]}>
+          <Clock size={20} color={colors.pink} />
+          <Text style={[localStyles.insightsText, {color: colors.ink}]}>
+            Today's summary and best time
+          </Text>
+          <ChevronRight size={20} color={colors.muted} />
+        </TouchableOpacity>
+      ) : null}
+
       <View style={localStyles.sectionRow}>
         <Text style={[styles.sectionTitle, {color: colors.ink}]}>
           Recent sessions
@@ -515,6 +529,8 @@ const localStyles = StyleSheet.create({
     marginBottom: 14,
   },
   insight: {fontSize: 14, lineHeight: 20},
+  insightsLink: {flexDirection: 'row', alignItems: 'center', gap: 10},
+  insightsText: {flex: 1, fontSize: 14, fontWeight: '700'},
   link: {fontSize: 14, fontWeight: '700', marginTop: 8},
   seeAll: {fontSize: 14, fontWeight: '700', marginBottom: 10},
   sectionRow: {

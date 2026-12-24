@@ -58,6 +58,13 @@ const QUICK_ACTIONS = [
     svgIcon: careIcons.medicalNotes,
     route: 'MedicalNotes',
   },
+  {
+    title: 'Uploaded files',
+    subtitle: 'Saved to your account',
+    icon: 'document',
+    svgIcon: careIcons.medicalRecords,
+    route: 'UploadedFiles',
+  },
 ];
 
 const MedicalDashboardScreen = ({navigation}) => {

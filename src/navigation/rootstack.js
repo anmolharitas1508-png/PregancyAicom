@@ -40,10 +40,14 @@ import PregnancyJournalScreen from '../screens/Health/PregnancyJournalScreen';
 import WeightHistoryScreen from '../screens/Health/WeightHistoryScreen';
 import KickCounterScreen from '../screens/Health/KickCounterScreen';
 import KickHistoryScreen from '../screens/Health/KickHistoryScreen';
+import KickInsightsScreen from '../screens/Health/KickInsightsScreen';
 import KickSessionSummaryScreen from '../screens/Health/KickSessionSummaryScreen';
 import HospitalBagScreen from '../screens/Health/HospitalBagScreen';
 import KegelExerciseScreen from '../screens/Health/KegelExerciseScreen';
 import KegelSessionScreen from '../screens/Health/KegelSessionScreen';
+import KegelHistoryScreen from '../screens/Health/KegelHistoryScreen';
+import PartnerScreen from '../screens/PartnerScreen';
+import UploadedFilesScreen from '../screens/Medical/UploadedFilesScreen';
 import MedicalDashboardScreen from '../screens/Medical/MedicalDashboardScreen';
 import UltrasoundHistoryScreen from '../screens/Medical/UltrasoundHistoryScreen';
 import TestReportsScreen from '../screens/Medical/TestReportsScreen';
@@ -195,6 +199,7 @@ const RootStack = () => {
         <Stack.Screen name="WeightHistory" component={WeightHistoryScreen} />
         <Stack.Screen name="KickCounter" component={KickCounterScreen} />
         <Stack.Screen name="KickHistory" component={KickHistoryScreen} />
+        <Stack.Screen name="KickInsights" component={KickInsightsScreen} />
         <Stack.Screen
           name="KickSessionSummary"
           component={KickSessionSummaryScreen}
@@ -202,6 +207,9 @@ const RootStack = () => {
         <Stack.Screen name="HospitalBag" component={HospitalBagScreen} />
         <Stack.Screen name="KegelExercise" component={KegelExerciseScreen} />
         <Stack.Screen name="KegelSession" component={KegelSessionScreen} />
+        <Stack.Screen name="KegelHistory" component={KegelHistoryScreen} />
+        <Stack.Screen name="Partner" component={PartnerScreen} />
+        <Stack.Screen name="UploadedFiles" component={UploadedFilesScreen} />
         <Stack.Screen name="BloodPressure" component={BloodPressureScreen} />
         <Stack.Screen name="BloodSugar" component={BloodSugarScreen} />
         <Stack.Screen name="WaterIntake" component={WaterIntakeScreen} />

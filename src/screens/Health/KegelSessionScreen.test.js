@@ -5,6 +5,9 @@ import KegelSessionScreen from './KegelSessionScreen';
 
 let mockHealthData;
 const mockGoBack = jest.fn();
+
+jest.mock('../../services/api/apiClient', () => ({apiRequest: jest.fn()}));
+const {apiRequest} = require('../../services/api/apiClient');
 const mockUpdateHealthData = jest.fn((key, updater) => {
   mockHealthData = {
     ...mockHealthData,
@@ -72,11 +75,40 @@ const render = () => {
 beforeEach(() => {
   mockHealthData = {kegelExerciseSessions: []};
   mockGoBack.mockClear();
+  apiRequest.mockReset();
+  apiRequest.mockRejectedValue({status: 0});
   mockUpdateHealthData.mockClear();
 });
 
 afterEach(() => {
   jest.useRealTimers();
+});
+
+test('a finished set is saved on the server and not kept on the phone', async () => {
+  jest.useFakeTimers();
+  apiRequest.mockResolvedValue({set: {}, progress: {}});
+  const renderer = render();
+  for (let second = 0; second < 9; second += 1) {
+    await act(async () => {
+      jest.advanceTimersByTime(1000);
+    });
+  }
+  expect(apiRequest).toHaveBeenCalledTimes(1);
+  expect(apiRequest).toHaveBeenCalledWith(
+    '/kegels/sets',
+    expect.objectContaining({
+      method: 'POST',
+      body: expect.objectContaining({
+        kind: 'full',
+        repetitions: 1,
+        hold_seconds: 3,
+        rest_seconds: 3,
+      }),
+    }),
+  );
+  expect(allText(renderer)).toContain('Session saved.');
+  expect(mockHealthData.kegelExerciseSessions).toEqual([]);
+  act(() => renderer.unmount());
 });
 
 test('guided session counts down, pauses, resumes, and saves when complete', async () => {

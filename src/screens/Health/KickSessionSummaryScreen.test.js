@@ -19,6 +19,9 @@ jest.mock(
   () => require('react-native-safe-area-context/jest/mock').default,
 );
 
+jest.mock('../../services/api/apiClient', () => ({apiRequest: jest.fn()}));
+const {apiRequest} = require('../../services/api/apiClient');
+
 let mockHealthData;
 const mockUpdate = jest.fn((key, updater) => {
   mockHealthData = {
@@ -80,6 +83,8 @@ const render = async (params = {}) => {
 beforeEach(() => {
   mockHealthData = {dailyLogs: {}, dailyTasks: {}};
   mockUpdate.mockClear();
+  apiRequest.mockReset();
+  apiRequest.mockResolvedValue({});
 });
 
 test('formats durations', () => {
@@ -138,10 +143,18 @@ test('keeps what you were doing and the note when leaving', async () => {
     kickContexts: {s1: ['resting']},
     kickNotes: {s1: 'Felt lots after lunch'},
   });
+  expect(apiRequest).toHaveBeenCalledWith(
+    '/kicks/sessions/s1',
+    expect.objectContaining({
+      method: 'PATCH',
+      body: {context_ids: ['resting'], note: 'Felt lots after lunch'},
+    }),
+  );
 });
 
 test('saves nothing when nothing was chosen', async () => {
   const {renderer} = await render();
   await ReactTestRenderer.act(async () => renderer.unmount());
   expect(mockUpdate).not.toHaveBeenCalled();
+  expect(apiRequest).not.toHaveBeenCalled();
 });

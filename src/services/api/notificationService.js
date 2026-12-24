@@ -38,3 +38,10 @@ export const markNotificationRead = notificationId =>
 
 export const markAllNotificationsRead = () =>
   apiRequest('/notifications/read-all', { method: 'POST', private: true });
+
+// DELETE /notifications/{id} → {unread_count}. Removes it for good.
+export const deleteNotification = notificationId =>
+  apiRequest(`/notifications/${encodeURIComponent(notificationId)}`, {
+    method: 'DELETE',
+    private: true,
+  });

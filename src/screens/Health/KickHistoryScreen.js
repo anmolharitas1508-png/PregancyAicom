@@ -1,6 +1,7 @@
 import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {
   ActivityIndicator,
+  Alert,
   RefreshControl,
   StyleSheet,
   Text,
@@ -15,7 +16,11 @@ import KickSessionRow, {
 import {useHealthStyles} from '../../components/health/healthStyles';
 import {useHealthData} from '../../state/HealthDataContext';
 import {useAppTheme} from '../../state/ThemeContext';
-import {getKickSessions} from '../../services/api/kickService';
+import {
+  deleteKickSession,
+  getKickSessions,
+  withoutKickSession,
+} from '../../services/api/kickService';
 
 const DEFAULT_GOAL = 10;
 
@@ -24,7 +29,7 @@ const DEFAULT_GOAL = 10;
 const KickHistoryScreen = ({navigation, route}) => {
   const styles = useHealthStyles();
   const {colors} = useAppTheme();
-  const {healthData} = useHealthData();
+  const {healthData, updateHealthData} = useHealthData();
   const goal = route?.params?.goal || DEFAULT_GOAL;
   const contextOptions = route?.params?.contextOptions || [];
   const savedContexts = healthData.dailyTasks?.kickContexts || {};
@@ -38,6 +43,7 @@ const KickHistoryScreen = ({navigation, route}) => {
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState(null);
   const [moreError, setMoreError] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
   // A reload makes older answers stale; each load knows its own number.
   const requestRef = useRef(0);
   const loadingMoreRef = useRef(false);
@@ -116,6 +122,34 @@ const KickHistoryScreen = ({navigation, route}) => {
     };
   }, [loadFirstPage]);
 
+  const removeSession = async id => {
+    setDeletingId(id);
+    try {
+      await deleteKickSession(id);
+      updateHealthData('dailyTasks', current =>
+        withoutKickSession(current, id),
+      );
+      if (mountedRef.current) {
+        setItems(current => current.filter(item => item.id !== id));
+        setTotal(current => (current === null ? null : current - 1));
+      }
+    } catch (deleteError) {
+      Alert.alert(
+        'Could not delete session',
+        deleteError?.message || 'Please try again.',
+      );
+    }
+    if (mountedRef.current) {
+      setDeletingId(null);
+    }
+  };
+
+  const confirmDelete = id =>
+    Alert.alert('Delete this session?', 'This cannot be undone.', [
+      {text: 'Cancel', style: 'cancel'},
+      {text: 'Delete', style: 'destructive', onPress: () => removeSession(id)},
+    ]);
+
   const sessions = items.map(item =>
     toKickSession(item, savedContexts, savedNotes),
   );
@@ -164,6 +198,8 @@ const KickHistoryScreen = ({navigation, route}) => {
             session={session}
             goal={goal}
             contextOptions={contextOptions}
+            deleting={deletingId === session.id}
+            onDelete={() => confirmDelete(session.id)}
           />
         ))}
         {loadingMore ? (

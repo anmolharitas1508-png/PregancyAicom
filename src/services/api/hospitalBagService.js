@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {apiRequest} from './apiClient';
-import {newIdempotencyKey} from './weightService';
+import {newIdempotencyKey} from './idempotency';
 
 // Hospital bag API. List contents are private: every call is `private`, so
 // only the status is logged, never names or notes.

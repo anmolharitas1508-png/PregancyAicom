@@ -41,6 +41,7 @@ import {
   ShieldCheck,
   Sun,
   Trash2,
+  Users,
   X,
 } from 'lucide-react-native';
 import Svg, {Defs, LinearGradient, Rect, Stop} from 'react-native-svg';
@@ -78,7 +79,7 @@ import {
   getOnboardingSteps,
   saveOnboardingAnswer,
 } from '../services/api/onboardingService';
-import {getProfile} from '../services/api/profileService';
+import {getProfile, updateProfile} from '../services/api/profileService';
 import {
   healthFieldsFromOnboardingAnswer,
   profilePregnancyAnswerFor,
@@ -604,6 +605,16 @@ const ProfileScreen = ({navigation, route, embedded = false, onBack}) => {
         );
         await loadProfileData();
       }
+      if (heightChanged || prePregnancyWeightChanged) {
+        setProfileData(
+          await updateProfile({
+            ...(heightChanged ? {height_cm: height} : {}),
+            ...(prePregnancyWeightChanged
+              ? {pre_pregnancy_weight_kg: weight}
+              : {}),
+          }),
+        );
+      }
       if (Object.keys(changedFields).length > 0) {
         await updateBackendUser(changedFields);
       }
@@ -622,6 +633,8 @@ const ProfileScreen = ({navigation, route, embedded = false, onBack}) => {
       const fieldErrors = {
         name: fields.first_name || fields.last_name,
         dateOfBirth: fields.date_of_birth,
+        height: fields.height_cm,
+        prePregnancyWeight: fields.pre_pregnancy_weight_kg,
       };
       if (Object.values(fieldErrors).some(Boolean)) {
         setProfileErrors(fieldErrors);
@@ -1489,6 +1502,13 @@ const ProfileScreen = ({navigation, route, embedded = false, onBack}) => {
             </Modal>
           ) : null}
 
+          <SettingsRow
+            Icon={Users}
+            title="Partner"
+            subtitle="Share your pregnancy with your partner"
+            onPress={() => openSettingsRoute('Partner')}
+            colors={colors}
+          />
           <StayConnectedCard onInvite={handleInvite} colors={colors} />
           <AccountLogoutCard onLogout={handleLogout} colors={colors} />
         </ScrollView>

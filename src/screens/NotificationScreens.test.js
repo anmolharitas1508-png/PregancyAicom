@@ -42,6 +42,7 @@ beforeEach(() => {
     historyError: false,
     markRead: jest.fn(async () => {}),
     markAllRead: jest.fn(async () => {}),
+    deleteNotification: jest.fn(async () => {}),
     refreshHistory: jest.fn(async () => {}),
     loadMoreHistory: jest.fn(async () => {}),
     setNotificationsScreenActive: jest.fn(),
@@ -150,6 +151,34 @@ describe('NotificationsScreen', () => {
     await act(async () => card.props.onPress());
     expect(mockState.markRead).toHaveBeenCalledWith(['smart-weekly_update-w17']);
     expect(navigation.navigate).toHaveBeenCalledWith('PregnancyWeek');
+  });
+
+  test('deletes a notification after confirming', async () => {
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    mockState.history = [
+      {
+        notification_id: 'n1',
+        notification_type: 'x',
+        title: 'Hello',
+        body: 'Body',
+        scheduled_at: new Date().toISOString(),
+        read_status: 'read',
+      },
+    ];
+    const renderer = render(<NotificationsScreen navigation={navigation} />);
+    act(() =>
+      renderer.root
+        .findAll(
+          node =>
+            node.props.accessibilityLabel === 'Delete Hello' &&
+            node.props.onPress,
+        )[0]
+        .props.onPress(),
+    );
+    expect(mockState.deleteNotification).not.toHaveBeenCalled();
+    await act(async () => alert.mock.calls[0][2][1].onPress());
+    expect(mockState.deleteNotification).toHaveBeenCalledWith('n1');
+    alert.mockRestore();
   });
 
   test('empty history shows a friendly message', () => {

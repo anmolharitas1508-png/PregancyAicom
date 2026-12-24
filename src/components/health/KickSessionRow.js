@@ -1,5 +1,12 @@
 import React from 'react';
-import {StyleSheet, Text, View} from 'react-native';
+import {
+  ActivityIndicator,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import {Trash2} from 'lucide-react-native';
 import {useHealthStyles} from './healthStyles';
 import {useAppTheme} from '../../state/ThemeContext';
 import {formatDisplayDate} from '../../utils/healthDates';
@@ -42,7 +49,14 @@ export const toKickSession = (
   note: session.note || savedNotes[session.id] || null,
 });
 
-const KickSessionRow = ({session, goal, contextOptions}) => {
+// `onDelete` (optional) shows a delete button; ask to confirm in it.
+const KickSessionRow = ({
+  session,
+  goal,
+  contextOptions,
+  onDelete,
+  deleting = false,
+}) => {
   const styles = useHealthStyles();
   const {colors} = useAppTheme();
   const labels = contextLabelsOf(session.contextIds, contextOptions);
@@ -78,11 +92,27 @@ const KickSessionRow = ({session, goal, contextOptions}) => {
       {session.note ? (
         <Text style={styles.entryDetails}>{session.note}</Text>
       ) : null}
+      {onDelete ? (
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="Delete session"
+          disabled={deleting}
+          hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}
+          onPress={onDelete}
+          style={localStyles.delete}>
+          {deleting ? (
+            <ActivityIndicator color={colors.pink} />
+          ) : (
+            <Trash2 size={18} color={colors.error} />
+          )}
+        </TouchableOpacity>
+      ) : null}
     </View>
   );
 };
 
 const localStyles = StyleSheet.create({
+  delete: {alignSelf: 'flex-end'},
   rowBetween: {
     flexDirection: 'row',
     justifyContent: 'space-between',

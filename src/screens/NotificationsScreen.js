@@ -28,6 +28,7 @@ import {
   Settings,
   Sparkles,
   Stethoscope,
+  Trash2,
 } from 'lucide-react-native';
 import {useNotifications} from '../notifications/NotificationProvider';
 import {routeFromDeepLink} from '../notifications/notificationPayload';
@@ -93,6 +94,7 @@ const NotificationsScreen = ({navigation}) => {
     requestPermission,
     markRead,
     markAllRead,
+    deleteNotification,
     refreshHistory,
     loadMoreHistory,
     setNotificationsScreenActive,
@@ -150,6 +152,22 @@ const NotificationsScreen = ({navigation}) => {
     }
   };
 
+  const confirmDelete = entry =>
+    Alert.alert('Delete this notification?', entry.title, [
+      {text: 'Cancel', style: 'cancel'},
+      {
+        text: 'Delete',
+        style: 'destructive',
+        onPress: () =>
+          deleteNotification(entry.notification_id).catch(() =>
+            Alert.alert(
+              'Could not delete notification',
+              'Please try again when you are online.',
+            ),
+          ),
+      },
+    ]);
+
   const enableNotifications = async () => {
     try {
       const status = await requestPermission();
@@ -202,6 +220,14 @@ const NotificationsScreen = ({navigation}) => {
             {formatWhen(item.scheduled_at)}
           </Text>
         </View>
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={`Delete ${item.title}`}
+          hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}
+          onPress={() => confirmDelete(item)}
+          style={styles.deleteButton}>
+          <Trash2 size={17} color={colors.muted} />
+        </TouchableOpacity>
       </TouchableOpacity>
     );
   };
@@ -371,6 +397,7 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
   cardText: {flex: 1},
+  deleteButton: {marginLeft: 8, padding: 2},
   cardTop: {flexDirection: 'row', alignItems: 'flex-start', gap: 8},
   cardTitle: {flex: 1, fontSize: 15, fontWeight: '800'},
   cardTitleRead: {fontWeight: '600'},

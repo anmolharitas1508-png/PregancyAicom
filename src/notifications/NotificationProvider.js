@@ -14,6 +14,7 @@ import {useAuth} from '../state/AuthContext';
 import {useHealthData} from '../state/HealthDataContext';
 import {registerFcmDeviceToken} from '../services/deviceTokenService';
 import {
+  deleteNotification as deleteServerNotification,
   getUnreadNotificationCount,
   listNotifications,
   markAllNotificationsRead,
@@ -23,6 +24,7 @@ import {
   loadHistory,
   markAllRead as markAllReadStored,
   markRead as markReadStored,
+  removeFromHistory,
 } from './notificationHistory';
 import {
   handleNotificationEvent,
@@ -31,6 +33,7 @@ import {
   openPendingNotification,
 } from './notificationNavigation';
 import {DEEP_LINK_SCHEME, toDeepLink} from './notificationPayload';
+import {listenForPushes} from './pushMessages';
 import {normalizeNotificationPreferences} from './notificationPreferences';
 import {
   cancelAllNotifications,
@@ -451,6 +454,13 @@ export const NotificationProvider = ({children}) => {
     };
   }, [refreshAfterNotificationActivity]);
 
+  // Pushes from the server.
+  useEffect(
+    () =>
+      userId ? listenForPushes(refreshAfterNotificationActivity) : undefined,
+    [userId, refreshAfterNotificationActivity],
+  );
+
   // A tapped notification waits for sign-in and the account's data.
   useEffect(() => {
     if (hydrated && userId) {
@@ -535,6 +545,45 @@ export const NotificationProvider = ({children}) => {
     }
   }, [history, userId]);
 
+  // Removes one notification for good, on the server and on this phone.
+  const deleteNotification = useCallback(
+    async notificationId => {
+      if (!userId) {
+        return;
+      }
+      const entry = history.find(
+        item => item.notification_id === notificationId,
+      );
+      let serverUnreadCount = null;
+      if (entry?.server_notification) {
+        try {
+          const result = await deleteServerNotification(notificationId);
+          serverUnreadCount = result?.unread_count;
+        } catch (error) {
+          // 404: already gone, e.g. deleted on another phone.
+          if (error?.status !== 404) {
+            throw error;
+          }
+        }
+      }
+      await removeFromHistory(userId, notificationId);
+      if (latest.current.userId !== userId) {
+        return;
+      }
+      setHistory(current =>
+        current.filter(item => item.notification_id !== notificationId),
+      );
+      setUnreadCount(count =>
+        Number.isInteger(serverUnreadCount)
+          ? serverUnreadCount
+          : entry && entry.read_status !== 'read'
+          ? Math.max(0, count - 1)
+          : count,
+      );
+    },
+    [history, userId],
+  );
+
   const value = useMemo(
     () => ({
       history,
@@ -550,6 +599,7 @@ export const NotificationProvider = ({children}) => {
       refreshPermission,
       markRead,
       markAllRead,
+      deleteNotification,
       refreshHistory,
       loadMoreHistory,
       setNotificationsScreenActive,
@@ -569,6 +619,7 @@ export const NotificationProvider = ({children}) => {
       refreshPermission,
       markRead,
       markAllRead,
+      deleteNotification,
       refreshHistory,
       loadMoreHistory,
       setNotificationsScreenActive,

@@ -60,6 +60,14 @@ export const markRead = async (userId, notificationIds) => {
   return next;
 };
 
+export const removeFromHistory = async (userId, notificationId) => {
+  const history = await loadHistory(userId);
+  await saveHistory(
+    userId,
+    history.filter(entry => entry.notification_id !== notificationId),
+  );
+};
+
 export const markAllRead = async userId => {
   const history = await loadHistory(userId);
   const next = history.map(entry => ({...entry, read_status: 'read'}));

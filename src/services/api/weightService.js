@@ -1,4 +1,5 @@
 import {apiRequest} from './apiClient';
+export {newIdempotencyKey} from './idempotency';
 
 const KG_TO_LB = 2.20462;
 
@@ -30,14 +31,6 @@ export const WEIGHT_STATUSES = [
   {value: 'above', label: 'Above'},
 ];
 
-// A random key for POST /weights, so a retried save is not added twice.
-// The sheet keeps one key per entry it is adding.
-export const newIdempotencyKey = () =>
-  'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, char => {
-    const random = Math.floor(Math.random() * 16);
-    return (char === 'x' ? random : 8 + (random % 4)).toString(16);
-  });
-
 // POST /weights. The app always sends kg (the picker converts lb to kg).
 // Response: {entry, dashboard}. Daily limit: error code WEIGHT_DAILY_LIMIT.
 export const addWeight = ({date, kg, note}, idempotencyKey) =>
@@ -51,6 +44,9 @@ export const addWeight = ({date, kg, note}, idempotencyKey) =>
     },
     headers: idempotencyKey ? {'Idempotency-Key': idempotencyKey} : undefined,
   });
+
+// GET /weights/{id}: one entry (404 for another user's).
+export const getWeight = id => apiRequest(`/weights/${encodeURIComponent(id)}`);
 
 // PATCH /weights/{id} with only the changed fields. Response: {entry, dashboard}.
 export const updateWeight = (id, fields) =>
@@ -70,6 +66,8 @@ export const listWeights = ({
   cursor,
   limit = WEIGHT_PAGE_SIZE,
   trimester,
+  weekFrom,
+  weekTo,
   status,
 } = {}) => {
   const params = [
@@ -77,6 +75,8 @@ export const listWeights = ({
     ['limit', limit],
     ['cursor', cursor],
     ['trimester', trimester],
+    ['week_from', weekFrom],
+    ['week_to', weekTo],
     ['status', status],
   ]
     .filter(([, value]) => value !== undefined && value !== null && value !== '')
@@ -116,6 +116,11 @@ export const entryWeightText = (entry, unit = 'kg') =>
 // GET /weights/chart: every entry of the active pregnancy (oldest first) and
 // the expected band for weeks 0–42. Draw the band only when band.available.
 export const getWeightChart = () => apiRequest('/weights/chart');
+
+// GET /weights/expected-ranges: the chart band on its own (GET /weights/chart
+// already includes it as `band`).
+export const getExpectedWeightRanges = () =>
+  apiRequest('/weights/expected-ranges');
 
 export const kgToUnit = (kg, unit = 'kg') =>
   unit === 'lb' ? Math.round(kg * KG_TO_LB * 10) / 10 : kg;

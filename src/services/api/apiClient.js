@@ -99,7 +99,6 @@ const isFormData = body =>
   typeof FormData !== 'undefined' && body instanceof FormData;
      
 const send = async (path, {method, body, token, headers, timeoutMs}) => {
-  console.log('----------token', token);
   const controller = new AbortController();
   const timer = setTimeout( 
     () => controller.abort(),
@@ -113,7 +112,7 @@ const send = async (path, {method, body, token, headers, timeoutMs}) => {
         Accept: 'application/json',
         ...devBypassHeaders(),
         ...headers,
-        ...(token ? {Authorization: `Bearer ${token}`} : {}),w
+        ...(token ? {Authorization: `Bearer ${token}`} : {}),
         ...(body !== undefined && !multipart
           ? {'Content-Type': 'application/json'}
           : {}),

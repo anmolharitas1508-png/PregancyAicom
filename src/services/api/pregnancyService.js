@@ -1,7 +1,11 @@
 import {toStorageDate} from '../../utils/healthDates';
 import {apiRequest} from './apiClient';
 
-export const createPregnancy = ({dueDate, lastMenstrualPeriod}) =>
+// Send the same key when retrying, so the pregnancy is not created twice.
+export const createPregnancy = (
+  {dueDate, lastMenstrualPeriod},
+  idempotencyKey,
+) =>
   apiRequest('/pregnancies', {
     method: 'POST',
     body: {
@@ -10,6 +14,7 @@ export const createPregnancy = ({dueDate, lastMenstrualPeriod}) =>
         ? {last_menstrual_period: lastMenstrualPeriod}
         : {}),
     },
+    ...(idempotencyKey ? {headers: {'Idempotency-Key': idempotencyKey}} : {}),
   });
 
 // GET /pregnancies: the signed-in user's pregnancies, for the pregnancy

@@ -1,4 +1,11 @@
-import { ApiError, apiRequest } from './apiClient';
+import {
+  API_BASE_URL,
+  ApiError,
+  apiRequest,
+  devBypassHeaders,
+} from './apiClient';
+import { getFirebaseToken } from '../firebaseToken';
+import { newIdempotencyKey } from './idempotency';
 
 export const MEDIA_PAGE_SIZE = 20;
 export const MEDIA_MAX_PAGE_SIZE = 100;
@@ -94,7 +101,14 @@ const uploadErrorMessage = error => {
   }
 };
 
-export const uploadMedia = async ({ file, category, pregnancyId }) => {
+// Send the same `idempotencyKey` when retrying the same file, so it is not
+// stored twice.
+export const uploadMedia = async ({
+  file,
+  category,
+  pregnancyId,
+  idempotencyKey,
+}) => {
   const problem = validateUpload(file, category);
   if (problem) {
     throw new ApiError(problem, { status: 0, code: 'INVALID_UPLOAD' });
@@ -121,6 +135,7 @@ export const uploadMedia = async ({ file, category, pregnancyId }) => {
     return await apiRequest('/media/upload', {
       method: 'POST',
       body: form,
+      headers: { 'Idempotency-Key': idempotencyKey || newIdempotencyKey() },
       timeoutMs: UPLOAD_TIMEOUT_MS,
     });
   } catch (error) {
@@ -184,6 +199,22 @@ export const listMedia = ({
   return apiRequest(`/media?${params}`);
 };
 
+export const getMedia = mediaId =>
+  apiRequest(`/media/${encodeURIComponent(mediaId)}`);
+
+// The file is removed from storage right away: ask the user to confirm first.
+export const deleteMedia = mediaId =>
+  apiRequest(`/media/${encodeURIComponent(mediaId)}`, { method: 'DELETE' });
+
+// GET /media/{id}/file as an <Image> source. Only the owner's token can
+// download it.
+export const getMediaFileSource = async (mediaId, { refresh = false } = {}) => ({
+  uri: `${API_BASE_URL}/media/${encodeURIComponent(mediaId)}/file`,
+  headers: {
+    ...devBypassHeaders(),
+    Authorization: `Bearer ${await getFirebaseToken(refresh)}`,
+  },
+});
 
 export const formatFileSize = bytes => {
   if (typeof bytes !== 'number' || bytes < 0) {
