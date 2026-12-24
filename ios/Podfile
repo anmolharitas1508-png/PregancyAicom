@@ -10,6 +10,9 @@ prepare_react_native_project!
 
 # The Firebase iOS SDK needs static frameworks.
 $RNFirebaseAsStaticFramework = true
+# React Native Firebase 20 defaults to Firebase 10, whose dependencies clash with
+# Google Sign-In 10 (AppCheckCore 11, RecaptchaInterop 101).
+$FirebaseSDKVersion = '11.15.0'
 use_frameworks! :linkage => :static
 
 target 'PregancyAico' do
